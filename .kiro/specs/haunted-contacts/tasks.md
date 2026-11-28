@@ -60,12 +60,12 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - **Property 4: Task decay is unchanged**
     - **Validates: Requirements 3.1, 3.2, 3.4, 3.5, 3.6, 3.8, 2.6, 1.3**
 
-- [-] 6. Wire `stageOf` everywhere `decayFunction` is used for rendering
+- [x] 6. Wire `stageOf` everywhere `decayFunction` is used for rendering
   - Grep `decayFunction(` in `src/` and replace each render-time call with `stageOf` in `CandyItem.tsx`, `DecayOverlay` callers, `JarPile.tsx`, `ListView.tsx`, and the ARIA label builder; leave `decayFunction.ts` itself unchanged
   - Make `CandyItem.tsx` kind aware (a Person shows its name on the Bandage_Note); ARIA label includes kind and stage
   - _Requirements: 3.7, 3.8, 1.3_
 
-- [ ] 7. Add reducer actions for Persons with undo
+- [-] 7. Add reducer actions for Persons with undo
   - Edit `src/features/tasks/taskReducer.ts` (stay pure, `now` passed in): `CREATE_PERSON`, `EDIT_PERSON`, `LOG_CONTACT {id, type, note, now}`, `ADD_NOTE`, `EDIT_ENTRY`, `DELETE_HISTORY_ENTRY`; each undoable through the existing undo snapshot; `LOG_CONTACT` sets `lastContactAt = now`, adds one history entry, keeps the jar, clears `snoozedUntil`; `LOG_CONTACT` and `ADD_NOTE` trim history to the newest 50 entries per Person (drop the oldest), and trimming never changes `lastContactAt`
   - Create `src/features/people/personHistory.ts`: pure helpers (`newestLogged`, `recomputeLast`, `HISTORY_LIMIT = 50` trim helper that drops the oldest entries)
   - Existing Task actions (`COMPLETE_TASK`, `DELETE_TASK`, undo) must behave unchanged

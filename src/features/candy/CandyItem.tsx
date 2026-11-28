@@ -5,7 +5,7 @@ import { useHauntClock } from '../../hooks/useHauntClock';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { JAR_CANDY_RADIUS } from '../jar/jarGeometry';
 import { clampToDeskBand } from '../jar/jarPileLayout';
-import { decayFunction } from '../tasks/decayFunction';
+import type { PersonCandy } from '../people/personTypes';
 import { useTaskStore } from '../tasks/taskStore';
 import type { Task } from '../tasks/taskTypes';
 import { BandageNote } from './BandageNote';
@@ -14,6 +14,7 @@ import { handOffFocus } from './focusHandoff';
 import { GhostCheer } from './GhostCheer';
 import { CANDY_ART_FILL, MonsterShape } from './MonsterShape';
 import { noteOffset, noteRestY } from './notePlacement';
+import { stageOf } from './stageOf';
 import './CandyItem.css';
 /**
  * Default candy box width in jar user units. The monster art fills
@@ -41,7 +42,11 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 export interface CandyItemProps {
-  task: Task;
+  /**
+   * A Task (kind-less v1 Task or a TaskCandy) or a PersonCandy. A Person shows
+   * its name on the note and never completes by hold (the ContactSheet comes later).
+   */
+  task: Task | PersonCandy;
   /** Candy center in the parent SVG's user units (jar coordinates). */
   x: number;
   y: number;
@@ -111,7 +116,11 @@ export function CandyItem({ task, x, y, rotation, size = DEFAULT_CANDY_SIZE, jar
   const { state, dispatch } = useTaskStore();
   const logicalNow = useHauntClock();
   const reduced = useReducedMotion();
-  const stage = decayFunction(task, logicalNow);
+  const stage = stageOf(task, logicalNow);
+  const personCandy = 'kind' in task && task.kind === 'person' ? task : null;
+  const isPerson = personCandy !== null;
+  const label = personCandy ? personCandy.name : (task as Task).title;
+  const completedAt = personCandy ? null : (task as Task).completedAt;
   const selected = state.selectedTaskId === task.id;
   const [phase, setPhase] = useState<Phase>('idle');
   const [hovered, setHovered] = useState(false);
@@ -127,9 +136,9 @@ export function CandyItem({ task, x, y, rotation, size = DEFAULT_CANDY_SIZE, jar
   const lastDrag = useRef<{ x: number; y: number } | null>(null);
   // A task completed from the context menu never ran the hold gesture, so the
   // phase is still 'idle'; completedAt alone decides, unless the ghost has finished.
-  const completing = phase !== 'gone' && task.completedAt !== null;
+  const completing = phase !== 'gone' && completedAt !== null;
   // Undo clears completedAt: allow the next completion to show its ghost again.
-  if (phase !== 'idle' && task.completedAt === null) setPhase('idle');
+  if (phase !== 'idle' && completedAt === null) setPhase('idle');
   // Focus leaves a completing candy. Runs after the context menu has closed
   // and given focus back to the candy, so the hand-off wins.
   useEffect(() => {
@@ -147,7 +156,7 @@ export function CandyItem({ task, x, y, rotation, size = DEFAULT_CANDY_SIZE, jar
   const { handlers, crackProgress } = usePressAndHold({
     onComplete: () => {
       // A drag cancels the hold at the slop; this is a second guard.
-      if (dragging.current) return;
+      if (dragging.current || isPerson) return;
       setPhase('completing');
       dispatch({ type: 'COMPLETE_TASK', taskId: task.id, now: Date.now() });
     },
@@ -240,7 +249,7 @@ export function CandyItem({ task, x, y, rotation, size = DEFAULT_CANDY_SIZE, jar
     setPhase('gone');
     onDone?.();
   };
-  if (phase === 'gone' && task.completedAt !== null) return null;
+  if (phase === 'gone' && completedAt !== null) return null;
   const showNote = !completing && (selected || hovered || focused);
   const half = size / 2;
   const boxScale = size / 100;
@@ -270,7 +279,7 @@ export function CandyItem({ task, x, y, rotation, size = DEFAULT_CANDY_SIZE, jar
       role="button"
       tabIndex={completing ? -1 : 0}
       aria-hidden={completing ? true : undefined}
-      aria-label={`${task.title}, ${stage}`}
+      aria-label={isPerson ? `${label}, Person, ${stage}` : `${label}, ${stage}`}
       aria-describedby={desk ? hintId : undefined}
       aria-pressed={selected}
       onPointerDown={onPointerDown}
@@ -333,7 +342,7 @@ export function CandyItem({ task, x, y, rotation, size = DEFAULT_CANDY_SIZE, jar
             aria-hidden="true"
             pointerEvents="none"
           >
-            <BandageNote taskId={task.id} title={task.title} selected={selected} tailX={note.tailX} />
+            <BandageNote taskId={task.id} title={label} selected={selected} tailX={note.tailX} />
           </g>
         )}
       </g>

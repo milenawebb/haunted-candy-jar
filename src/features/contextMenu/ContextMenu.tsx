@@ -5,7 +5,7 @@ import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useHauntClock } from '../../hooks/useHauntClock'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { formatDueLabel } from '../forms/taskFormShared'
-import { decayFunction } from '../tasks/decayFunction'
+import { stageOf } from '../candy/stageOf'
 import { useTaskStore } from '../tasks/taskStore'
 import type { Task } from '../tasks/taskTypes'
 import { BottomSheet } from './BottomSheet'
@@ -123,7 +123,7 @@ function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task }) 
   const titleId = useId()
   const popRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<Position | null>(null)
-  const stage = decayFunction(task, logicalNow)
+  const stage = stageOf(task, logicalNow)
   const dueLabel = formatDueLabel(task.dueDate)
   const close = useCallback(() => dispatch({ type: 'SELECT_TASK', taskId: null }), [dispatch])
   const restoreFallback = useCallback(() => findCandyElement(task.id), [task.id])

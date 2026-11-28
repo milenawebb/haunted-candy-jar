@@ -4,7 +4,7 @@
  * Coordinates are jar SVG user units (the JarScene viewBox space).
  */
 import { computePacking } from '../../utils/packingLayout';
-import { decayFunction } from '../tasks/decayFunction';
+import { stageOf } from '../candy/stageOf';
 import type { Task } from '../tasks/taskTypes';
 import {
   JAR_CANDY_RADIUS,
@@ -192,7 +192,7 @@ export function partitionTasks(
   logicalNow?: number,
 ): Partition {
   const sorted = sortByAge(tasks);
-  const isCursed = (t: Task) => logicalNow !== undefined && decayFunction(t, logicalNow) === 'Cursed';
+  const isCursed = (t: Task) => logicalNow !== undefined && stageOf(t, logicalNow) === 'Cursed';
   const escaped = sorted.filter(isCursed);
   const rest = sorted.filter((t) => !isCursed(t));
   const inJar = rest.slice(0, capacity);
