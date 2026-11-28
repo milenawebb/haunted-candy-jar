@@ -6,6 +6,7 @@ import type { Task } from '../../src/features/tasks/taskTypes'
 import { UNDO_DURATION_MS, UndoToast } from '../../src/features/undo/UndoToast'
 import { MONSTER_KINDS } from '../../src/utils/monsterKind'
 import { TASKS_KEY } from '../../src/utils/persistence'
+import { storedTasks } from './storedTasks'
 function makeTask(i: number): Task {
   return {
     id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
@@ -47,7 +48,7 @@ function renderApp() {
   )
 }
 const listed = (): Task[] => JSON.parse(screen.getByTestId('tasks').textContent ?? '[]')
-const stored = (): unknown => JSON.parse(window.localStorage.getItem(TASKS_KEY) ?? 'null')
+const stored = (): unknown => storedTasks()
 const click = (name: string) => fireEvent.click(screen.getByText(name))
 const tick = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
 describe('UndoToast', () => {
@@ -186,7 +187,7 @@ describe('UndoToast', () => {
           fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
           const ok =
             JSON.stringify(listed()) === JSON.stringify(tasks) &&
-            window.localStorage.getItem(TASKS_KEY) === JSON.stringify(tasks)
+            JSON.stringify(storedTasks()) === JSON.stringify(tasks)
           view.unmount()
           return ok
         },

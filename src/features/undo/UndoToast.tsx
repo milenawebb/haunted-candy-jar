@@ -56,7 +56,8 @@ function ToastBody({ pending }: { pending: PendingUndo }) {
  * when idle) so screen readers announce the text when a toast appears.
  */
 export function UndoToast() {
-  const { state } = useTaskStore()
+  const { state, warning, dismissWarning } = useTaskStore()
+  const reduced = useReducedMotion()
   const pending = state.pendingUndo
   const { message } = useAnnounce()
   return (
@@ -65,6 +66,24 @@ export function UndoToast() {
       <span className="undo-toast__announce" data-testid="announce">
         {message}
       </span>
+      {warning && (
+        <div
+          className={`undo-toast undo-toast--warning${reduced ? ' undo-toast--reduced' : ''}`}
+          data-testid="storage-warning"
+        >
+          <span className="undo-toast__text">{warning}</span>
+          <button
+            type="button"
+            className="undo-toast__dismiss"
+            aria-label="Dismiss warning"
+            onClick={dismissWarning}
+          >
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
+              <path d="M2 2 L10 10 M10 2 L2 10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+      )}
       {pending && (
         <ToastBody key={`${pending.task.id}:${pending.action}`} pending={pending} />
       )}

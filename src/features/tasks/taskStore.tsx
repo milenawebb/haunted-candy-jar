@@ -1,18 +1,24 @@
 /* eslint-disable react-refresh/only-export-components */
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
   useReducer,
+  useState,
   type Dispatch,
   type ReactNode,
 } from 'react';
 import {
+  SAVE_WARNING,
+  loadAll,
   loadSoundEnabled,
-  loadTasks,
+  saveAll,
   saveSoundEnabled,
-  saveTasks,
+  type LoadResult,
 } from '../../utils/persistence';
+import { joinData, splitData } from './stateData';
 import {
   appReducer,
   initialAppState,
@@ -23,23 +29,33 @@ export type { AppAction, AppState } from './taskReducer';
 export interface TaskStore {
   state: AppState;
   dispatch: Dispatch<AppAction>;
+  /** A non-blocking storage warning to show, or null. */
+  warning: string | null;
+  dismissWarning: () => void;
 }
 const TaskStoreContext = createContext<TaskStore | null>(null);
 // TEMPORARY dev-only demo mode (?demo=N). Remove once task 39 (sampleData) lands.
 // The flag is read synchronously so real tasks are never loaded or overwritten.
 const isDemoMode = import.meta.env.DEV && new URLSearchParams(window.location.search).has('demo');
-function initState(): AppState {
+function initState(load: LoadResult | null): AppState {
+  const split = load ? splitData(load.data) : null;
   return {
     ...initialAppState,
-    tasks: isDemoMode ? [] : loadTasks(),
+    tasks: split ? split.tasks : [],
+    extra: split ? split.extra : initialAppState.extra,
     soundEnabled: loadSoundEnabled(),
   };
 }
 export function TaskStoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(appReducer, undefined, initState);
+  // Demo mode never reads or writes real data.
+  const [load] = useState<LoadResult | null>(() => (isDemoMode ? null : loadAll()));
+  const [state, dispatch] = useReducer(appReducer, load, initState);
+  const [warning, setWarning] = useState<string | null>(load?.warning ?? null);
+  const dismissWarning = useCallback(() => setWarning(null), []);
   useEffect(() => {
-    if (!isDemoMode) saveTasks(state.tasks);
-  }, [state.tasks]);
+    if (isDemoMode) return;
+    if (saveAll(joinData(state.tasks, state.extra)) === 'failed') setWarning(SAVE_WARNING);
+  }, [state.tasks, state.extra]);
   useEffect(() => {
     saveSoundEnabled(state.soundEnabled);
   }, [state.soundEnabled]);
@@ -56,8 +72,12 @@ export function TaskStoreProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, []);
+  const value = useMemo(
+    () => ({ state, dispatch, warning, dismissWarning }),
+    [state, warning, dismissWarning],
+  );
   return (
-    <TaskStoreContext.Provider value={{ state, dispatch }}>
+    <TaskStoreContext.Provider value={value}>
       {children}
     </TaskStoreContext.Provider>
   );

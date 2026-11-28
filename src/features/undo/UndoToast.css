@@ -40,6 +40,13 @@
   animation: undo-toast-in 220ms ease-out;
 }
 
+/* Storage warning: a dashed border adds a shape cue so color is not the only signal. */
+.undo-toast--warning {
+  margin-right: var(--space-2);
+  border-style: dashed;
+  border-color: var(--color-candle-deep);
+}
+
 .undo-toast--reduced {
   animation: undo-toast-fade 150ms linear;
 }

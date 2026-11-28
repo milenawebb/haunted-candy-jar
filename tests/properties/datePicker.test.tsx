@@ -13,7 +13,7 @@ import {
   startOfWeek,
 } from '../../src/features/forms/calendar'
 import type { Task } from '../../src/features/tasks/taskTypes'
-import { TASKS_KEY } from '../../src/utils/persistence'
+import { storedTasks } from './storedTasks'
 import { chooseDate, chooseTime } from './pickerHelpers'
 
 function mockMedia() {
@@ -30,8 +30,7 @@ function mockMedia() {
 }
 
 function stored(): Task[] {
-  const raw = window.localStorage.getItem(TASKS_KEY)
-  return raw ? (JSON.parse(raw) as Task[]) : []
+  return storedTasks()
 }
 
 const day = (value: string) => document.querySelector(`[data-date="${value}"]`) as HTMLElement

@@ -11,6 +11,7 @@ import {
 } from '../../src/features/forms/taskFormShared'
 import type { Task } from '../../src/features/tasks/taskTypes'
 import { TASKS_KEY } from '../../src/utils/persistence'
+import { storedTasks } from './storedTasks'
 import { chooseDate, chooseTime } from './pickerHelpers'
 
 const END_OF_DAY = new Date(2030, 4, 17, 23, 59, 59, 999).getTime()
@@ -32,8 +33,7 @@ function seed(task: Task) {
   window.localStorage.setItem(TASKS_KEY, JSON.stringify([task]))
 }
 function stored(): Task[] {
-  const raw = window.localStorage.getItem(TASKS_KEY)
-  return raw ? (JSON.parse(raw) as Task[]) : []
+  return storedTasks()
 }
 function mockMedia() {
   window.matchMedia = ((query: string) => ({

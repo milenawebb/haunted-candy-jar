@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from '../../src/App'
 import { TIME_STEPS, formatTime } from '../../src/features/forms/TimePicker'
 import type { Task } from '../../src/features/tasks/taskTypes'
-import { TASKS_KEY } from '../../src/utils/persistence'
+import { storedTasks } from './storedTasks'
 import { chooseDate } from './pickerHelpers'
 
 function mockMedia() {
@@ -21,8 +21,7 @@ function mockMedia() {
 }
 
 function stored(): Task[] {
-  const raw = window.localStorage.getItem(TASKS_KEY)
-  return raw ? (JSON.parse(raw) as Task[]) : []
+  return storedTasks()
 }
 
 const timeTrigger = () => screen.getByLabelText('Time (optional)')

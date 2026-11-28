@@ -6,6 +6,7 @@ import App from '../../src/App'
 import { dateInputToTimestamp, timestampToDateInput } from '../../src/features/forms/taskFormShared'
 import type { Task } from '../../src/features/tasks/taskTypes'
 import { TASKS_KEY } from '../../src/utils/persistence'
+import { storedTasks } from './storedTasks'
 import { chooseDate } from './pickerHelpers'
 
 // Odd time of day on purpose: an untouched date must not be snapped to end of day.
@@ -29,8 +30,7 @@ function seed(task: Task) {
 }
 
 function stored(): Task[] {
-  const raw = window.localStorage.getItem(TASKS_KEY)
-  return raw ? (JSON.parse(raw) as Task[]) : []
+  return storedTasks()
 }
 
 function mockMedia() {

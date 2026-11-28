@@ -5,7 +5,7 @@ import App from '../../src/App'
 import { dateInputToTimestamp } from '../../src/features/forms/AddTaskForm'
 import type { Task } from '../../src/features/tasks/taskTypes'
 import { MONSTER_KINDS, taskIdToMonster } from '../../src/utils/monsterKind'
-import { TASKS_KEY } from '../../src/utils/persistence'
+import { storedTasks } from './storedTasks'
 import { chooseDate } from './pickerHelpers'
 
 function mockMedia(mobile: boolean) {
@@ -22,8 +22,7 @@ function mockMedia(mobile: boolean) {
 }
 
 function stored(): Task[] {
-  const raw = window.localStorage.getItem(TASKS_KEY)
-  return raw ? (JSON.parse(raw) as Task[]) : []
+  return storedTasks()
 }
 
 async function openForm(user: ReturnType<typeof userEvent.setup>) {

@@ -39,15 +39,15 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - **Property 8: Import accepts v1 and v2**
     - **Validates: Requirements 14.1, 14.2, 14.3, 14.5, 14.6, 12.4, 12.5, 6.10**
 
-- [-] 4. Implement storage v2 with safe load order
+- [x] 4. Implement storage v2 with safe load order
   - Edit `src/utils/persistence.ts`: add `loadAll()` following the design's four-step load order (valid `hcj_data`; invalid or newer version means read-only warning; only `hcj_tasks` means migrate, write, read back and compare; neither means seed). Never delete `hcj_tasks`. Add `saveAll()` that is disabled when the session is read-only
   - Edit `src/features/tasks/taskStore.tsx` to hold `DataV2` and call `loadAll`/`saveAll`; show a non-blocking warning toast on failure ("Could not save yet. Your old candies are safe.")
   - _Requirements: 14.4, 14.5, 12.1_
-  - [ ]* 4.1 Write unit tests for load order with a mocked `localStorage`
+  - [x]* 4.1 Write unit tests for load order with a mocked `localStorage`
     - Create `tests/persistence.test.ts` covering the four cases, quota error, and mismatch
     - **Validates: Requirements 14.4, 14.5**
 
-- [ ] 5. Implement `personDecay`, `rhythm`, and `stageOf`
+- [-] 5. Implement `personDecay`, `rhythm`, and `stageOf`
   - Create `src/features/people/rhythm.ts`: pure `addRhythm(anchor, rhythm)` (day and week are fixed 24 h units, month uses calendar arithmetic with day clamping) and `periodOf`
   - Create `src/features/people/personDecay.ts`: `personDecay` and `elapsedAndPeriod` with thresholds 0.5, 0.8, 1.0, 1.5 (Haunted includes 1.5, Cursed above)
   - Create `src/features/candy/stageOf.ts`: `stageOf(c, now)` delegating to `decayFunction` for Tasks

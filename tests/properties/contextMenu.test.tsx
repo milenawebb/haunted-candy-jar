@@ -4,6 +4,7 @@ import App from '../../src/App';
 import { placePopover } from '../../src/features/contextMenu/ContextMenu';
 import type { Task } from '../../src/features/tasks/taskTypes';
 import { TASKS_KEY } from '../../src/utils/persistence';
+import { storedTasks } from './storedTasks';
 
 const LONG_TITLE = 'Water the haunted ferns and then feed the very hungry cobweb';
 
@@ -105,7 +106,7 @@ describe('ContextMenu', () => {
     const menu = openMenu();
     fireEvent.click(within(menu).getByRole('button', { name: 'Complete' }));
     expect(screen.queryByTestId('context-menu')).toBeNull();
-    const stored = JSON.parse(window.localStorage.getItem(TASKS_KEY) ?? '[]') as Task[];
+    const stored = storedTasks();
     expect(stored.find((t) => t.id === makeTask(1).id)?.completedAt).not.toBeNull();
   });
 
@@ -115,7 +116,7 @@ describe('ContextMenu', () => {
     fireEvent.click(within(menu).getByRole('button', { name: 'Delete' }));
     expect(screen.queryByTestId('context-menu')).toBeNull();
     expect(screen.getAllByTestId('candy-item')).toHaveLength(1);
-    const stored = JSON.parse(window.localStorage.getItem(TASKS_KEY) ?? '[]') as Task[];
+    const stored = storedTasks();
     expect(stored.map((t) => t.id)).toEqual([makeTask(2).id]);
   });
 

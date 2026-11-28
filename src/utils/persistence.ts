@@ -1,7 +1,10 @@
 /** localStorage persistence service. Side effects live here; never throws. */
 import type { Task } from '../features/tasks/taskTypes';
+import type { DataV2 } from '../features/jars/jarTypes';
+import { migrateV1, parseStored } from './migrate';
 import { validateTaskList } from './taskSchema';
 
+export const DATA_KEY = 'hcj_data';
 export const TASKS_KEY = 'hcj_tasks';
 export const SOUND_KEY = 'hcj_sound';
 export const SEEN_INTRO_KEY = 'hcj_seen_intro';
@@ -11,6 +14,120 @@ function getStorage(): Storage | null {
     return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
     return null;
+  }
+}
+
+/** What `loadAll` hands back: the data to run with, and whether writes are allowed. */
+export interface LoadResult {
+  data: DataV2;
+  /** False when this session must not write `hcj_data` (read-only or failed migration write). */
+  canSave: boolean;
+  /** A non-blocking message for the user, or null. */
+  warning: string | null;
+}
+
+/** Outcome of `saveAll`. Only 'failed' deserves a warning. */
+export type SaveOutcome = 'saved' | 'disabled' | 'failed';
+
+export const SAVE_WARNING = 'Could not save yet. Your old candies are safe.';
+export const READ_ONLY_WARNING = 'Your saved candies look different. They are safe and left untouched.';
+
+// Session flag set by loadAll. Module-level on purpose: this is the service layer.
+let writesEnabled = false;
+
+/**
+ * Loads the app data using the four-step order from the design (Req 14.4, 14.5):
+ * 1. valid `hcj_data`: use it.
+ * 2. `hcj_data` invalid or newer: never overwrite it. Run read-only (with the old
+ *    `hcj_tasks` if they are valid) and warn.
+ * 3. only `hcj_tasks`: migrate, write `hcj_data`, read it back and compare. On any
+ *    failure keep the migrated data in memory, write nothing, and warn.
+ * 4. neither: the empty default data.
+ * `hcj_tasks` is never deleted or rewritten. Never throws.
+ */
+export function loadAll(): LoadResult {
+  writesEnabled = false;
+  const storage = getStorage();
+  if (!storage) {
+    return { data: migrateV1([]), canSave: false, warning: SAVE_WARNING };
+  }
+
+  let rawData: string | null;
+  let rawTasks: string | null;
+  try {
+    rawData = storage.getItem(DATA_KEY);
+    rawTasks = storage.getItem(TASKS_KEY);
+  } catch (err) {
+    console.warn('Could not read saved data.', err);
+    return { data: migrateV1([]), canSave: false, warning: SAVE_WARNING };
+  }
+
+  const tasksOrNull = (): Task[] | null => {
+    if (rawTasks === null) return null;
+    try {
+      return validateTaskList(JSON.parse(rawTasks));
+    } catch {
+      return null;
+    }
+  };
+
+  // Steps 1 and 2.
+  if (rawData !== null) {
+    try {
+      const stored = parseStored(JSON.parse(rawData));
+      if (stored.version === 2) {
+        writesEnabled = true;
+        return { data: stored.data, canSave: true, warning: null };
+      }
+    } catch (err) {
+      console.warn('Stored data could not be used. Leaving it untouched.', err);
+    }
+    const tasks = tasksOrNull();
+    return {
+      data: migrateV1(tasks ?? []),
+      canSave: false,
+      warning: READ_ONLY_WARNING,
+    };
+  }
+
+  // Step 3.
+  if (rawTasks !== null) {
+    const tasks = tasksOrNull();
+    if (tasks === null) {
+      console.warn('Old task list could not be read. Leaving it untouched.');
+      return { data: migrateV1([]), canSave: false, warning: READ_ONLY_WARNING };
+    }
+    const data = migrateV1(tasks);
+    try {
+      const json = JSON.stringify(data);
+      storage.setItem(DATA_KEY, json);
+      const back = storage.getItem(DATA_KEY);
+      if (back !== json) throw new Error('Read-back did not match what was written.');
+      parseStored(JSON.parse(back));
+    } catch (err) {
+      console.error('Could not write migrated data.', err);
+      return { data, canSave: false, warning: SAVE_WARNING };
+    }
+    writesEnabled = true;
+    return { data, canSave: true, warning: null };
+  }
+
+  // Step 4: first visit. Sample data arrives in a later phase, so seed the empty defaults.
+  writesEnabled = true;
+  return { data: migrateV1([]), canSave: true, warning: null };
+}
+
+/** Writes `hcj_data`. Does nothing when the session is read-only. Never throws. */
+export function saveAll(data: DataV2): SaveOutcome {
+  if (!writesEnabled) return 'disabled';
+  try {
+    const storage = getStorage();
+    if (!storage) throw new Error('localStorage is unavailable');
+    storage.setItem(DATA_KEY, JSON.stringify(data));
+    return 'saved';
+  } catch (err) {
+    console.error('Could not save data.', err);
+    return 'failed';
   }
 }
 

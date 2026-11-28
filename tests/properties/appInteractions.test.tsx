@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../src/App'
 import type { Task } from '../../src/features/tasks/taskTypes'
 import { TASKS_KEY } from '../../src/utils/persistence'
+import { storedTasks } from './storedTasks'
 
 /**
  * End-to-end interaction checks on the whole <App /> (real store, jar, menu,
@@ -31,8 +32,7 @@ function seed(...tasks: Task[]) {
 }
 
 function stored(): Task[] {
-  const raw = window.localStorage.getItem(TASKS_KEY)
-  return raw ? (JSON.parse(raw) as Task[]) : []
+  return storedTasks()
 }
 
 function candy(title: string): HTMLElement {

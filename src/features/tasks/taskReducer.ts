@@ -1,5 +1,6 @@
 /** Pure app reducer. No DOM, no storage, no timers. */
 import { createTask } from './createTask';
+import { emptyExtra, type StateExtra } from './stateData';
 import type {
   CreateTaskInput,
   DeskPos,
@@ -18,6 +19,8 @@ export interface PendingUndo {
 
 export interface AppState {
   tasks: Task[];
+  /** Stored data the Task-only UI does not edit yet (jars, settings, stats, Persons). */
+  extra: StateExtra;
   selectedTaskId: string | null;
   pendingUndo: PendingUndo | null;
   focusSession: FocusSession | null;
@@ -54,6 +57,7 @@ export type AppAction =
 
 export const initialAppState: AppState = {
   tasks: [],
+  extra: emptyExtra,
   selectedTaskId: null,
   pendingUndo: null,
   focusSession: null,
