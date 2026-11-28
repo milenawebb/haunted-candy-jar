@@ -1,0 +1,51 @@
+.contact-sparkle {
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px var(--color-candle));
+}
+
+.contact-sparkle--drift .contact-sparkle__star {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: contact-sparkle-drift 1100ms ease-out forwards;
+}
+
+/* Reduced motion: the stars stay where they are and the group fades. */
+.contact-sparkle--fade {
+  animation: contact-sparkle-fade 150ms linear forwards;
+}
+
+@keyframes contact-sparkle-drift {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.5);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.8);
+  }
+}
+
+@keyframes contact-sparkle-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-sparkle--drift .contact-sparkle__star {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .contact-sparkle--drift {
+    animation: contact-sparkle-fade 150ms linear forwards;
+  }
+}

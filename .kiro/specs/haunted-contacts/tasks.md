@@ -92,7 +92,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Edit `src/features/forms/EditTaskForm.tsx` to render `PersonFields` prefilled for Persons, with no kind control and the monster picker writing to `monster`; add a Jar select that dispatches `MOVE_CANDY` (add this action to `taskReducer.ts` if missing)
   - _Requirements: 1.5, 2.10, 2.11, 6.11_
 
-- [-] 10. Implement the contact sheet and Reached out flows
+- [x] 10. Implement the contact sheet and Reached out flows
   - Create `src/features/people/ContactSheet.tsx`: dialog or bottom sheet with focus trap, four type radios (Call, Text, Email, Other), optional note, one primary "Reached out" button, last used type preselected (`settings.lastContactType`, default other)
   - Create `src/features/candy/ContactSparkle.tsx` (soft stars, no shatter; reduced motion uses an opacity fade of 150 ms at most)
   - Edit `src/features/candy/CandyItem.tsx`: when the 0.8 s hold completes on a Person, open `ContactSheet` instead of `COMPLETE_TASK`
@@ -100,7 +100,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Show the Undo_Toast for 6 seconds after logging; sound hook point follows the Sound_Toggle (soft chime added when the sound task exists)
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.6, 4.7, 4.11, 13.4, 13.5_
 
-- [ ] 11. Implement the history timeline panel
+- [-] 11. Implement the history timeline panel
   - Create `src/features/people/HistoryTimeline.tsx`: newest first, shows type, date, note; add note, edit note text, delete entry (44 px buttons, aria-labels); opened from a new Context_Menu item "History" for Persons (edit `ContextMenu.tsx` and `BottomSheet.tsx`)
   - _Requirements: 4.8, 4.9, 4.10, 13.3_
 

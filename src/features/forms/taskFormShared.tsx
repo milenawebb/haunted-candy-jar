@@ -153,10 +153,20 @@ export function TaskFields(props: TaskFieldsProps) {
   )
 }
 
-function Modal({ onClose, headingId, children }: { onClose: () => void; headingId: string; children: ReactNode }) {
+function Modal({
+  onClose,
+  headingId,
+  restoreFallback,
+  children,
+}: {
+  onClose: () => void
+  headingId: string
+  restoreFallback?: () => HTMLElement | SVGElement | null
+  children: ReactNode
+}) {
   const ref = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
-  useFocusTrap(ref, true)
+  useFocusTrap(ref, true, restoreFallback)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -195,19 +205,28 @@ function Modal({ onClose, headingId, children }: { onClose: () => void; headingI
  * Centered modal on desktop, BottomSheet on mobile (max-width 767px).
  * `children` receives the heading id used for the dialog's accessible name.
  */
-export function FormFrame({ onClose, children }: { onClose: () => void; children: (headingId: string) => ReactNode }) {
+export function FormFrame({
+  onClose,
+  restoreFallback,
+  children,
+}: {
+  onClose: () => void
+  /** Where focus goes on close when the previously focused element is gone. */
+  restoreFallback?: () => HTMLElement | SVGElement | null
+  children: (headingId: string) => ReactNode
+}) {
   const mobile = useIsMobile()
   const headingId = useId()
   const body = children(headingId)
   if (mobile) {
     return (
-      <BottomSheet labelledBy={headingId} onClose={onClose}>
+      <BottomSheet labelledBy={headingId} onClose={onClose} restoreFallback={restoreFallback}>
         {body}
       </BottomSheet>
     )
   }
   return (
-    <Modal onClose={onClose} headingId={headingId}>
+    <Modal onClose={onClose} headingId={headingId} restoreFallback={restoreFallback}>
       {body}
     </Modal>
   )

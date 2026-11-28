@@ -7,6 +7,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { formatDueLabel } from '../forms/taskFormShared'
 import { stageOf } from '../candy/stageOf'
 import { useTaskStore } from '../tasks/taskStore'
+import { useContactSheet } from '../people/ContactSheetHost'
 import type { PersonCandy } from '../people/personTypes'
 import type { Task } from '../tasks/taskTypes'
 import { BottomSheet } from './BottomSheet'
@@ -79,14 +80,17 @@ export interface ContextMenuProps {
   /**
    * Called (with the task) after Focus is chosen and the menu has closed.
    * App wires it to the duration picker in task 34. When absent the button
-   * still renders, is enabled, and just closes the menu.
+   * still renders, is enabled, and just closes the menu. For a Person the
+   * button shows too (Req 4.2) and only closes the menu until focus mode
+   * supports Persons.
    */
   onFocus?: (task: Task) => void
 }
 /**
- * Menu for the selected candy: Complete, Focus, Edit, Delete.
+ * Menu for the selected candy. Task: Complete, Focus, Edit, Delete. Person:
+ * Reached out (opens the ContactSheet), Focus, Edit, Delete.
  *
- * Renders nothing unless selectedTaskId points at a live, unfinished task.
+ * Renders nothing unless selectedTaskId points at a live, unfinished task or a Person.
  *
  * Semantics: a non-modal role="dialog" holding plain buttons (not role="menu"),
  * so Tab and Shift+Tab walk the four buttons and wrap (focus trap), which is
@@ -113,7 +117,7 @@ export interface ContextMenuProps {
 export function ContextMenu({ onEdit, onFocus }: ContextMenuProps) {
   const { state } = useTaskStore()
   const task = state.tasks.find((t) => t.id === state.selectedTaskId && t.completedAt === null)
-  // Phase 1: a selected Person gets a small menu (Delete only). The full Person menu comes later.
+  // A selected Person gets Reached out, Focus, Edit and Delete (the desk actions come later).
   const person = task ? undefined : state.extra.persons.find((p) => p.id === state.selectedTaskId)
   const candy = task ?? person
   if (!candy) return null
@@ -121,6 +125,7 @@ export function ContextMenu({ onEdit, onFocus }: ContextMenuProps) {
 }
 function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task | PersonCandy }) {
   const { dispatch } = useTaskStore()
+  const { openContactSheet } = useContactSheet()
   const person = 'kind' in task && task.kind === 'person' ? task : null
   const plainTask = person ? null : (task as Task)
   const logicalNow = useHauntClock()
@@ -162,6 +167,11 @@ function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task | P
   const onComplete = () => dispatch({ type: 'COMPLETE_TASK', taskId: task.id, now: Date.now() })
   const onDelete = () =>
     dispatch(person ? { type: 'DELETE_PERSON', id: person.id } : { type: 'DELETE_TASK', taskId: task.id })
+  // Closes the menu and opens the same sheet the hold gesture opens.
+  const onReachedOut = () => {
+    close()
+    if (person) openContactSheet(person.id)
+  }
   const onFocusClick = () => {
     close()
     if (plainTask) onFocus?.(plainTask)
@@ -194,9 +204,17 @@ function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task | P
           </>
         )}
         {person && (
-          <button type="button" className="context-menu__btn" onClick={onEditClick}>
-            Edit
-          </button>
+          <>
+            <button type="button" className="context-menu__btn context-menu__btn--primary" onClick={onReachedOut}>
+              Reached out
+            </button>
+            <button type="button" className="context-menu__btn" onClick={onFocusClick}>
+              Focus
+            </button>
+            <button type="button" className="context-menu__btn" onClick={onEditClick}>
+              Edit
+            </button>
+          </>
         )}
         <button type="button" className="context-menu__btn context-menu__btn--danger" onClick={onDelete}>
           Delete

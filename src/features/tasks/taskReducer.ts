@@ -9,7 +9,7 @@ import {
   type PersonInput,
 } from '../people/personTypes';
 import { recordContact } from '../stats/streak';
-import type { Stats } from '../jars/jarTypes';
+import type { Settings, Stats } from '../jars/jarTypes';
 import { createTask } from './createTask';
 import { emptyExtra, type StateExtra } from './stateData';
 import type {
@@ -33,12 +33,15 @@ export interface TaskPendingUndo {
  * Undo snapshot for a Person. `contact` (Reached out) and `delete-person` are
  * applied at once and restored from `person`, the full Person before the
  * action. `stats` is the Stats before it, so undo also restores the streak.
+ * `settings` is the Settings before a contact, so undo also restores the
+ * remembered contact type.
  */
 export interface PersonPendingUndo {
   person: PersonCandy;
   action: 'contact' | 'delete-person';
   index: number; // position in extra.persons before the action
   stats?: Stats;
+  settings?: Settings;
 }
 
 export type PendingUndo = TaskPendingUndo | PersonPendingUndo;
@@ -185,10 +188,18 @@ function logContact(
   // Streaks count only at real speed, or a fast clock would inflate them.
   const stats =
     base.hauntSpeed === 1 ? recordContact(base.extra.stats, action.now) : base.extra.stats;
+  // The chosen type is remembered, so the next sheet preselects it.
+  const settings: Settings = { ...base.extra.settings, lastContactType: action.contactType };
   return {
     ...base,
-    extra: { ...base.extra, persons, stats },
-    pendingUndo: { person, action: 'contact', index, stats: base.extra.stats },
+    extra: { ...base.extra, persons, stats, settings },
+    pendingUndo: {
+      person,
+      action: 'contact',
+      index,
+      stats: base.extra.stats,
+      settings: base.extra.settings,
+    },
   };
 }
 
@@ -392,6 +403,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
             ...state.extra,
             persons,
             stats: pending.stats ?? state.extra.stats,
+            settings: pending.settings ?? state.extra.settings,
           },
           pendingUndo: null,
         };

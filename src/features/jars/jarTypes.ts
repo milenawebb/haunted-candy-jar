@@ -39,7 +39,7 @@ export const DEFAULT_JARS: readonly Jar[] = [
   { id: DEFAULT_JAR_IDS.todos, name: 'To-dos', defaultRhythm: null, order: 3 },
 ];
 
-export const DEFAULT_SETTINGS: Readonly<Settings> = { deskCap: 5, lastContactType: 'call' };
+export const DEFAULT_SETTINGS: Readonly<Settings> = { deskCap: 5, lastContactType: 'other' };
 
 export const DEFAULT_STATS: Readonly<Stats> = { streak: 0, bestStreak: 0, lastContactDay: null };
 

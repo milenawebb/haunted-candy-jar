@@ -11,6 +11,7 @@ import { EditTaskForm } from './features/forms/EditTaskForm'
 import { HelpButton } from './features/help/HelpButton'
 import { HowItWorks } from './features/help/HowItWorks'
 import { IntroGuide } from './features/help/IntroGuide'
+import { ContactSheetHost } from './features/people/ContactSheetHost'
 import type { PersonCandy } from './features/people/personTypes'
 import type { Task } from './features/tasks/taskTypes'
 import { loadSeenIntro, saveSeenIntro } from './utils/persistence'
@@ -38,25 +39,27 @@ function App() {
   return (
     <TaskStoreProvider>
       <AnnounceProvider>
-        <DeskBackground>
-          <JarPile overlay={<EmptyState />} />
-        </DeskBackground>
-        <ContextMenu onEdit={setEditing} />
-        <h1 className="app-title">Haunted Candy Jar</h1>
-        <HelpButton onClick={() => setHelpOpen(true)} />
-        {/* TEMPORARY: task 38's top bar replaces this button. Bottom right; the undo toast goes bottom center. */}
-        <button
-          type="button"
-          className="add-candy-fab"
-          aria-haspopup="dialog"
-          onClick={() => setAddOpen(true)}
-        >
-          Add a candy
-        </button>
-        {addOpen && <AddTaskForm onClose={closeAdd} />}
-        {editing && <EditTaskForm key={editing.id} task={editing} onClose={closeEdit} />}
-        {helpOpen && <HowItWorks onClose={closeHelp} onShowIntro={showIntroAgain} />}
-        {introOpen && <IntroGuide onClose={closeIntro} />}
+        <ContactSheetHost>
+          <DeskBackground>
+            <JarPile overlay={<EmptyState />} />
+          </DeskBackground>
+          <ContextMenu onEdit={setEditing} />
+          <h1 className="app-title">Haunted Candy Jar</h1>
+          <HelpButton onClick={() => setHelpOpen(true)} />
+          {/* TEMPORARY: task 38's top bar replaces this button. Bottom right; the undo toast goes bottom center. */}
+          <button
+            type="button"
+            className="add-candy-fab"
+            aria-haspopup="dialog"
+            onClick={() => setAddOpen(true)}
+          >
+            Add a candy
+          </button>
+          {addOpen && <AddTaskForm onClose={closeAdd} />}
+          {editing && <EditTaskForm key={editing.id} task={editing} onClose={closeEdit} />}
+          {helpOpen && <HowItWorks onClose={closeHelp} onShowIntro={showIntroAgain} />}
+          {introOpen && <IntroGuide onClose={closeIntro} />}
+        </ContactSheetHost>
         <UndoToast />
       </AnnounceProvider>
     </TaskStoreProvider>

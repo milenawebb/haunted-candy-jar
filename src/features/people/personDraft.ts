@@ -19,6 +19,8 @@ export interface DateDraft {
   label: string;
   month: string;
   day: string;
+  /** A stored year is carried through unchanged (there is no field for it). */
+  year?: number;
 }
 
 export interface PersonDraft {
@@ -98,6 +100,7 @@ export function personToDraft(person: PersonCandy): PersonDraft {
       label: d.label ?? '',
       month: String(d.month),
       day: String(d.day),
+      ...(d.year !== undefined ? { year: d.year } : {}),
     })),
     monster: person.monster,
   };
@@ -126,6 +129,7 @@ export function draftToInput(draft: PersonDraft): PersonInput {
       ...(label.length > 0 ? { label } : {}),
       month: toNumber(d.month),
       day: toNumber(d.day),
+      ...(d.year !== undefined ? { year: d.year } : {}),
     };
   });
   return {

@@ -5,12 +5,14 @@ import { useHauntClock } from '../../hooks/useHauntClock';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { JAR_CANDY_RADIUS } from '../jar/jarGeometry';
 import { clampToDeskBand } from '../jar/jarPileLayout';
+import { useContactSheet } from '../people/ContactSheetHost';
 import type { PersonCandy } from '../people/personTypes';
 import { useTaskStore } from '../tasks/taskStore';
 import type { Task } from '../tasks/taskTypes';
 import { BandageNote } from './BandageNote';
 import { CandyCrack } from './CandyCrack';
 import { handOffFocus } from './focusHandoff';
+import { ContactSparkle } from './ContactSparkle';
 import { GhostCheer } from './GhostCheer';
 import { CANDY_ART_FILL, MonsterShape } from './MonsterShape';
 import { noteOffset, noteRestY } from './notePlacement';
@@ -44,7 +46,8 @@ const ARROWS: Record<string, [number, number]> = {
 export interface CandyItemProps {
   /**
    * A Task (kind-less v1 Task or a TaskCandy) or a PersonCandy. A Person shows
-   * its name on the note and never completes by hold (the ContactSheet comes later).
+   * its name on the note. Holding it opens the ContactSheet (it never completes
+   * or shatters), and a logged contact plays a ContactSparkle.
    */
   task: Task | PersonCandy;
   /** Candy center in the parent SVG's user units (jar coordinates). */
@@ -92,7 +95,8 @@ type Phase = 'idle' | 'completing' | 'gone';
  * CSS px per user unit. So it is always at least 44x44 CSS px whatever the
  * candy size, rotation or jar scaling.
  *
- * Gestures: hold 0.8 s (pointer or Space) completes via usePressAndHold; a quick
+ * Gestures: hold 0.8 s (pointer or Space) completes a Task via usePressAndHold,
+ * or opens the ContactSheet for a Person (the cracks then heal); a quick
  * tap/click or Enter toggles selection. A press longer than TAP_MAX_MS never
  * also selects. Selected: lifts LIFT_OFFSET_UNITS up and grows by LIFT_SCALE
  * (instant under reduced motion) and shows its note. JarPile owns z-order and
@@ -116,9 +120,19 @@ export function CandyItem({ task, x, y, rotation, size = DEFAULT_CANDY_SIZE, jar
   const { state, dispatch } = useTaskStore();
   const logicalNow = useHauntClock();
   const reduced = useReducedMotion();
+  const { openContactSheet } = useContactSheet();
   const stage = stageOf(task, logicalNow);
   const personCandy = 'kind' in task && task.kind === 'person' ? task : null;
   const isPerson = personCandy !== null;
+  // A new, later Last_Contact (Reached out) plays the sparkle once. Undo and
+  // history edits move it back or leave it alone, so they never sparkle.
+  const lastContactAt = personCandy ? personCandy.lastContactAt : null;
+  const [seenContactAt, setSeenContactAt] = useState(lastContactAt);
+  const [sparkle, setSparkle] = useState(false);
+  if (seenContactAt !== lastContactAt) {
+    setSeenContactAt(lastContactAt);
+    setSparkle(lastContactAt !== null && (seenContactAt === null || lastContactAt > seenContactAt));
+  }
   const label = personCandy ? personCandy.name : (task as Task).title;
   const completedAt = personCandy ? null : (task as Task).completedAt;
   const selected = state.selectedTaskId === task.id;
@@ -156,7 +170,11 @@ export function CandyItem({ task, x, y, rotation, size = DEFAULT_CANDY_SIZE, jar
   const { handlers, crackProgress } = usePressAndHold({
     onComplete: () => {
       // A drag cancels the hold at the slop; this is a second guard.
-      if (dragging.current || isPerson) return;
+      if (dragging.current) return;
+      if (isPerson) {
+        openContactSheet(task.id);
+        return;
+      }
       setPhase('completing');
       dispatch({ type: 'COMPLETE_TASK', taskId: task.id, now: Date.now() });
     },
@@ -330,6 +348,11 @@ export function CandyItem({ task, x, y, rotation, size = DEFAULT_CANDY_SIZE, jar
           <g className="candy-item__focus-ring" data-testid="candy-focus-ring" aria-hidden="true" pointerEvents="none" fill="none">
             <circle r={size * 0.6} stroke="#12061c" strokeWidth="5" />
             <circle r={size * 0.6} stroke="#fff8ee" strokeWidth="2.5" strokeDasharray="6 4" />
+          </g>
+        )}
+        {sparkle && (
+          <g transform={`translate(${-half} ${-half}) scale(${boxScale})`} pointerEvents="none">
+            <ContactSparkle onDone={() => setSparkle(false)} />
           </g>
         )}
         {showNote && (
