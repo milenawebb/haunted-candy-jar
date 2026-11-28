@@ -224,12 +224,12 @@ describe('Add form kind switch', () => {
     // The lid announcement for a new candy also works for a Person.
     expect(screen.getByText(ADDED_TO_JAR_MESSAGE)).toBeInTheDocument()
 
-    // Holding does nothing yet, selecting opens a Delete-only menu.
+    // Holding does nothing yet, selecting opens a small menu (Edit and Delete).
     await user.click(candy)
     const menu = screen.getByTestId('context-menu')
     expect(within(menu).getByText('Mina')).toBeInTheDocument()
     expect(within(menu).queryByRole('button', { name: 'Complete' })).toBeNull()
-    expect(within(menu).queryByRole('button', { name: 'Edit' })).toBeNull()
+    expect(within(menu).getByRole('button', { name: 'Edit' })).toBeInTheDocument()
     await user.click(within(menu).getByRole('button', { name: 'Delete' }))
     expect(storedPersons()).toHaveLength(0)
   })

@@ -1,7 +1,13 @@
 /** Pure form drafts for Persons: what the user typed, and its conversion to a PersonInput. */
 import type { Jar } from '../jars/jarTypes';
 import type { MonsterKind } from '../tasks/taskTypes';
-import type { ImportantDate, ImportantDateKind, PersonInput, RhythmUnit } from './personTypes';
+import type {
+  ImportantDate,
+  ImportantDateKind,
+  PersonCandy,
+  PersonInput,
+  RhythmUnit,
+} from './personTypes';
 
 /** Used when no jar offers a default Rhythm. */
 export const FALLBACK_RHYTHM = { n: 30, unit: 'day' } as const;
@@ -69,6 +75,32 @@ export function withJar(draft: PersonDraft, jars: readonly Jar[], jarId: string)
   const rhythm = jars.find((j) => j.id === jarId)?.defaultRhythm ?? null;
   if (draft.rhythmTouched || !rhythm) return { ...draft, jarId };
   return { ...draft, jarId, rhythmN: String(rhythm.n), rhythmUnit: rhythm.unit };
+}
+
+/**
+ * The draft for editing an existing Person. The Rhythm counts as touched, so
+ * moving the Person to another jar never overwrites its own Rhythm.
+ */
+export function personToDraft(person: PersonCandy): PersonDraft {
+  return {
+    name: person.name,
+    phone: person.phone,
+    email: person.email,
+    tags: person.tags.join(', '),
+    notes: person.notes,
+    rhythmN: String(person.rhythm.n),
+    rhythmUnit: person.rhythm.unit,
+    rhythmTouched: true,
+    jarId: person.jarId,
+    dates: person.importantDates.map((d) => ({
+      id: d.id,
+      kind: d.kind,
+      label: d.label ?? '',
+      month: String(d.month),
+      day: String(d.day),
+    })),
+    monster: person.monster,
+  };
 }
 
 export function newDateDraft(id: string): DateDraft {

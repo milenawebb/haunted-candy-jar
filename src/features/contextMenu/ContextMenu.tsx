@@ -75,7 +75,7 @@ export interface ContextMenuProps {
    * App wires it to the Edit form in task 31. When absent the button still
    * renders, is enabled, and just closes the menu.
    */
-  onEdit?: (task: Task) => void
+  onEdit?: (candy: Task | PersonCandy) => void
   /**
    * Called (with the task) after Focus is chosen and the menu has closed.
    * App wires it to the duration picker in task 34. When absent the button
@@ -168,7 +168,7 @@ function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task | P
   }
   const onEditClick = () => {
     close()
-    if (plainTask) onEdit?.(plainTask)
+    onEdit?.(person ?? task)
   }
   const content: ReactNode = (
     <>
@@ -192,6 +192,11 @@ function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task | P
               Edit
             </button>
           </>
+        )}
+        {person && (
+          <button type="button" className="context-menu__btn" onClick={onEditClick}>
+            Edit
+          </button>
         )}
         <button type="button" className="context-menu__btn context-menu__btn--danger" onClick={onDelete}>
           Delete

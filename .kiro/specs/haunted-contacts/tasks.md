@@ -88,11 +88,11 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - On submit dispatch `CREATE_PERSON`; default monster from `taskIdToMonster(id)`
   - _Requirements: 1.2, 1.3, 1.4, 1.6, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.11_
 
-- [-] 9. Add the Person edit form
+- [x] 9. Add the Person edit form
   - Edit `src/features/forms/EditTaskForm.tsx` to render `PersonFields` prefilled for Persons, with no kind control and the monster picker writing to `monster`; add a Jar select that dispatches `MOVE_CANDY` (add this action to `taskReducer.ts` if missing)
   - _Requirements: 1.5, 2.10, 2.11, 6.11_
 
-- [ ] 10. Implement the contact sheet and Reached out flows
+- [-] 10. Implement the contact sheet and Reached out flows
   - Create `src/features/people/ContactSheet.tsx`: dialog or bottom sheet with focus trap, four type radios (Call, Text, Email, Other), optional note, one primary "Reached out" button, last used type preselected (`settings.lastContactType`, default other)
   - Create `src/features/candy/ContactSparkle.tsx` (soft stars, no shatter; reduced motion uses an opacity fade of 150 ms at most)
   - Edit `src/features/candy/CandyItem.tsx`: when the 0.8 s hold completes on a Person, open `ContactSheet` instead of `COMPLETE_TASK`

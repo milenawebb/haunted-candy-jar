@@ -11,6 +11,7 @@ import { EditTaskForm } from './features/forms/EditTaskForm'
 import { HelpButton } from './features/help/HelpButton'
 import { HowItWorks } from './features/help/HowItWorks'
 import { IntroGuide } from './features/help/IntroGuide'
+import type { PersonCandy } from './features/people/personTypes'
 import type { Task } from './features/tasks/taskTypes'
 import { loadSeenIntro, saveSeenIntro } from './utils/persistence'
 import './App.css'
@@ -20,7 +21,7 @@ function App() {
   const [addOpen, setAddOpen] = useState(false)
   const closeAdd = useCallback(() => setAddOpen(false), [])
   // The context menu deselects the task when Edit is chosen, so keep it here.
-  const [editing, setEditing] = useState<Task | null>(null)
+  const [editing, setEditing] = useState<Task | PersonCandy | null>(null)
   const closeEdit = useCallback(() => setEditing(null), [])
   const [introOpen, setIntroOpen] = useState(() => !isDemoMode() && !loadSeenIntro())
   const closeIntro = useCallback(() => {

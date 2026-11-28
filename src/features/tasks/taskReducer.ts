@@ -97,6 +97,7 @@ export type AppAction =
   | { type: 'EDIT_ENTRY'; id: string; entryId: string; note: string }
   | { type: 'DELETE_HISTORY_ENTRY'; id: string; entryId: string }
   | { type: 'DELETE_PERSON'; id: string }
+  | { type: 'MOVE_CANDY'; id: string; jarId: string }
   | { type: 'COMPLETE_TASK'; taskId: string; now?: number }
   | { type: 'DELETE_TASK'; taskId: string }
   | { type: 'EDIT_TASK'; taskId: string; payload: EditTaskInput }
@@ -304,6 +305,24 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         selectedTaskId: base.selectedTaskId === action.id ? null : base.selectedTaskId,
         focusSession: base.focusSession?.taskId === action.id ? null : base.focusSession,
         pendingUndo: { person, action: 'delete-person', index },
+      };
+    }
+    case 'MOVE_CANDY': {
+      // Unknown jar or unknown candy: no change. Only the jar changes, nothing else.
+      if (!state.extra.jars.some((j) => j.id === action.jarId)) return state;
+      const person = state.extra.persons.find((p) => p.id === action.id);
+      if (person) {
+        if (person.jarId === action.jarId) return state;
+        return updatePerson(state, action.id, (p) => ({ ...p, jarId: action.jarId }));
+      }
+      if (!state.tasks.some((t) => t.id === action.id)) return state;
+      if (state.extra.taskJarIds[action.id] === action.jarId) return state;
+      return {
+        ...state,
+        extra: {
+          ...state.extra,
+          taskJarIds: { ...state.extra.taskJarIds, [action.id]: action.jarId },
+        },
       };
     }
     case 'COMPLETE_TASK':
