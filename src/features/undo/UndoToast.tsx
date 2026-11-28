@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useTaskStore } from '../tasks/taskStore'
-import type { PendingUndo } from '../tasks/taskReducer'
+import { pendingCandyId, type PendingUndo } from '../tasks/taskReducer'
 import { useAnnounce } from './announce'
 import './UndoToast.css'
 
@@ -11,6 +11,8 @@ export const UNDO_DURATION_MS = 6000
 const MESSAGES: Record<PendingUndo['action'], string> = {
   complete: 'Done! A ghost cheers you on 👻',
   delete: 'Candy tossed',
+  contact: 'Reached out. A ghost waves 👻',
+  'delete-person': 'Candy tossed',
 }
 
 function ToastBody({ pending }: { pending: PendingUndo }) {
@@ -85,7 +87,7 @@ export function UndoToast() {
         </div>
       )}
       {pending && (
-        <ToastBody key={`${pending.task.id}:${pending.action}`} pending={pending} />
+        <ToastBody key={`${pendingCandyId(pending)}:${pending.action}`} pending={pending} />
       )}
     </div>
   )

@@ -3,6 +3,7 @@ import fc from 'fast-check'
 import {
   appReducer,
   initialAppState,
+  pendingCandyId,
   type AppState,
 } from '../../src/features/tasks/taskReducer'
 import type { Task } from '../../src/features/tasks/taskTypes'
@@ -129,7 +130,7 @@ describe('appReducer', () => {
     const a = appReducer(state, { type: 'COMPLETE_TASK', taskId: 't1', now: 1 })
     const b = appReducer(a, { type: 'COMPLETE_TASK', taskId: 't2', now: 2 })
     expect(b.tasks.map((t) => t.id)).toEqual(['t2'])
-    expect(b.pendingUndo?.task.id).toBe('t2')
+    expect(b.pendingUndo && pendingCandyId(b.pendingUndo)).toBe('t2')
   })
 
   it('START_FOCUS, END_FOCUS, settings, import and CLEAR_SAMPLES behave', () => {

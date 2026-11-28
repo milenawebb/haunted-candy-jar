@@ -65,24 +65,24 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Make `CandyItem.tsx` kind aware (a Person shows its name on the Bandage_Note); ARIA label includes kind and stage
   - _Requirements: 3.7, 3.8, 1.3_
 
-- [-] 7. Add reducer actions for Persons with undo
+- [x] 7. Add reducer actions for Persons with undo
   - Edit `src/features/tasks/taskReducer.ts` (stay pure, `now` passed in): `CREATE_PERSON`, `EDIT_PERSON`, `LOG_CONTACT {id, type, note, now}`, `ADD_NOTE`, `EDIT_ENTRY`, `DELETE_HISTORY_ENTRY`; each undoable through the existing undo snapshot; `LOG_CONTACT` sets `lastContactAt = now`, adds one history entry, keeps the jar, clears `snoozedUntil`; `LOG_CONTACT` and `ADD_NOTE` trim history to the newest 50 entries per Person (drop the oldest), and trimming never changes `lastContactAt`
   - Create `src/features/people/personHistory.ts`: pure helpers (`newestLogged`, `recomputeLast`, `HISTORY_LIMIT = 50` trim helper that drops the oldest entries)
   - Existing Task actions (`COMPLETE_TASK`, `DELETE_TASK`, undo) must behave unchanged
   - _Requirements: 4.4, 4.5, 4.7, 4.9, 4.10, 4.12, 12.9, 1.6_
-  - [ ]* 7.1 Write property tests for the reducer and history
+  - [x]* 7.1 Write property tests for the reducer and history
     - Create `tests/properties/personReducer.test.ts`
     - **Property 5: Reached out resets and undo restores**
     - **Property 6: History deletion recomputes last contact**
     - **Property 24: Existing properties still hold** (re-run the base reducer and decay tests against the extended reducer)
     - **Validates: Requirements 4.4, 4.5, 4.7, 4.9, 4.10, 1.3, 3.8, 14.1**
 
-  - [ ]* 7.2 Write property tests for history trimming
+  - [x]* 7.2 Write property tests for history trimming
     - Extend `tests/properties/personReducer.test.ts`
     - **Property 25: History is bounded and trimming keeps last contact**
     - **Validates: Requirements 4.12, 12.9**
 
-- [ ] 8. Add the Person/Task switch to the Add form
+- [-] 8. Add the Person/Task switch to the Add form
   - Edit `src/features/forms/AddTaskForm.tsx`: radio group "Candy kind" (Person, Task, default Task), 44 px targets; Task path unchanged
   - Create `src/features/people/PersonFields.tsx`: name, phone, email, tags, notes, Rhythm (N and unit, prefilled from the chosen jar default), Important dates (month, day, label, add and remove), jar select, with inline error messages from `validatePersonInput` and labels on every field
   - On submit dispatch `CREATE_PERSON`; default monster from `taskIdToMonster(id)`

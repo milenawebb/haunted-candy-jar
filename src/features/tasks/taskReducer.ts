@@ -1,4 +1,15 @@
 /** Pure app reducer. No DOM, no storage, no timers. */
+import { taskIdToMonster } from '../../utils/monsterKind';
+import { appendEntry, newestLogged, recomputeLast } from '../people/personHistory';
+import {
+  ENTRY_NOTE_MAX,
+  validatePersonInput,
+  type ContactType,
+  type PersonCandy,
+  type PersonInput,
+} from '../people/personTypes';
+import { recordContact } from '../stats/streak';
+import type { Stats } from '../jars/jarTypes';
 import { createTask } from './createTask';
 import { emptyExtra, type StateExtra } from './stateData';
 import type {
@@ -6,15 +17,35 @@ import type {
   DeskPos,
   EditTaskInput,
   FocusSession,
+  MonsterKind,
   Task,
 } from './taskTypes';
 
 export type HauntSpeed = 1 | 60 | 3600;
 
-export interface PendingUndo {
+export interface TaskPendingUndo {
   task: Task; // snapshot of the task immediately before the action
   action: 'complete' | 'delete';
   index: number; // position in tasks before the action (restores exact order)
+}
+
+/**
+ * Undo snapshot for a Person. `contact` (Reached out) and `delete-person` are
+ * applied at once and restored from `person`, the full Person before the
+ * action. `stats` is the Stats before it, so undo also restores the streak.
+ */
+export interface PersonPendingUndo {
+  person: PersonCandy;
+  action: 'contact' | 'delete-person';
+  index: number; // position in extra.persons before the action
+  stats?: Stats;
+}
+
+export type PendingUndo = TaskPendingUndo | PersonPendingUndo;
+
+/** Id of the candy a pending undo is about (used as the toast key). */
+export function pendingCandyId(p: PendingUndo): string {
+  return 'task' in p ? p.task.id : p.person.id;
 }
 
 export interface AppState {
@@ -38,9 +69,34 @@ export interface AppState {
  * `now` is optional on actions that stamp a time. Callers pass it to keep the
  * reducer deterministic; it falls back to Date.now() only when omitted.
  * createTask also calls generateId() for new ids.
+ *
+ * Person actions are stricter: `now` is required and every new id (the Person
+ * id, a history entry id) comes in the payload, so the reducer never reads the
+ * clock or generates random ids for them. The caller uses generateId().
  */
 export type AppAction =
   | { type: 'CREATE_TASK'; payload: CreateTaskInput; now?: number }
+  | {
+      type: 'CREATE_PERSON';
+      id: string;
+      input: PersonInput;
+      jarId: string;
+      monster?: MonsterKind;
+      now: number;
+    }
+  | { type: 'EDIT_PERSON'; id: string; input: PersonInput; monster?: MonsterKind }
+  | {
+      type: 'LOG_CONTACT';
+      id: string;
+      entryId: string;
+      contactType: Exclude<ContactType, 'note'>;
+      note?: string;
+      now: number;
+    }
+  | { type: 'ADD_NOTE'; id: string; entryId: string; note: string; now: number }
+  | { type: 'EDIT_ENTRY'; id: string; entryId: string; note: string }
+  | { type: 'DELETE_HISTORY_ENTRY'; id: string; entryId: string }
+  | { type: 'DELETE_PERSON'; id: string }
   | { type: 'COMPLETE_TASK'; taskId: string; now?: number }
   | { type: 'DELETE_TASK'; taskId: string }
   | { type: 'EDIT_TASK'; taskId: string; payload: EditTaskInput }
@@ -70,10 +126,68 @@ export const initialAppState: AppState = {
 function commitPending(state: AppState): AppState {
   const pending = state.pendingUndo;
   if (!pending) return state;
+  // Person actions are already applied, so committing only closes the toast.
+  if (!('task' in pending)) return { ...state, pendingUndo: null };
   return {
     ...state,
     tasks: state.tasks.filter((t) => t.id !== pending.task.id),
     pendingUndo: null,
+  };
+}
+
+function withPersons(state: AppState, persons: PersonCandy[]): AppState {
+  return { ...state, extra: { ...state.extra, persons } };
+}
+
+/** Replaces one Person by id, or returns the same state if it is missing. */
+function updatePerson(
+  state: AppState,
+  id: string,
+  fn: (p: PersonCandy) => PersonCandy,
+): AppState {
+  const index = state.extra.persons.findIndex((p) => p.id === id);
+  const person = state.extra.persons[index];
+  if (!person) return state;
+  const persons = state.extra.persons.slice();
+  persons[index] = fn(person);
+  return withPersons(state, persons);
+}
+
+function cleanNote(note: string | undefined): string | undefined {
+  const t = (note ?? '').trim().slice(0, ENTRY_NOTE_MAX);
+  return t.length > 0 ? t : undefined;
+}
+
+function logContact(
+  state: AppState,
+  action: Extract<AppAction, { type: 'LOG_CONTACT' }>,
+): AppState {
+  const base = commitPending(state); // one undo toast at a time
+  const index = base.extra.persons.findIndex((p) => p.id === action.id);
+  const person = base.extra.persons[index];
+  if (!person) return state;
+  const note = cleanNote(action.note);
+  const entry = {
+    id: action.entryId,
+    at: action.now,
+    type: action.contactType,
+    ...(note !== undefined ? { note } : {}),
+  };
+  const updated: PersonCandy = {
+    ...person,
+    lastContactAt: action.now,
+    snoozedUntil: null,
+    history: appendEntry(person.history, entry),
+  };
+  const persons = base.extra.persons.slice();
+  persons[index] = updated;
+  // Streaks count only at real speed, or a fast clock would inflate them.
+  const stats =
+    base.hauntSpeed === 1 ? recordContact(base.extra.stats, action.now) : base.extra.stats;
+  return {
+    ...base,
+    extra: { ...base.extra, persons, stats },
+    pendingUndo: { person, action: 'contact', index, stats: base.extra.stats },
   };
 }
 
@@ -99,6 +213,98 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       if (action.payload.title.trim().length === 0) return state;
       const task = createTask(action.payload, action.now ?? Date.now());
       return { ...state, tasks: [...state.tasks, task] };
+    }
+    case 'CREATE_PERSON': {
+      const v = validatePersonInput(action.input);
+      if (!v.ok) return state;
+      if (action.id.length === 0) return state;
+      if (state.extra.persons.some((p) => p.id === action.id)) return state;
+      if (!state.extra.jars.some((j) => j.id === action.jarId)) return state;
+      const person: PersonCandy = {
+        kind: 'person',
+        id: action.id,
+        monster: action.monster ?? taskIdToMonster(action.id),
+        createdAt: action.now,
+        jarId: action.jarId,
+        isSample: false,
+        ...v.value,
+        lastContactAt: null,
+        snoozedUntil: null,
+        history: [],
+      };
+      return withPersons(state, [...state.extra.persons, person]);
+    }
+    case 'EDIT_PERSON': {
+      const v = validatePersonInput(action.input);
+      if (!v.ok) return state;
+      return updatePerson(state, action.id, (p) => ({
+        ...p,
+        ...v.value,
+        monster: action.monster ?? p.monster,
+      }));
+    }
+    case 'LOG_CONTACT':
+      return logContact(state, action);
+    case 'ADD_NOTE': {
+      const note = cleanNote(action.note);
+      if (note === undefined) return state;
+      const base = commitPending(state); // a stale snapshot must never overwrite this edit
+      return updatePerson(base, action.id, (p) => ({
+        ...p,
+        history: appendEntry(p.history, {
+          id: action.entryId,
+          at: action.now,
+          type: 'note',
+          note,
+        }),
+      }));
+    }
+    case 'EDIT_ENTRY': {
+      const base = commitPending(state);
+      return updatePerson(base, action.id, (p) => {
+        const note = cleanNote(action.note);
+        return {
+          ...p,
+          history: p.history.map((e) => {
+            if (e.id !== action.entryId) return e;
+            if (e.type === 'note' && note === undefined) return e; // a note needs text
+            const next = { ...e };
+            if (note === undefined) delete next.note;
+            else next.note = note;
+            return next;
+          }),
+        };
+      });
+    }
+    case 'DELETE_HISTORY_ENTRY': {
+      const base = commitPending(state);
+      return updatePerson(base, action.id, (p) => {
+        const gone = p.history.find((e) => e.id === action.entryId);
+        if (!gone) return p;
+        const history = p.history.filter((e) => e.id !== action.entryId);
+        // Only deleting the newest logged contact changes Last_Contact.
+        const wasNewest = newestLogged(p.history)?.id === gone.id;
+        return {
+          ...p,
+          history,
+          lastContactAt: wasNewest ? recomputeLast(history) : p.lastContactAt,
+        };
+      });
+    }
+    case 'DELETE_PERSON': {
+      const base = commitPending(state);
+      const index = base.extra.persons.findIndex((p) => p.id === action.id);
+      const person = base.extra.persons[index];
+      if (!person) return state;
+      return {
+        ...withPersons(
+          base,
+          base.extra.persons.filter((p) => p.id !== action.id),
+        ),
+        selectedTaskId: base.selectedTaskId === action.id ? null : base.selectedTaskId,
+        focusSession: base.focusSession?.taskId === action.id ? null : base.focusSession,
+        pendingUndo: { person, action: 'delete-person', index },
+      };
     }
     case 'COMPLETE_TASK':
       return completeTask(state, action.taskId, action.now ?? Date.now());
@@ -152,6 +358,25 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'UNDO': {
       const pending = state.pendingUndo;
       if (!pending) return state;
+      if (!('task' in pending)) {
+        const persons = state.extra.persons.slice();
+        if (pending.action === 'contact') {
+          const at = persons.findIndex((p) => p.id === pending.person.id);
+          if (at >= 0) persons[at] = pending.person;
+          else persons.splice(Math.min(pending.index, persons.length), 0, pending.person);
+        } else {
+          persons.splice(Math.min(pending.index, persons.length), 0, pending.person);
+        }
+        return {
+          ...state,
+          extra: {
+            ...state.extra,
+            persons,
+            stats: pending.stats ?? state.extra.stats,
+          },
+          pendingUndo: null,
+        };
+      }
       let tasks: Task[];
       if (pending.action === 'complete') {
         tasks = state.tasks.map((t) => (t.id === pending.task.id ? pending.task : t));

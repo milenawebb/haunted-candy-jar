@@ -109,6 +109,39 @@
         "chatSessionId": "sess_d32fd653-4b62-45a5-9c9e-ce73277b5c8b",
         "timestamp": 1795897418395
       }
+    ],
+    "7. Add reducer actions for Persons with undo": [
+      {
+        "executionId": "6f1e6c68-e50e-4407-85c9-8779b2a78519",
+        "chatSessionId": "sess_d32fd653-4b62-45a5-9c9e-ce73277b5c8b",
+        "timestamp": 1795897522960
+      },
+      {
+        "executionId": "6f1e6c68-e50e-4407-85c9-8779b2a78519",
+        "chatSessionId": "sess_d32fd653-4b62-45a5-9c9e-ce73277b5c8b",
+        "timestamp": 1795897783048
+      }
+    ],
+    "7.1 Write property tests for the reducer and history": [
+      {
+        "executionId": "6f1e6c68-e50e-4407-85c9-8779b2a78519",
+        "chatSessionId": "sess_d32fd653-4b62-45a5-9c9e-ce73277b5c8b",
+        "timestamp": 1795897783000
+      }
+    ],
+    "7.2 Write property tests for history trimming": [
+      {
+        "executionId": "6f1e6c68-e50e-4407-85c9-8779b2a78519",
+        "chatSessionId": "sess_d32fd653-4b62-45a5-9c9e-ce73277b5c8b",
+        "timestamp": 1795897783235
+      }
+    ],
+    "8. Add the Person/Task switch to the Add form": [
+      {
+        "executionId": "6f1e6c68-e50e-4407-85c9-8779b2a78519",
+        "chatSessionId": "sess_d32fd653-4b62-45a5-9c9e-ce73277b5c8b",
+        "timestamp": 1795897822919
+      }
     ]
   }
 }
