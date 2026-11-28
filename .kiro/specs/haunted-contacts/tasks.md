@@ -82,13 +82,13 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - **Property 25: History is bounded and trimming keeps last contact**
     - **Validates: Requirements 4.12, 12.9**
 
-- [-] 8. Add the Person/Task switch to the Add form
+- [x] 8. Add the Person/Task switch to the Add form
   - Edit `src/features/forms/AddTaskForm.tsx`: radio group "Candy kind" (Person, Task, default Task), 44 px targets; Task path unchanged
   - Create `src/features/people/PersonFields.tsx`: name, phone, email, tags, notes, Rhythm (N and unit, prefilled from the chosen jar default), Important dates (month, day, label, add and remove), jar select, with inline error messages from `validatePersonInput` and labels on every field
   - On submit dispatch `CREATE_PERSON`; default monster from `taskIdToMonster(id)`
   - _Requirements: 1.2, 1.3, 1.4, 1.6, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.11_
 
-- [ ] 9. Add the Person edit form
+- [-] 9. Add the Person edit form
   - Edit `src/features/forms/EditTaskForm.tsx` to render `PersonFields` prefilled for Persons, with no kind control and the monster picker writing to `monster`; add a Jar select that dispatches `MOVE_CANDY` (add this action to `taskReducer.ts` if missing)
   - _Requirements: 1.5, 2.10, 2.11, 6.11_
 

@@ -120,6 +120,7 @@ export function TaskFields(props: TaskFieldsProps) {
           id={titleId}
           className="add-task-form__input"
           type="text"
+          data-autofocus=""
           value={title}
           maxLength={TITLE_MAX_LENGTH}
           placeholder="What needs doing?"

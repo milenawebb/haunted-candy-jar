@@ -7,6 +7,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { formatDueLabel } from '../forms/taskFormShared'
 import { stageOf } from '../candy/stageOf'
 import { useTaskStore } from '../tasks/taskStore'
+import type { PersonCandy } from '../people/personTypes'
 import type { Task } from '../tasks/taskTypes'
 import { BottomSheet } from './BottomSheet'
 import './ContextMenu.css'
@@ -112,11 +113,16 @@ export interface ContextMenuProps {
 export function ContextMenu({ onEdit, onFocus }: ContextMenuProps) {
   const { state } = useTaskStore()
   const task = state.tasks.find((t) => t.id === state.selectedTaskId && t.completedAt === null)
-  if (!task) return null
-  return <OpenMenu key={task.id} task={task} onEdit={onEdit} onFocus={onFocus} />
+  // Phase 1: a selected Person gets a small menu (Delete only). The full Person menu comes later.
+  const person = task ? undefined : state.extra.persons.find((p) => p.id === state.selectedTaskId)
+  const candy = task ?? person
+  if (!candy) return null
+  return <OpenMenu key={candy.id} task={candy} onEdit={onEdit} onFocus={onFocus} />
 }
-function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task }) {
+function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task | PersonCandy }) {
   const { dispatch } = useTaskStore()
+  const person = 'kind' in task && task.kind === 'person' ? task : null
+  const plainTask = person ? null : (task as Task)
   const logicalNow = useHauntClock()
   const mobile = useIsMobile()
   const reduced = useReducedMotion()
@@ -124,7 +130,7 @@ function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task }) 
   const popRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<Position | null>(null)
   const stage = stageOf(task, logicalNow)
-  const dueLabel = formatDueLabel(task.dueDate)
+  const dueLabel = plainTask ? formatDueLabel(plainTask.dueDate) : ''
   const close = useCallback(() => dispatch({ type: 'SELECT_TASK', taskId: null }), [dispatch])
   const restoreFallback = useCallback(() => findCandyElement(task.id), [task.id])
   // Desktop placement. Re-measured after the lift transition and on resize.
@@ -154,34 +160,39 @@ function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task }) 
   }, [mobile, reduced, task.id])
   // Complete and Delete clear the selection in the reducer, which closes the menu.
   const onComplete = () => dispatch({ type: 'COMPLETE_TASK', taskId: task.id, now: Date.now() })
-  const onDelete = () => dispatch({ type: 'DELETE_TASK', taskId: task.id })
+  const onDelete = () =>
+    dispatch(person ? { type: 'DELETE_PERSON', id: person.id } : { type: 'DELETE_TASK', taskId: task.id })
   const onFocusClick = () => {
     close()
-    onFocus?.(task)
+    if (plainTask) onFocus?.(plainTask)
   }
   const onEditClick = () => {
     close()
-    onEdit?.(task)
+    if (plainTask) onEdit?.(plainTask)
   }
   const content: ReactNode = (
     <>
       <div className="context-menu__header">
         <h2 id={titleId} className="context-menu__title">
-          {task.title}
+          {person ? person.name : plainTask?.title}
         </h2>
         <p className="context-menu__stage">Stage: {stage}</p>
         {dueLabel && <p className="context-menu__stage context-menu__due">{dueLabel}</p>}
       </div>
       <div className="context-menu__actions">
-        <button type="button" className="context-menu__btn context-menu__btn--primary" onClick={onComplete}>
-          Complete
-        </button>
-        <button type="button" className="context-menu__btn" onClick={onFocusClick}>
-          Focus
-        </button>
-        <button type="button" className="context-menu__btn" onClick={onEditClick}>
-          Edit
-        </button>
+        {plainTask && (
+          <>
+            <button type="button" className="context-menu__btn context-menu__btn--primary" onClick={onComplete}>
+              Complete
+            </button>
+            <button type="button" className="context-menu__btn" onClick={onFocusClick}>
+              Focus
+            </button>
+            <button type="button" className="context-menu__btn" onClick={onEditClick}>
+              Edit
+            </button>
+          </>
+        )}
         <button type="button" className="context-menu__btn context-menu__btn--danger" onClick={onDelete}>
           Delete
         </button>

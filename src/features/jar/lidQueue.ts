@@ -7,7 +7,7 @@
  * While the lid is open the candy drops in (add), floats out (remove) or
  * hops out onto the desk (escape, a candy that just turned Cursed).
  */
-import type { Task } from '../tasks/taskTypes';
+import { isLiveCandy, type PileCandy } from './pileCandy';
 
 export type LidEventKind = 'add' | 'remove' | 'escape';
 
@@ -116,9 +116,8 @@ export function runQueue(events: readonly LidEvent[]): { phase: LidPhase; event:
  *   samples), an add together with a removal (import over an existing jar),
  *   and several adds into an empty jar (first load, samples, import).
  */
-export function diffLidEvents(prev: readonly Task[], next: readonly Task[]): LidEvent[] {
-  const live = (tasks: readonly Task[]) =>
-    new Set(tasks.filter((t) => t.completedAt === null).map((t) => t.id));
+export function diffLidEvents(prev: readonly PileCandy[], next: readonly PileCandy[]): LidEvent[] {
+  const live = (tasks: readonly PileCandy[]) => new Set(tasks.filter(isLiveCandy).map((t) => t.id));
   const before = live(prev);
   const after = live(next);
   const added = [...after].filter((id) => !before.has(id));

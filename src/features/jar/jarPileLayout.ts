@@ -5,7 +5,7 @@
  */
 import { computePacking } from '../../utils/packingLayout';
 import { stageOf } from '../candy/stageOf';
-import type { Task } from '../tasks/taskTypes';
+import type { PileCandy } from './pileCandy';
 import {
   JAR_CANDY_RADIUS,
   JAR_CAPACITY,
@@ -137,8 +137,9 @@ export interface Placement {
   rotation: number;
 }
 
-export interface PileEntry extends Placement {
-  task: Task;
+export interface PileEntry<T extends PileCandy = PileCandy> extends Placement {
+  /** The candy (a Task or a Person; the field keeps its original name). */
+  task: T;
   zone: 'jar' | 'desk';
   /** True when an in-jar candy sits within NEAR_WALL_DISTANCE of the glass. */
   nearWall: boolean;
@@ -149,26 +150,26 @@ export interface PileEntry extends Placement {
 }
 
 /** Oldest first. Ties break on id so the order is total and stable. */
-export function sortByAge(tasks: readonly Task[]): Task[] {
+export function sortByAge<T extends PileCandy>(tasks: readonly T[]): T[] {
   return tasks.slice().sort((a, b) => {
     if (a.createdAt !== b.createdAt) return a.createdAt - b.createdAt;
     return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
   });
 }
 
-export interface Partition {
+export interface Partition<T extends PileCandy = PileCandy> {
   /** Non-cursed candies that stay in the jar (oldest first, at most `capacity`). */
-  inJar: Task[];
+  inJar: T[];
   /** Cursed candies, which leave the jar whatever its fill level (oldest first). */
-  escaped: Task[];
+  escaped: T[];
   /** Non-cursed candies beyond the jar capacity (oldest first). */
-  overflow: Task[];
+  overflow: T[];
   /**
    * Everything on the desk, in spill order: escaped first, then overflow.
    * Spill order drives the scatter index (see spillPositions), so a given
    * candy's spot depends only on the candies before it in this list.
    */
-  spilled: Task[];
+  spilled: T[];
 }
 
 /**
@@ -186,13 +187,13 @@ export interface Partition {
  * Without `logicalNow` no candy counts as Cursed (age and due date mean nothing
  * without a clock), which keeps callers that only care about capacity simple.
  */
-export function partitionTasks(
-  tasks: readonly Task[],
+export function partitionTasks<T extends PileCandy>(
+  tasks: readonly T[],
   capacity: number = JAR_CAPACITY,
   logicalNow?: number,
-): Partition {
+): Partition<T> {
   const sorted = sortByAge(tasks);
-  const isCursed = (t: Task) => logicalNow !== undefined && stageOf(t, logicalNow) === 'Cursed';
+  const isCursed = (t: T) => logicalNow !== undefined && stageOf(t, logicalNow) === 'Cursed';
   const escaped = sorted.filter(isCursed);
   const rest = sorted.filter((t) => !isCursed(t));
   const inJar = rest.slice(0, capacity);
@@ -380,8 +381,13 @@ export function isNearWall(
  * resettle), then offset into jar coordinates. A saved deskPos only applies to
  * desk candies (escaped or overflow); in the jar it is ignored (but stays on
  * the task). `logicalNow` decides which candies are Cursed (see partitionTasks).
+ * Persons and Tasks share the same list, so they share the capacity of 40.
  */
-export function layoutPile(tasks: readonly Task[], compact = false, logicalNow?: number): PileEntry[] {
+export function layoutPile<T extends PileCandy>(
+  tasks: readonly T[],
+  compact = false,
+  logicalNow?: number,
+): PileEntry<T>[] {
   const { inJar, escaped, spilled } = partitionTasks(tasks, JAR_CAPACITY, logicalNow);
   const escapedIds = new Set(escaped.map((t) => t.id));
   const packed = computePacking(
@@ -391,7 +397,7 @@ export function layoutPile(tasks: readonly Task[], compact = false, logicalNow?:
     JAR_EDGE_INSET,
     JAR_REST_OVERLAP,
   );
-  const entries: PileEntry[] = inJar.map((task, i) => {
+  const entries: PileEntry<T>[] = inJar.map((task, i) => {
     const p = packed[i] as Placement;
     return {
       task,

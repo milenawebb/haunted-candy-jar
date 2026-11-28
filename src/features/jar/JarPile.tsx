@@ -16,6 +16,7 @@ import { JAR_LID_PIVOT } from './jarGeometry';
 import { LidAnimation, useLidSequence } from './LidAnimation';
 import { layoutPile, type PileEntry } from './jarPileLayout';
 import { diffZoneEvents, type ZoneSnapshot } from './lidQueue';
+import { isLiveCandy, type PileCandy } from './pileCandy';
 import './JarPile.css';
 
 /** Matches the mobile breakpoint in DeskBackground.css. */
@@ -107,7 +108,11 @@ export interface JarPileProps extends Omit<JarSceneProps, 'children' | 'overflow
  * Several candies appearing at once (import, demo seeding) get no feedback.
  * An escaped candy glows too.
  *
- * Validates: Requirements 1.2, 13.1, 13.2, 13.3
+ * Persons: they are drawn together with the Tasks, from every jar, and
+ * follow the same rules (capacity 40, Cursed Persons escape to the desk, the
+ * new-candy lid, glow and announcement).
+ *
+ * Validates: Requirements 1.2, 1.6, 13.1, 13.2, 13.3
  */
 export function JarPile({ onLidOpen, onLidClose, ...sceneProps }: JarPileProps) {
   const { state } = useTaskStore();
@@ -116,9 +121,14 @@ export function JarPile({ onLidOpen, onLidClose, ...sceneProps }: JarPileProps) 
   const logicalNow = useHauntClock();
   const { announce } = useAnnounce();
 
+  // Phase 1 decision: Persons from every jar share this one jar with the Tasks
+  // (same capacity of 40, same escape and overflow rules). The jar switcher
+  // comes in a later phase.
+  const persons = state.extra.persons;
+  const candies = useMemo<PileCandy[]>(() => [...state.tasks, ...persons], [state.tasks, persons]);
   const entries = useMemo(
-    () => layoutPile(state.tasks, compact, logicalNow),
-    [state.tasks, compact, logicalNow],
+    () => layoutPile(candies, compact, logicalNow),
+    [candies, compact, logicalNow],
   );
 
   // Zone and Cursed state of every live candy, for escape and return events.
@@ -126,7 +136,7 @@ export function JarPile({ onLidOpen, onLidClose, ...sceneProps }: JarPileProps) 
     () =>
       new Map(
         entries
-          .filter((e) => e.task.completedAt === null)
+          .filter((e) => isLiveCandy(e.task))
           .map((e) => [e.task.id, { zone: e.zone, cursed: e.escaped }] as const),
       ),
     [entries],
@@ -136,7 +146,7 @@ export function JarPile({ onLidOpen, onLidClose, ...sceneProps }: JarPileProps) 
   // hidden until the lid is open, then its animation starts. Under reduced
   // motion nothing waits: the candy just fades in.
   const generation = state.importGeneration;
-  const lid = useLidSequence({ tasks: state.tasks, snapshot, generation, onLidOpen, onLidClose });
+  const lid = useLidSequence({ tasks: candies, snapshot, generation, onLidOpen, onLidClose });
 
   const selectedId = state.selectedTaskId;
 

@@ -29,7 +29,11 @@ export function useFocusTrap(
     if (!active || !root) return
     const previous = document.activeElement as HTMLElement | SVGElement | null
     const items = focusables(root)
-    if (items[0]) items[0].focus()
+    // An element marked data-autofocus gets the first focus (for example the
+    // title field of a form that starts with a kind switch).
+    const initial = root.querySelector<HTMLElement>('[data-autofocus]')
+    if (initial) initial.focus()
+    else if (items[0]) items[0].focus()
     else {
       root.tabIndex = -1
       root.focus()

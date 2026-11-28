@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import type { Task } from '../tasks/taskTypes';
+import type { PileCandy } from './pileCandy';
 import { JarLid } from './JarLid';
 import { JAR_LID_PIVOT } from './jarGeometry';
 import {
@@ -32,7 +32,7 @@ export const LID_CLOSE_MS = 350;
 export const LID_REDUCED_MS = 150;
 
 export interface UseLidSequenceOptions {
-  tasks: readonly Task[];
+  tasks: readonly PileCandy[];
   /**
    * Zone and Cursed state of every live candy (optional). When it changes,
    * candies that escaped the jar or came back get their own lid events. Keep
@@ -87,7 +87,7 @@ export function useLidSequence({
 }: UseLidSequenceOptions): LidSequence {
   const reduced = useReducedMotion();
   const [track, setTrack] = useState<{
-    tasks: readonly Task[];
+    tasks: readonly PileCandy[];
     snapshot: ZoneSnapshot | undefined;
     generation: number;
     queue: LidQueueState;

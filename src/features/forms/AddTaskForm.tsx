@@ -1,6 +1,10 @@
 import { useState, type FormEvent } from 'react'
+import { PersonFields } from '../people/PersonFields'
+import { draftToInput, newPersonDraft, type PersonDraft } from '../people/personDraft'
+import { validatePersonInput, type PersonInputErrors } from '../people/personTypes'
 import { useTaskStore } from '../tasks/taskStore'
 import type { MonsterKind } from '../tasks/taskTypes'
+import { generateId } from '../../utils/idGen'
 import { FormFrame, TaskFields, dateTimeInputToTimestamp } from './taskFormShared'
 import './AddTaskForm.css'
 
@@ -10,16 +14,44 @@ export interface AddTaskFormProps {
   onClose: () => void
 }
 
+type CandyKind = 'task' | 'person'
+
+const KIND_OPTIONS: ReadonlyArray<{ value: CandyKind; label: string }> = [
+  { value: 'task', label: 'Task' },
+  { value: 'person', label: 'Person' },
+]
+
 function FormBody({ onClose, headingId }: { onClose: () => void; headingId: string }) {
-  const { dispatch } = useTaskStore()
+  const { state, dispatch } = useTaskStore()
+  const [kind, setKind] = useState<CandyKind>('task')
   const [title, setTitle] = useState('')
   const [due, setDue] = useState('')
   const [time, setTime] = useState('')
   const [monster, setMonster] = useState<MonsterKind | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const jars = state.extra.jars
+  const [draft, setDraft] = useState<PersonDraft>(() => newPersonDraft(jars))
+  // Person errors show after the first Add tap and then follow the fields live.
+  const [attempted, setAttempted] = useState(false)
+  const validation = validatePersonInput(draftToInput(draft))
+  const personErrors: PersonInputErrors = attempted && !validation.ok ? validation.errors : {}
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
+    if (kind === 'person') {
+      setAttempted(true)
+      if (!validation.ok) return
+      dispatch({
+        type: 'CREATE_PERSON',
+        id: generateId(),
+        input: validation.value,
+        jarId: draft.jarId,
+        ...(draft.monster ? { monster: draft.monster } : {}),
+        now: Date.now(),
+      })
+      onClose()
+      return
+    }
     if (title.trim().length === 0) {
       setError('Give your candy a name!')
       return
@@ -37,20 +69,46 @@ function FormBody({ onClose, headingId }: { onClose: () => void; headingId: stri
       <h2 id={headingId} className="add-task-form__heading">
         Add a candy
       </h2>
-      <TaskFields
-        title={title}
-        onTitleChange={(v) => {
-          setTitle(v)
-          if (error) setError(null)
-        }}
-        due={due}
-        onDueChange={setDue}
-        time={time}
-        onTimeChange={setTime}
-        monster={monster}
-        onMonsterChange={setMonster}
-        error={error}
-      />
+      <div role="radiogroup" aria-label="Candy kind" className="add-task-form__kind">
+        {KIND_OPTIONS.map((o) => (
+          <label
+            key={o.value}
+            className={
+              kind === o.value
+                ? 'add-task-form__kind-option add-task-form__kind-option--on'
+                : 'add-task-form__kind-option'
+            }
+          >
+            <input
+              type="radio"
+              className="add-task-form__kind-radio"
+              name="candy-kind"
+              value={o.value}
+              checked={kind === o.value}
+              onChange={() => setKind(o.value)}
+            />
+            {o.label}
+          </label>
+        ))}
+      </div>
+      {kind === 'person' ? (
+        <PersonFields draft={draft} onChange={setDraft} jars={jars} errors={personErrors} />
+      ) : (
+        <TaskFields
+          title={title}
+          onTitleChange={(v) => {
+            setTitle(v)
+            if (error) setError(null)
+          }}
+          due={due}
+          onDueChange={setDue}
+          time={time}
+          onTimeChange={setTime}
+          monster={monster}
+          onMonsterChange={setMonster}
+          error={error}
+        />
+      )}
       <div className="add-task-form__actions">
         <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={onClose}>
           Cancel

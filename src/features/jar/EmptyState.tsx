@@ -22,9 +22,10 @@ export const EMPTY_STATE_TEXT = 'Your jar is empty. Drop in a candy!';
  */
 export function EmptyState() {
   const {
-    state: { tasks },
+    state: { tasks, extra },
   } = useTaskStore();
-  if (!shouldShowEmptyState(tasks)) return null;
+  // Persons are candies too (they never complete), so any Person fills the jar.
+  if (!shouldShowEmptyState(tasks) || extra.persons.length > 0) return null;
   return (
     <div className="empty-state" data-testid="empty-state">
       <p className="empty-state__text" role="status">
