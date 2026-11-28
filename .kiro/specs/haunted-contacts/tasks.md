@@ -47,12 +47,12 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - Create `tests/persistence.test.ts` covering the four cases, quota error, and mismatch
     - **Validates: Requirements 14.4, 14.5**
 
-- [-] 5. Implement `personDecay`, `rhythm`, and `stageOf`
+- [x] 5. Implement `personDecay`, `rhythm`, and `stageOf`
   - Create `src/features/people/rhythm.ts`: pure `addRhythm(anchor, rhythm)` (day and week are fixed 24 h units, month uses calendar arithmetic with day clamping) and `periodOf`
   - Create `src/features/people/personDecay.ts`: `personDecay` and `elapsedAndPeriod` with thresholds 0.5, 0.8, 1.0, 1.5 (Haunted includes 1.5, Cursed above)
   - Create `src/features/candy/stageOf.ts`: `stageOf(c, now)` delegating to `decayFunction` for Tasks
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.8_
-  - [ ]* 5.1 Write property tests for person decay
+  - [x]* 5.1 Write property tests for person decay
     - Create `tests/properties/personDecay.test.ts`
     - **Property 1: Person decay thresholds**
     - **Property 2: Person decay is monotonic**
@@ -60,7 +60,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - **Property 4: Task decay is unchanged**
     - **Validates: Requirements 3.1, 3.2, 3.4, 3.5, 3.6, 3.8, 2.6, 1.3**
 
-- [ ] 6. Wire `stageOf` everywhere `decayFunction` is used for rendering
+- [-] 6. Wire `stageOf` everywhere `decayFunction` is used for rendering
   - Grep `decayFunction(` in `src/` and replace each render-time call with `stageOf` in `CandyItem.tsx`, `DecayOverlay` callers, `JarPile.tsx`, `ListView.tsx`, and the ARIA label builder; leave `decayFunction.ts` itself unchanged
   - Make `CandyItem.tsx` kind aware (a Person shows its name on the Bandage_Note); ARIA label includes kind and stage
   - _Requirements: 3.7, 3.8, 1.3_

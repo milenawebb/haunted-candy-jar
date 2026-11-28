@@ -3,6 +3,10 @@
     "3.1 Write property tests for migration and import": {
       "status": "passed",
       "lastRunTimestamp": 1795895424079
+    },
+    "5.1 Write property tests for person decay": {
+      "status": "passed",
+      "lastRunTimestamp": 1795896810391
     }
   },
   "executionHistory": {
@@ -80,6 +84,25 @@
         "executionId": "6f1e6c68-e50e-4407-85c9-8779b2a78519",
         "chatSessionId": "sess_d32fd653-4b62-45a5-9c9e-ce73277b5c8b",
         "timestamp": 1795896722316
+      },
+      {
+        "executionId": "6f1e6c68-e50e-4407-85c9-8779b2a78519",
+        "chatSessionId": "sess_d32fd653-4b62-45a5-9c9e-ce73277b5c8b",
+        "timestamp": 1795896827157
+      }
+    ],
+    "5.1 Write property tests for person decay": [
+      {
+        "executionId": "6f1e6c68-e50e-4407-85c9-8779b2a78519",
+        "chatSessionId": "sess_d32fd653-4b62-45a5-9c9e-ce73277b5c8b",
+        "timestamp": 1795896827136
+      }
+    ],
+    "6. Wire `stageOf` everywhere `decayFunction` is used for rendering": [
+      {
+        "executionId": "6f1e6c68-e50e-4407-85c9-8779b2a78519",
+        "chatSessionId": "sess_d32fd653-4b62-45a5-9c9e-ce73277b5c8b",
+        "timestamp": 1795896861414
       }
     ]
   }
