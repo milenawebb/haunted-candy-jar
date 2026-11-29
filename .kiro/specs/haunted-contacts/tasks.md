@@ -281,7 +281,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - Create `tests/templates.test.ts`: no em dash, names inserted, non-empty
     - **Validates: Requirements 8.4, 13.2**
 
-- [ ] 36. Add the service worker denylist and the CSP
+- [x] 36. Add the service worker denylist and the CSP
   - Edit `vite.config.ts`: workbox `navigateFallbackDenylist: [/^\/api\//]` and `runtimeCaching` with `NetworkOnly` for `/api/`
   - Create `public/_routes.json` (`{"version":1,"include":["/api/*"]}`) and edit `public/_headers` with the design's CSP (`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`), `X-Content-Type-Options`, and `Referrer-Policy`; keep the existing `_redirects` catch-all
   - _Requirements: 12.2, 12.7_
