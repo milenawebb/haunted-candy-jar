@@ -24,6 +24,8 @@ export function guessContacts(text: string, max = 50): ImportedContact[] {
       .map((s) => s.replace(/[<>()]/g, ' ').replace(/\s+/g, ' ').trim())
       .filter((s) => s.length > 0 && /\p{L}/u.test(s))[0]
     if (!name) continue
+    // Without an email or phone, only a short name-like line counts (not "lunch on friday?").
+    if (!email && !phone && (name.split(' ').length > 4 || /[?!:\d]/.test(name))) continue
     out.push({ name: name.slice(0, 80), ...(phone ? { phone } : {}), ...(email ? { email } : {}) })
     if (out.length >= max) break
   }

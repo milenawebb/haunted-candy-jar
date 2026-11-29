@@ -99,7 +99,14 @@ function Body({ person, onClose, onLinkOpen, headingId }: DraftSheetProps & { he
         <div role="radiogroup" aria-label="Send as" className="add-task-form__kind">
           {(['text', 'email'] as const).map((c) => (
             <label key={c} className={channel === c ? 'add-task-form__kind-option add-task-form__kind-option--on' : 'add-task-form__kind-option'}>
-              <input type="radio" name={`${ids}-channel`} value={c} checked={channel === c} onChange={() => setChannel(c)} />
+              <input
+                type="radio"
+                className="add-task-form__kind-radio"
+                name={`${ids}-channel`}
+                value={c}
+                checked={channel === c}
+                onChange={() => setChannel(c)}
+              />
               {c === 'text' ? 'Text' : 'Email'}
             </label>
           ))}

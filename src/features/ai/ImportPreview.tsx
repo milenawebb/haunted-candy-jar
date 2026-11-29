@@ -291,7 +291,14 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
           <div role="radiogroup" aria-label="Import from" className="add-task-form__kind">
             {(['text', 'image'] as const).map((s) => (
               <label key={s} className={source === s ? 'add-task-form__kind-option add-task-form__kind-option--on' : 'add-task-form__kind-option'}>
-                <input type="radio" name={`${ids}-source`} value={s} checked={source === s} onChange={() => setSource(s)} />
+                <input
+                  type="radio"
+                  className="add-task-form__kind-radio"
+                  name={`${ids}-source`}
+                  value={s}
+                  checked={source === s}
+                  onChange={() => setSource(s)}
+                />
                 {s === 'text' ? 'Paste text' : 'Screenshot'}
               </label>
             ))}

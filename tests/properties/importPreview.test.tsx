@@ -86,6 +86,9 @@ describe('guessContacts (the local fallback)', () => {
       { name: 'Wanda Witch', phone: '+1 (555) 019-9' },
     ])
   })
+  it('skips chatter lines that have no email or phone', () => {
+    expect(guessContacts('Zoë Crème\nlunch on friday?\nsee you at 8\nthis is a much longer sentence than a name')).toEqual([{ name: 'Zoë Crème' }])
+  })
   it('never more than the cap', () => {
     expect(guessContacts(Array.from({ length: 80 }, (_, i) => `Ghost ${i}`).join('\n'))).toHaveLength(50)
   })
