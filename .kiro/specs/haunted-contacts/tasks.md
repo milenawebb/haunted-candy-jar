@@ -143,7 +143,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - **Property 22: Zone events and lid queue**
     - **Validates: Requirements 5.1, 6.7, 4.4**
 
-- [ ] 16. Add the Desk cap setting
+- [x] 16. Add the Desk cap setting
   - Add `deskCap` (default 5, range 1 to 20, reject out of range) to `Settings` and a `SET_DESK_CAP` reducer case in `taskReducer.ts`
   - Add a number control with a label to `src/features/settings/SettingsPanel.tsx`. If the existing spec's task 42 is not done yet, create a minimal `SettingsPanel.tsx` with only this control and mount it from `App.tsx`; the later full SettingsPanel task extends the same file (overlap with existing spec task 42)
   - _Requirements: 5.3_

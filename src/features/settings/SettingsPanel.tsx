@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { FormFrame } from '../forms/taskFormShared'
+import { DESK_CAP_MAX, DESK_CAP_MIN, isValidDeskCap } from '../desk/selectDesk'
 import { joinData } from '../tasks/stateData'
 import { useTaskStore } from '../tasks/taskStore'
 import type { DataV2 } from '../jars/jarTypes'
@@ -43,6 +44,65 @@ export function SettingsButton({ onClick }: { onClick: () => void }) {
   )
 }
 
+/** Inline message for a Desk cap outside 1 to 20 (Req 5.3). */
+export const DESK_CAP_ERROR = `Pick a whole number from ${DESK_CAP_MIN} to ${DESK_CAP_MAX}.`
+
+/**
+ * How many due people may wait on the desk. The field keeps what the user
+ * types; only a whole number from 1 to 20 is saved, anything else shows an
+ * inline message and leaves the saved cap alone.
+ */
+function DeskCapControl() {
+  const { state, dispatch } = useTaskStore()
+  const id = useId()
+  const saved = state.extra.settings.deskCap
+  const [draft, setDraft] = useState(String(saved))
+  const [lastSaved, setLastSaved] = useState(saved)
+  // An import or another tab can change the saved cap: follow it.
+  if (lastSaved !== saved) {
+    setLastSaved(saved)
+    setDraft(String(saved))
+  }
+  const value = draft.trim() === '' ? NaN : Number(draft)
+  const invalid = !isValidDeskCap(value)
+  return (
+    <section className="settings-panel__section" aria-label="Desk">
+      <label htmlFor={`${id}-cap`} className="add-task-form__label">
+        Desk cap
+      </label>
+      <p id={`${id}-hint`} className="settings-panel__note">
+        How many due people can wait on your desk at once.
+      </p>
+      <input
+        id={`${id}-cap`}
+        type="number"
+        inputMode="numeric"
+        min={DESK_CAP_MIN}
+        max={DESK_CAP_MAX}
+        step={1}
+        className="add-task-form__input add-task-form__input--number"
+        value={draft}
+        aria-invalid={invalid}
+        aria-describedby={invalid ? `${id}-hint ${id}-error` : `${id}-hint`}
+        onChange={(e) => {
+          const next = e.target.value
+          setDraft(next)
+          const n = next.trim() === '' ? NaN : Number(next)
+          if (isValidDeskCap(n)) dispatch({ type: 'SET_DESK_CAP', cap: n })
+        }}
+        onBlur={() => {
+          if (invalid) setDraft(String(saved))
+        }}
+      />
+      {invalid && (
+        <p id={`${id}-error`} role="alert" className="add-task-form__error">
+          {DESK_CAP_ERROR}
+        </p>
+      )}
+    </section>
+  )
+}
+
 type ImportStep = { kind: 'idle' } | { kind: 'error' } | { kind: 'confirm'; data: DataV2 } | { kind: 'done' }
 
 function Body({ onClose, headingId }: { onClose: () => void; headingId: string }) {
@@ -79,10 +139,11 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
 
   return (
     <div className="help-panel settings-panel">
-      {/* Later tasks (desk cap, sound, haunt speed) add their controls to this panel. */}
+      {/* Later tasks (sound, haunt speed) add their controls to this panel. */}
       <h2 id={headingId} className="help-panel__heading">
         Settings
       </h2>
+      <DeskCapControl />
       <section className="settings-panel__section" aria-label="Backup">
         <p className="settings-panel__note">{BACKUP_WARNING}</p>
         <button type="button" className="add-task-form__btn" onClick={saveBackup}>
@@ -146,7 +207,7 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
   )
 }
 
-/** Settings panel: modal on desktop, BottomSheet on mobile. Currently holds the backup controls only. */
+/** Settings panel: modal on desktop, BottomSheet on mobile. Holds the Desk cap and the backup controls. */
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
   return <FormFrame onClose={onClose}>{(headingId) => <Body onClose={onClose} headingId={headingId} />}</FormFrame>
 }

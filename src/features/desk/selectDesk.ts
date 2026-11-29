@@ -31,6 +31,11 @@ export interface DeskSelection {
   personDueCount: number;
 }
 
+/** True for a whole number from DESK_CAP_MIN to DESK_CAP_MAX (Req 5.3). */
+export function isValidDeskCap(cap: unknown): cap is number {
+  return typeof cap === 'number' && Number.isInteger(cap) && cap >= DESK_CAP_MIN && cap <= DESK_CAP_MAX;
+}
+
 /** A usable cap: a whole number from 1 to 20, the default for anything else. */
 export function clampDeskCap(cap: number): number {
   if (!Number.isFinite(cap)) return DESK_CAP_DEFAULT;

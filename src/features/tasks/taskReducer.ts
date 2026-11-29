@@ -8,6 +8,7 @@ import {
   type PersonCandy,
   type PersonInput,
 } from '../people/personTypes';
+import { isValidDeskCap } from '../desk/selectDesk';
 import { recordContact } from '../stats/streak';
 import type { DataV2, Settings, Stats } from '../jars/jarTypes';
 import { createTask } from './createTask';
@@ -112,6 +113,8 @@ export type AppAction =
   | { type: 'END_FOCUS'; markComplete: boolean; now?: number }
   | { type: 'SET_SOUND'; enabled: boolean }
   | { type: 'SET_HAUNT_SPEED'; speed: HauntSpeed }
+  /** A whole number from 1 to 20. Anything else is rejected (no change). */
+  | { type: 'SET_DESK_CAP'; cap: number }
   | { type: 'IMPORT_TASKS'; tasks: Task[] }
   /** Replaces all stored data with an already validated v2 document (a backup). */
   | { type: 'IMPORT_DATA'; data: DataV2 }
@@ -448,6 +451,14 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, soundEnabled: action.enabled };
     case 'SET_HAUNT_SPEED':
       return { ...state, hauntSpeed: action.speed };
+    case 'SET_DESK_CAP': {
+      if (!isValidDeskCap(action.cap)) return state;
+      if (state.extra.settings.deskCap === action.cap) return state;
+      return {
+        ...state,
+        extra: { ...state.extra, settings: { ...state.extra.settings, deskCap: action.cap } },
+      };
+    }
     case 'IMPORT_TASKS':
       return {
         ...state,
