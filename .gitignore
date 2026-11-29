@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Cloudflare: local secrets (RATE_SALT for `wrangler pages dev`) and local state
+.dev.vars
+.dev.vars.*
+.wrangler
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -231,10 +231,10 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Implement the request pipeline order from the design (method, Origin, content type, size, schema, rate limit, AI call with a 15 s timeout, output validation) and friendly error JSON
   - _Requirements: 8.2, 8.3, 8.12, 12.3_
 
-- [ ] 29. Implement the daily rate limiter
+- [x] 29. Implement the daily rate limiter
   - Create `worker/rateLimit.ts`: key `rl:` plus hex SHA-256 of `RATE_SALT + clientIp + YYYY-MM-DD (UTC)`, count value, `expirationTtl` 172800; over the limit returns 429 with `Retry-After` and "The ghosts are resting. Try again tomorrow."; add the comment `shortcut: KV counter is approximate, upgrade to a Durable Object for exact limits`
   - _Requirements: 8.3_
-  - [ ]* 29.1 Write tests with a mocked KV
+  - [x]* 29.1 Write tests with a mocked KV
     - Create `tests/worker/rateLimit.test.ts`
     - **Property 23: Rate limit**
     - **Validates: Requirement 8.3**
