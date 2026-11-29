@@ -48,8 +48,22 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
-}
 
+  /* Header buttons ("?" and gear) and the title room reserved for them.
+     Buttons and title padding both read these, so they cannot drift apart. */
+  --header-btn-size: 44px;
+  --header-btn-gap: var(--space-2);
+  --header-edge: var(--space-4);
+  --header-top: clamp(12px, 3vh, 32px);
+  /* Desktop: gear sits left of "?" (two buttons wide), title stays 8px clear. */
+  --header-reserve: calc(var(--header-edge) + 2 * var(--header-btn-size) + 2 * var(--header-btn-gap));
+}
+@media (max-width: 767px) {
+  :root {
+    /* Mobile: gear stacks under "?" (one button wide). */
+    --header-reserve: calc(var(--header-edge) + var(--header-btn-size) + var(--header-btn-gap));
+  }
+}
 @media (max-width: 640px) {
   :root {
     --candy-size: 60px;

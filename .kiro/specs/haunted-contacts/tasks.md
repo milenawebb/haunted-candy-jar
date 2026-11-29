@@ -113,7 +113,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - **Property 8: Import accepts v1 and v2**
     - **Validates: Requirements 12.4, 12.5, 14.2**
 
-- [x] 13. Checkpoint, run all tests
+- [ ] 13. Checkpoint, run all tests
   - Run the full Vitest suite and `tsc --noEmit`; fix failures; confirm old tasks still load in the To-dos jar by hand
   - _Requirements: 14.1, 3.8_
 

@@ -1,14 +1,14 @@
 /* Beside the "?" button on desktop; stacked under it on narrow screens so the title stays clear. */
 .settings-button {
   position: fixed;
-  top: clamp(12px, 3vh, 32px);
-  right: calc(var(--space-4) + 44px + var(--space-2));
+  top: var(--header-top);
+  right: calc(var(--header-edge) + var(--header-btn-size) + var(--header-btn-gap));
   z-index: 20;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: var(--header-btn-size);
+  height: var(--header-btn-size);
   padding: 0;
   color: var(--color-moon);
   background: rgba(26, 10, 46, 0.88);
@@ -25,8 +25,8 @@
 
 @media (max-width: 767px) {
   .settings-button {
-    top: calc(clamp(12px, 3vh, 32px) + 44px + var(--space-2));
-    right: var(--space-4);
+    top: calc(var(--header-top) + var(--header-btn-size) + var(--header-btn-gap));
+    right: var(--header-edge);
   }
 }
 
