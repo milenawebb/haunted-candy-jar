@@ -9,9 +9,9 @@ import {
   type PersonInput,
 } from '../people/personTypes';
 import { recordContact } from '../stats/streak';
-import type { Settings, Stats } from '../jars/jarTypes';
+import type { DataV2, Settings, Stats } from '../jars/jarTypes';
 import { createTask } from './createTask';
-import { emptyExtra, type StateExtra } from './stateData';
+import { emptyExtra, splitData, type StateExtra } from './stateData';
 import type {
   CreateTaskInput,
   DeskPos,
@@ -113,6 +113,8 @@ export type AppAction =
   | { type: 'SET_SOUND'; enabled: boolean }
   | { type: 'SET_HAUNT_SPEED'; speed: HauntSpeed }
   | { type: 'IMPORT_TASKS'; tasks: Task[] }
+  /** Replaces all stored data with an already validated v2 document (a backup). */
+  | { type: 'IMPORT_DATA'; data: DataV2 }
   | { type: 'CLEAR_SAMPLES' };
 
 export const initialAppState: AppState = {
@@ -451,6 +453,19 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         focusSession: null,
         importGeneration: state.importGeneration + 1,
       };
+    case 'IMPORT_DATA': {
+      // Sound and haunt speed are device preferences, not part of a backup.
+      const split = splitData(action.data);
+      return {
+        ...state,
+        tasks: split.tasks,
+        extra: split.extra,
+        selectedTaskId: null,
+        pendingUndo: null,
+        focusSession: null,
+        importGeneration: state.importGeneration + 1,
+      };
+    }
     case 'CLEAR_SAMPLES': {
       const tasks = state.tasks.filter((t) => !t.isSample);
       const ids = new Set(tasks.map((t) => t.id));

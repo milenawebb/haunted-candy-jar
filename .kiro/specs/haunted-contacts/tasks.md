@@ -104,16 +104,16 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Create `src/features/people/HistoryTimeline.tsx`: newest first, shows type, date, note; add note, edit note text, delete entry (44 px buttons, aria-labels); opened from a new Context_Menu item "History" for Persons (edit `ContextMenu.tsx` and `BottomSheet.tsx`)
   - _Requirements: 4.8, 4.9, 4.10, 13.3_
 
-- [-] 12. Update export and import for v2 with v1 compatibility
+- [x] 12. Update export and import for v2 with v1 compatibility
   - Edit `src/utils/exportImport.ts` (pure) to use `toExport`/`fromImport` from `migrate.ts`
   - Edit the export and import handlers in the settings area (or in `App.tsx` if the SettingsPanel is not built yet, see Notes) so import validates before touching state, rejects invalid files with a clear message, and keeps existing data untouched; show the line "This file has your people in it. Keep it somewhere safe." before download
   - _Requirements: 12.4, 12.5, 14.2_
-  - [ ]* 12.1 Write property tests for import and export of the new reducer action
+  - [x]* 12.1 Write property tests for import and export of the new reducer action
     - Extend `tests/properties/migrate.test.ts` with an `IMPORT_DATA` reducer round trip
     - **Property 8: Import accepts v1 and v2**
     - **Validates: Requirements 12.4, 12.5, 14.2**
 
-- [ ] 13. Checkpoint, run all tests
+- [-] 13. Checkpoint, run all tests
   - Run the full Vitest suite and `tsc --noEmit`; fix failures; confirm old tasks still load in the To-dos jar by hand
   - _Requirements: 14.1, 3.8_
 

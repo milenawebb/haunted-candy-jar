@@ -1,0 +1,61 @@
+/* Beside the "?" button on desktop; stacked under it on narrow screens so the title stays clear. */
+.settings-button {
+  position: fixed;
+  top: clamp(12px, 3vh, 32px);
+  right: calc(var(--space-4) + 44px + var(--space-2));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--color-moon);
+  background: rgba(26, 10, 46, 0.88);
+  border: 1px solid rgba(220, 235, 255, 0.4);
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(13, 5, 20, 0.7), 0 0 14px rgba(150, 100, 220, 0.35);
+  cursor: pointer;
+}
+
+.settings-button:focus-visible {
+  outline: 3px solid var(--color-moon);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .settings-button {
+    top: calc(clamp(12px, 3vh, 32px) + 44px + var(--space-2));
+    right: var(--space-4);
+  }
+}
+
+.settings-panel__section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.settings-panel__note,
+.settings-panel__error,
+.settings-panel__ok {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.settings-panel__error {
+  color: var(--color-candle);
+}
+
+.settings-panel__row {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.settings-panel__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}

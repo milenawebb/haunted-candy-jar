@@ -5,6 +5,8 @@ import type { PersonCandy } from '../../src/features/people/personTypes';
 import type { DataV2 } from '../../src/features/jars/jarTypes';
 import { DEFAULT_JAR_IDS } from '../../src/features/jars/jarTypes';
 import { DataV2Schema } from '../../src/utils/dataSchema';
+import { joinData } from '../../src/features/tasks/stateData';
+import { appReducer, initialAppState } from '../../src/features/tasks/taskReducer';
 import { serializeTaskList } from '../../src/utils/exportImport';
 import { fromImport, migrateV1, parseStored, toExport } from '../../src/utils/migrate';
 
@@ -157,6 +159,35 @@ describe('migrate', () => {
     );
   });
 
+  it('Property 8: IMPORT_DATA replaces the data, bumps importGeneration and keeps device prefs. Validates: Requirements 12.4, 12.5, 14.2', () => {
+    fc.assert(
+      fc.property(dataArb, dataArb, fc.boolean(), (before, imported, sound) => {
+        const start = appReducer(
+          { ...initialAppState, soundEnabled: sound, hauntSpeed: 60, selectedTaskId: 'x' },
+          { type: 'IMPORT_DATA', data: before },
+        );
+        const next = appReducer(start, { type: 'IMPORT_DATA', data: imported });
+        expect(joinData(next.tasks, next.extra)).toEqual(imported);
+        expect(next.importGeneration).toBe(start.importGeneration + 1);
+        expect(next.selectedTaskId).toBeNull();
+        expect(next.pendingUndo).toBeNull();
+        expect(next.soundEnabled).toBe(sound);
+        expect(next.hauntSpeed).toBe(60);
+        // Export then import is a lossless round trip, for v2 files and v1 arrays.
+        const viaFile = appReducer(initialAppState, { type: 'IMPORT_DATA', data: fromImport(toExport(joinData(next.tasks, next.extra))) });
+        expect(joinData(viaFile.tasks, viaFile.extra)).toEqual(imported);
+      }),
+      RUNS,
+    );
+    fc.assert(
+      fc.property(fc.array(taskArb, { maxLength: 20 }), (tasks) => {
+        const s = appReducer(initialAppState, { type: 'IMPORT_DATA', data: fromImport(serializeTaskList(tasks)) });
+        expect(s.tasks).toEqual(tasks);
+        expect(s.extra.persons).toEqual([]);
+      }),
+      RUNS,
+    );
+  });
   it('Property 8: invalid input throws', () => {
     expect(() => fromImport('not json')).toThrow();
     expect(() => fromImport('{"version":3}')).toThrow();
