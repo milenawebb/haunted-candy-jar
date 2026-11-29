@@ -163,7 +163,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - On `visibilitychange` to visible, if the record is under 30 minutes old, show the prompt; one tap dispatches `LOG_CONTACT` with the matching type
   - _Requirements: 5.11, 5.12_
 
-- [ ] 19. Implement celebration candy visuals and the desk crowding chip
+- [x] 19. Implement celebration candy visuals and the desk crowding chip
   - Create `src/features/desk/CelebrationCandy.tsx` (distinct star-shaped candy with a text cue such as "Birthday", a 44 px hit area; static under reduced motion)
   - Create `src/features/desk/DeskMoreChip.tsx` ("+N more on the Shelf", a button that opens the Shelf once task 25 exists, otherwise opens nothing yet and stays a visible label)
   - Edit `JarPile.tsx` to render both using `fitDesk` with `deskSlots(compact)` of 9 (desktop) and 7 (mobile), already exported by `jarPileLayout.ts`

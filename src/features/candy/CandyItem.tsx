@@ -9,6 +9,7 @@ import { useContactSheet } from '../people/ContactSheetHost';
 import type { PersonCandy } from '../people/personTypes';
 import { useTaskStore } from '../tasks/taskStore';
 import type { Task } from '../tasks/taskTypes';
+import { measureScale } from '../../utils/svgScale';
 import { BandageNote } from './BandageNote';
 import { CandyCrack } from './CandyCrack';
 import { handOffFocus } from './focusHandoff';
@@ -78,13 +79,7 @@ export interface CandyItemProps {
   /** Called once after the completion ghost has finished and the candy is unmounted. */
   onDone?: () => void;
 }
-/** CSS px per user unit for an element, or 1 when it cannot be measured. */
-function measureScale(el: SVGGraphicsElement | null): number {
-  const m = el && typeof el.getScreenCTM === 'function' ? el.getScreenCTM() : null;
-  if (!m) return 1;
-  const s = Math.hypot(m.a, m.b);
-  return Number.isFinite(s) && s > 0 ? s : 1;
-}
+
 type Phase = 'idle' | 'completing' | 'gone';
 /**
  * One interactive candy, drawn as an SVG <g> centered on (x, y).

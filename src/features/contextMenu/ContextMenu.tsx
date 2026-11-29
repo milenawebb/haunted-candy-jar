@@ -46,6 +46,11 @@ function findCandyElement(taskId: string): SVGGraphicsElement | null {
   for (const el of Array.from(all)) {
     if (el.getAttribute('data-task-id') === taskId) return el
   }
+  // A Person hidden by a crowded desk can still be opened from its celebration gift.
+  const gifts = document.querySelectorAll<SVGGraphicsElement>('[data-testid="celebration-candy"]')
+  for (const el of Array.from(gifts)) {
+    if (el.getAttribute('data-celebration-for') === taskId) return el
+  }
   return null
 }
 /** True for presses on the open candy itself (its own click toggles the selection). */

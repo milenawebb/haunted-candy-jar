@@ -9,6 +9,11 @@ export type DeskReason = 'celebration' | 'person' | 'cursed' | 'overflow';
 
 export const DESK_PRIORITY: readonly DeskReason[] = ['celebration', 'person', 'cursed', 'overflow'];
 
+/** Text of the crowding chip, for example "+3 more on the Shelf" (Req 5.18). */
+export function deskMoreLabel(hidden: number): string {
+  return `+${hidden} more on the Shelf`;
+}
+
 export interface DeskFit<T> {
   /** Items that get a slot, highest priority first (input order within a priority). */
   visible: T[];
@@ -28,7 +33,8 @@ export function fitDesk<T extends { reason: DeskReason }>(
   entries: readonly T[],
   slots: number,
 ): DeskFit<T> {
-  const room = Math.max(0, Math.floor(Number.isFinite(slots) ? slots : 0));
+  // Infinity means no limit; NaN means no room.
+  const room = Number.isNaN(slots) ? 0 : Math.max(0, Math.floor(slots));
   const ranked = DESK_PRIORITY.flatMap((reason) => entries.filter((e) => e.reason === reason));
   if (ranked.length <= room) return { visible: ranked, hidden: 0, showChip: false };
   const shown = Math.max(0, room - 1);

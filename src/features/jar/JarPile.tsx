@@ -14,7 +14,9 @@ import {
 import { JarScene, type JarSceneProps } from './JarScene';
 import { JAR_LID_PIVOT } from './jarGeometry';
 import { LidAnimation, useLidSequence } from './LidAnimation';
-import { layoutPile, type PileEntry } from './jarPileLayout';
+import { SPILL_SIZE_FACTOR, layoutScene, type PileEntry } from './jarPileLayout';
+import { CelebrationCandy } from '../desk/CelebrationCandy';
+import { DeskMoreChip } from '../desk/DeskMoreChip';
 import { diffZoneEvents, type ZoneSnapshot } from './lidQueue';
 import { isLiveCandy } from './pileCandy';
 import './JarPile.css';
@@ -54,6 +56,8 @@ export interface JarPileProps extends Omit<JarSceneProps, 'children' | 'overflow
   onLidOpen?: () => void;
   /** Called when the lid starts to close (for the glass clink sound). */
   onLidClose?: () => void;
+  /** Opens the Shelf from the "+N more on the Shelf" chip. Wired once the Shelf exists (task 25). */
+  onOpenShelf?: () => void;
 }
 
 /**
@@ -117,7 +121,7 @@ export interface JarPileProps extends Omit<JarSceneProps, 'children' | 'overflow
  *
  * Validates: Requirements 1.2, 1.6, 13.1, 13.2, 13.3
  */
-export function JarPile({ onLidOpen, onLidClose, ...sceneProps }: JarPileProps) {
+export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: JarPileProps) {
   const { state } = useTaskStore();
   const reduced = useReducedMotion();
   const compact = useCompactSpill();
@@ -129,12 +133,15 @@ export function JarPile({ onLidOpen, onLidClose, ...sceneProps }: JarPileProps) 
   const { extra } = state;
   // One selection feeds the layout, the menu, and later the badge and stats.
   const { candies: allCandies, selection } = useDeskSelection();
-  // Celebrations get their own visuals in a later task; until then they only reserve a slot.
-  const entries = useMemo(
-    () =>
-      layoutPile(allCandies, selection, compact).filter((e) => e.reason !== 'celebration'),
+  // The desk is fitted to its slots (fitDesk): on a crowded desk the last slot
+  // is the "+N more on the Shelf" chip. Celebrations are drawn by
+  // CelebrationCandy, everything else by CandyItem.
+  const scene = useMemo(
+    () => layoutScene(allCandies, selection, compact),
     [allCandies, selection, compact],
   );
+  const entries = useMemo(() => scene.entries.filter((e) => e.reason !== 'celebration'), [scene]);
+  const celebrations = useMemo(() => scene.entries.filter((e) => e.reason === 'celebration'), [scene]);
 
   // Zone and escape state of every live candy, for escape and return events.
   const snapshot = useMemo<ZoneSnapshot>(
@@ -196,25 +203,28 @@ export function JarPile({ onLidOpen, onLidClose, ...sceneProps }: JarPileProps) 
   const imported = prevGeneration.current !== generation;
   prevGeneration.current = generation;
 
-  const currentIds = new Set(entries.map((e) => e.task.id));
+  // New means new to the store, not new on screen: a candy hidden by a
+  // crowded desk that comes back into view is not an add.
+  const currentIds = new Set(allCandies.map((c) => c.id));
+  const entryById = new Map(entries.map((e) => [e.task.id, e] as const));
   if (seen.current === null) {
     seen.current = new Set(currentIds);
   } else {
-    const added: PileEntry[] = [];
-    for (const entry of entries) {
-      const id = entry.task.id;
-      if (!seen.current.has(id)) {
-        seen.current.add(id);
-        dropping.current.add(id);
-        added.push(entry);
-      }
+    const added: { id: string; zone: PileEntry['zone'] }[] = [];
+    for (const c of allCandies) {
+      if (seen.current.has(c.id)) continue;
+      seen.current.add(c.id);
+      const entry = entryById.get(c.id);
+      if (entry) dropping.current.add(c.id);
+      // Hidden by crowding: it is on the Shelf side of the desk.
+      added.push({ id: c.id, zone: entry?.zone ?? 'desk' });
     }
     // Only a single add (or an undo restore) gets feedback. A batch at once is
     // an import or demo seeding, which would light up the whole jar.
     const [only] = added;
     if (only && added.length === 1 && !imported) {
       toAnnounce.current = only.zone;
-      toGlow.current.add(only.task.id);
+      toGlow.current.add(only.id);
     }
     for (const id of seen.current) {
       if (!currentIds.has(id)) {
@@ -356,12 +366,43 @@ export function JarPile({ onLidOpen, onLidClose, ...sceneProps }: JarPileProps) 
     .sort((a, b) => a.y - b.y);
   const selected = entries.find((e) => e.task.id === selectedId);
 
+  const { overlay, ...restScene } = sceneProps;
+  const chip = scene.chip;
+  const deskCandySize = DEFAULT_CANDY_SIZE * SPILL_SIZE_FACTOR;
+
   return (
     <JarScene
       lid={<LidAnimation phase={lid.phase} />}
-      {...sceneProps}
+      {...restScene}
+      overlay={
+        <>
+          {overlay}
+          {chip && (
+            <DeskMoreChip
+              hidden={chip.hidden}
+              x={chip.x}
+              y={chip.y}
+              size={deskCandySize}
+              onOpenShelf={onOpenShelf}
+            />
+          )}
+        </>
+      }
       overflow={
         <g data-testid="jar-overflow">
+          {celebrations.map((e) =>
+            e.celebration && e.task.kind === 'person' ? (
+              <CelebrationCandy
+                key={e.key}
+                celebration={e.celebration}
+                person={e.task}
+                x={e.x}
+                y={e.y}
+                size={deskCandySize}
+                compact={compact}
+              />
+            ) : null,
+          )}
           {desk.map(renderEntry)}
           {selected && renderEntry(selected)}
         </g>

@@ -1,0 +1,78 @@
+/* A round, candy-sized badge in the last desk slot. Never smaller than 44 px. */
+.desk-more-chip {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: max(44px, var(--chip-size, 44px));
+  min-height: 44px;
+  aspect-ratio: 1;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-body);
+  line-height: 1;
+  color: var(--color-bandage-ink);
+  /* Linen like the bandage notes, with a dashed rim so it never reads as a candy. */
+  background: radial-gradient(circle at 35% 30%, #fffaf0 0%, var(--color-bandage) 60%, #d8ccb2 100%);
+  border: 2px dashed var(--color-moon-deep);
+  border-radius: 50%;
+  box-shadow: 0 3px 8px rgba(13, 5, 20, 0.6), 0 0 10px rgba(184, 212, 255, 0.35);
+  pointer-events: auto;
+  animation: desk-more-chip-pop 260ms ease-out;
+}
+
+button.desk-more-chip {
+  cursor: pointer;
+}
+
+button.desk-more-chip:hover {
+  border-style: solid;
+}
+
+button.desk-more-chip:focus-visible {
+  outline: 3px solid var(--color-moon);
+  outline-offset: 3px;
+}
+
+.desk-more-chip__count {
+  font-size: max(14px, 1rem);
+  font-weight: 800;
+}
+
+.desk-more-chip__more {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.desk-more-chip--fade {
+  animation: desk-more-chip-fade 150ms linear;
+}
+
+@keyframes desk-more-chip-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes desk-more-chip-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-more-chip {
+    animation: desk-more-chip-fade 150ms linear;
+  }
+}

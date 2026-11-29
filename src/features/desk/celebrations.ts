@@ -51,6 +51,13 @@ function labelOf(kind: ImportantDateKind, label: string | undefined): string {
   return text.length > 0 ? text : CUSTOM_CELEBRATION_LABEL;
 }
 
+/** Text read for a celebration, for example "Mina Moonbeam, Birthday today, turns 30". */
+export function celebrationLabel(c: Celebration, name: string): string {
+  const age =
+    c.age !== null && c.age > 0 ? (c.kind === 'birthday' ? `, turns ${c.age}` : `, ${c.age} years`) : '';
+  return `${name}, ${c.label} today${age}`;
+}
+
 function compareText(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }

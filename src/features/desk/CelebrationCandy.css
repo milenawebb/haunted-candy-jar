@@ -1,0 +1,54 @@
+.celebration-candy {
+  cursor: pointer;
+  outline: none;
+}
+
+.celebration-candy:focus-visible .celebration-candy__bob {
+  filter: drop-shadow(0 0 3px var(--color-moon)) drop-shadow(0 0 1px var(--color-moon));
+}
+
+/* A gentle bob, so the gift reads as special at a glance. */
+.celebration-candy__bob {
+  transform-box: fill-box;
+  animation: celebration-bob 2.4s ease-in-out infinite;
+}
+
+.celebration-candy__star--twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: celebration-twinkle 1.8s ease-in-out infinite;
+}
+
+/* Reduced motion (JS flag): a static gift. The box, the star and the label carry the meaning. */
+.celebration-candy__bob--static {
+  animation: none;
+}
+
+@keyframes celebration-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes celebration-twinkle {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration-candy__bob,
+  .celebration-candy__star--twinkle {
+    animation: none;
+  }
+}

@@ -6,7 +6,7 @@
 import { computePacking } from '../../utils/packingLayout';
 import type { Candy } from '../candy/candyTypes';
 import type { Celebration } from '../desk/celebrations';
-import type { DeskReason } from '../desk/fitDesk';
+import { fitDesk, type DeskReason } from '../desk/fitDesk';
 import { splitByCapacity, type DeskSelection } from '../desk/selectDesk';
 import type { PileCandy } from './pileCandy';
 import {
@@ -369,6 +369,30 @@ export function spillPositions(
   });
 }
 
+/** Where the "+N more on the Shelf" chip sits, and how many items it stands for. */
+export interface DeskChip {
+  x: number;
+  y: number;
+  hidden: number;
+}
+
+/**
+ * The layout the jar actually draws: layoutPile with the desk fitted to
+ * `slots` (fitDesk). When the desk is crowded, the lowest priority items are
+ * left out (not in the jar either) and the chip takes the last slot. Visible
+ * desk items are positioned as if the hidden ones did not exist, so a hidden
+ * pinned candy never reserves a spot.
+ */
+export function layoutScene(
+  candies: readonly Candy[],
+  selection: DeskSelection,
+  compact = false,
+  jarId?: string,
+  slots: number = deskSlots(compact),
+): { entries: PileEntry<Candy>[]; chip: DeskChip | null } {
+  return layoutWithFit(candies, selection, compact, jarId, slots);
+}
+
 /**
  * True when a candy at (x, y), given in pack box coordinates, has its edge
  * within `threshold` units of the left wall, right wall or floor of the box.
@@ -401,6 +425,16 @@ export function layoutPile(
   compact = false,
   jarId?: string,
 ): PileEntry<Candy>[] {
+  return layoutWithFit(candies, selection, compact, jarId, Infinity).entries;
+}
+
+function layoutWithFit(
+  candies: readonly Candy[],
+  selection: DeskSelection,
+  compact: boolean,
+  jarId: string | undefined,
+  slots: number,
+): { entries: PileEntry<Candy>[]; chip: DeskChip | null } {
   const jarCandies = jarId === undefined ? candies : candies.filter((c) => c.jarId === jarId);
   const { inJar, spilled } = partitionJar(jarCandies, selection);
   const byId = new Map(candies.map((c) => [c.id, c] as const));
@@ -444,12 +478,20 @@ export function layoutPile(
       escaped: false,
     };
   });
+  // Crowding: items are already in priority order, fitDesk keeps the top ones.
+  const fit = fitDesk(items, slots);
+  const visible = fit.visible;
+  // The chip is placed like one more (unpinned) desk item after the visible
+  // ones, so it takes the next free slot and steers clear of pinned candies.
+  const CHIP_KEY = '\u0000desk-more-chip';
+  const keys = visible.map((t) => t.key);
+  if (fit.showChip) keys.push(CHIP_KEY);
   const desk = spillPositions(
-    items.map((t) => t.key),
+    keys,
     compact,
-    items.map((t) => (t.celebration ? undefined : t.candy.deskPos)),
+    visible.map((t) => (t.celebration ? undefined : t.candy.deskPos)),
   );
-  items.forEach((item, i) => {
+  visible.forEach((item, i) => {
     const p = desk[i] as Placement;
     entries.push({
       task: item.candy,
@@ -463,5 +505,9 @@ export function layoutPile(
       escaped: item.reason === 'person' || item.reason === 'cursed',
     });
   });
-  return entries;
+  const chipPos = fit.showChip ? (desk[visible.length] as Placement) : null;
+  return {
+    entries,
+    chip: chipPos ? { x: chipPos.x, y: chipPos.y, hidden: fit.hidden } : null,
+  };
 }
