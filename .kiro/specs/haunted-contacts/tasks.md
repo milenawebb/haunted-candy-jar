@@ -121,12 +121,12 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
 
 ### Phase 2: Daily desk
 
-- [ ] 14. Implement `selectDesk`, `celebrations`, and `fitDesk`
+- [x] 14. Implement `selectDesk`, `celebrations`, and `fitDesk`
   - Create `src/features/desk/celebrations.ts`: `celebrationsOn(persons, now)` with Feb 29 matching Feb 28 in non-leap years; stable id `celebration:<personId>:<dateId>:<YYYY-MM-DD>`
   - Create `src/features/desk/selectDesk.ts`: `selectDesk(candies, jars, settings, now)` returning `personDesk`, `cursedTasks`, `celebrations`, `overflow`, `personDueCount` per the design rules (Person cap, ratio descending, name ascending, snooze, per-jar capacity 40); export `CURSED_TASK_CAP = 3` so `cursedTasks` holds at most 3 Cursed Tasks, most overdue first, separate from the Desk_Cap and never crowding out Persons; extra Cursed Tasks stay in their jar with the Cursed look
   - Create `src/features/desk/fitDesk.ts`: priority fill with a "more" count for the "+N more on the Shelf" chip
   - _Requirements: 5.1, 5.2, 5.4, 5.5, 5.6, 5.7, 5.13, 5.16, 5.17, 5.18, 6.8, 6.9_
-  - [ ]* 14.1 Write property tests for desk selection, snooze, and celebrations
+  - [x]* 14.1 Write property tests for desk selection, snooze, and celebrations
     - Create `tests/properties/selectDesk.test.ts`
     - **Property 9: Desk selection invariants** (include the Cursed Task cap of 3, independent of the Person cap)
     - **Property 10: Snooze affects only eligibility**
