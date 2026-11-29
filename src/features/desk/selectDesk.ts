@@ -31,6 +31,17 @@ export interface DeskSelection {
   personDueCount: number;
 }
 
+/**
+ * Local midnight that starts the day after `now`. A snooze lasts until then,
+ * and selectDesk checks `snoozedUntil > now`, so every snooze clears at
+ * midnight with no timer (Req 5.13, 5.14). Uses the calendar, so a 23 or 25
+ * hour day around a clock change still ends at midnight.
+ */
+export function startOfNextLocalDay(now: number): number {
+  const d = new Date(now);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+}
+
 /** True for a whole number from DESK_CAP_MIN to DESK_CAP_MAX (Req 5.3). */
 export function isValidDeskCap(cap: unknown): cap is number {
   return typeof cap === 'number' && Number.isInteger(cap) && cap >= DESK_CAP_MIN && cap <= DESK_CAP_MAX;

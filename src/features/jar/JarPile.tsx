@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { useHauntClock } from '../../hooks/useHauntClock';
+import { useDeskSelection } from '../../hooks/useDeskSelection';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { CandyItem, DEFAULT_CANDY_SIZE } from '../candy/CandyItem';
-import { selectDesk } from '../desk/selectDesk';
-import { joinData } from '../tasks/stateData';
 import { useTaskStore } from '../tasks/taskStore';
 import {
   ADDED_TO_DESK_MESSAGE,
@@ -123,19 +121,14 @@ export function JarPile({ onLidOpen, onLidClose, ...sceneProps }: JarPileProps) 
   const { state } = useTaskStore();
   const reduced = useReducedMotion();
   const compact = useCompactSpill();
-  const logicalNow = useHauntClock();
   const { announce } = useAnnounce();
 
   // Until the jar switcher exists (a later phase), every jar shows in this one
   // jar: Persons and Tasks share the capacity of 40. The desk comes from
   // selectDesk and covers every jar already.
-  const { tasks, extra } = state;
-  const allCandies = useMemo(() => joinData(tasks, extra).candies, [tasks, extra]);
-  // One selection feeds the layout (and later the badge and stats).
-  const selection = useMemo(
-    () => selectDesk(allCandies, extra.jars, extra.settings, logicalNow),
-    [allCandies, extra.jars, extra.settings, logicalNow],
-  );
+  const { extra } = state;
+  // One selection feeds the layout, the menu, and later the badge and stats.
+  const { candies: allCandies, selection } = useDeskSelection();
   // Celebrations get their own visuals in a later task; until then they only reserve a slot.
   const entries = useMemo(
     () =>

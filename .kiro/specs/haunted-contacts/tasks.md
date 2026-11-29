@@ -148,13 +148,13 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Add a number control with a label to `src/features/settings/SettingsPanel.tsx`. If the existing spec's task 42 is not done yet, create a minimal `SettingsPanel.tsx` with only this control and mount it from `App.tsx`; the later full SettingsPanel task extends the same file (overlap with existing spec task 42)
   - _Requirements: 5.3_
 
-- [ ] 17. Add desk menu actions and contact links
+- [x] 17. Add desk menu actions and contact links
   - Create `src/features/desk/contactLinks.ts` (pure): sanitize phone to digits, `+`, `*`, `#`; build `tel:`, `sms:`, `mailto:` with `encodeURIComponent`
   - Add pure `menuItemsFor(candy, onDesk)` in `src/features/contextMenu/menuItems.ts`: on the desk, Call and Text only with a phone, Email only with an email, Not today, Reached out, Focus, Edit, Delete
   - Edit `ContextMenu.tsx` and `BottomSheet.tsx` to use it; add `SNOOZE_PERSON` (sets `snoozedUntil = startOfNextLocalDay(now)`, no undo toast) to `taskReducer.ts`
   - Opening a link must not log a contact
   - _Requirements: 5.8, 5.9, 5.10, 5.11, 5.13, 5.14, 5.15_
-  - [ ]* 17.1 Write unit tests for `contactLinks` and `menuItemsFor`
+  - [x]* 17.1 Write unit tests for `contactLinks` and `menuItemsFor`
     - Create `tests/contactLinks.test.ts` for sanitizing and menu visibility rules
     - **Validates: Requirements 5.9, 5.10**
 

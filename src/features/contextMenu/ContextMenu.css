@@ -61,6 +61,15 @@
   cursor: pointer;
 }
 
+/* Call, Text and Email are links (tel:, sms:, mailto:) drawn like the buttons. */
+a.context-menu__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
 .context-menu__btn:hover {
   background: var(--color-glass);
 }

@@ -10,7 +10,10 @@ import { useTaskStore } from '../tasks/taskStore'
 import { useContactSheet } from '../people/ContactSheetHost'
 import type { PersonCandy } from '../people/personTypes'
 import type { Task } from '../tasks/taskTypes'
+import { useDeskSelection } from '../../hooks/useDeskSelection'
+import { mailtoLink, smsLink, telLink } from '../desk/contactLinks'
 import { BottomSheet } from './BottomSheet'
+import { MENU_LABELS, menuItemsFor, type MenuItemId } from './menuItems'
 import './ContextMenu.css'
 /** Mobile breakpoint, same as DeskBackground.css and JarPile. */
 const MOBILE_QUERY = '(max-width: 767px)'
@@ -85,10 +88,20 @@ export interface ContextMenuProps {
    * supports Persons.
    */
   onFocus?: (task: Task) => void
+  /**
+   * Called when Call, Text or Email opens a device app, after the menu has
+   * closed. Used for the "Log it?" prompt. Never logs a contact by itself.
+   */
+  onContactLinkOpen?: (personId: string, type: LinkContactType) => void
 }
+
+/** The contact types a desk link can open. */
+export type LinkContactType = 'call' | 'text' | 'email'
 /**
- * Menu for the selected candy. Task: Complete, Focus, Edit, Delete. Person:
- * Reached out (opens the ContactSheet), Focus, Edit, Delete.
+ * Menu for the selected candy. The items come from the pure menuItemsFor.
+ * Task: Complete, Focus, Edit, Delete. Person: Reached out (opens the
+ * ContactSheet), Focus, Edit, History, Delete; on the desk also Call, Text,
+ * Email (links) and Not today.
  *
  * Renders nothing unless selectedTaskId points at a live, unfinished task or a Person.
  *
@@ -114,16 +127,48 @@ export interface ContextMenuProps {
  *
  * Validates: Requirements 3.2, 3.3, 3.4, 3.5, 3.6, 3.7
  */
-export function ContextMenu({ onEdit, onFocus }: ContextMenuProps) {
+export function ContextMenu({ onEdit, onFocus, onContactLinkOpen }: ContextMenuProps) {
   const { state } = useTaskStore()
+  const { selection } = useDeskSelection()
   const task = state.tasks.find((t) => t.id === state.selectedTaskId && t.completedAt === null)
-  // A selected Person gets Reached out, Focus, Edit and Delete (the desk actions come later).
+  // A selected Person gets Reached out, Focus, Edit, History and Delete, plus
+  // the desk actions while it waits on the desk because it is due.
   const person = task ? undefined : state.extra.persons.find((p) => p.id === state.selectedTaskId)
   const candy = task ?? person
   if (!candy) return null
-  return <OpenMenu key={candy.id} task={candy} onEdit={onEdit} onFocus={onFocus} />
+  const onDesk = person !== undefined && selection.personDesk.some((p) => p.id === person.id)
+  return (
+    <OpenMenu
+      key={candy.id}
+      task={candy}
+      onDesk={onDesk}
+      onEdit={onEdit}
+      onFocus={onFocus}
+      onContactLinkOpen={onContactLinkOpen}
+    />
+  )
 }
-function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task | PersonCandy }) {
+
+/** Builds the link for Call, Text or Email, or null for any other item or a missing phone or email. */
+function linkFor(item: MenuItemId, person: PersonCandy): { href: string; type: LinkContactType } | null {
+  const href =
+    item === 'call'
+      ? telLink(person.phone)
+      : item === 'text'
+        ? smsLink(person.phone)
+        : item === 'email'
+          ? mailtoLink(person.email)
+          : null
+  return href ? { href, type: item as LinkContactType } : null
+}
+
+function OpenMenu({
+  task,
+  onDesk,
+  onEdit,
+  onFocus,
+  onContactLinkOpen,
+}: ContextMenuProps & { task: Task | PersonCandy; onDesk: boolean }) {
   const { dispatch } = useTaskStore()
   const { openContactSheet, openHistory } = useContactSheet()
   const person = 'kind' in task && task.kind === 'person' ? task : null
@@ -184,6 +229,28 @@ function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task | P
     close()
     onEdit?.(person ?? task)
   }
+  // Not today: back into the jar until local midnight, no undo toast (Req 5.13).
+  const onNotToday = () => {
+    if (person) dispatch({ type: 'SNOOZE_PERSON', id: person.id, now: logicalNow })
+  }
+  const onLinkOpen = (type: LinkContactType) => {
+    close()
+    if (person) onContactLinkOpen?.(person.id, type)
+  }
+  const noop = () => {}
+  const actions: Record<MenuItemId, () => void> = {
+    complete: onComplete,
+    reachedOut: onReachedOut,
+    focus: onFocusClick,
+    edit: onEditClick,
+    history: onHistory,
+    delete: onDelete,
+    notToday: onNotToday,
+    // Links are rendered as <a>, these are never called.
+    call: noop,
+    text: noop,
+    email: noop,
+  }
   const content: ReactNode = (
     <>
       <div className="context-menu__header">
@@ -194,38 +261,31 @@ function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task | P
         {dueLabel && <p className="context-menu__stage context-menu__due">{dueLabel}</p>}
       </div>
       <div className="context-menu__actions">
-        {plainTask && (
-          <>
-            <button type="button" className="context-menu__btn context-menu__btn--primary" onClick={onComplete}>
-              Complete
+        {menuItemsFor(task, onDesk).map((item) => {
+          const link = person ? linkFor(item, person) : null
+          const classes = ['context-menu__btn']
+          if (item === 'complete' || item === 'reachedOut') classes.push('context-menu__btn--primary')
+          if (item === 'delete') classes.push('context-menu__btn--danger')
+          if (link) {
+            // A real link, so the device opens its phone, messages or mail app.
+            // Opening it never logs a contact (Req 5.11).
+            return (
+              <a
+                key={item}
+                href={link.href}
+                className={classes.join(' ')}
+                onClick={() => onLinkOpen(link.type)}
+              >
+                {MENU_LABELS[item]}
+              </a>
+            )
+          }
+          return (
+            <button key={item} type="button" className={classes.join(' ')} onClick={actions[item]}>
+              {MENU_LABELS[item]}
             </button>
-            <button type="button" className="context-menu__btn" onClick={onFocusClick}>
-              Focus
-            </button>
-            <button type="button" className="context-menu__btn" onClick={onEditClick}>
-              Edit
-            </button>
-          </>
-        )}
-        {person && (
-          <>
-            <button type="button" className="context-menu__btn context-menu__btn--primary" onClick={onReachedOut}>
-              Reached out
-            </button>
-            <button type="button" className="context-menu__btn" onClick={onFocusClick}>
-              Focus
-            </button>
-            <button type="button" className="context-menu__btn" onClick={onEditClick}>
-              Edit
-            </button>
-            <button type="button" className="context-menu__btn" onClick={onHistory}>
-              History
-            </button>
-          </>
-        )}
-        <button type="button" className="context-menu__btn context-menu__btn--danger" onClick={onDelete}>
-          Delete
-        </button>
+          )
+        })}
       </div>
     </>
   )

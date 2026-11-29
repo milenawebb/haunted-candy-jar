@@ -8,7 +8,7 @@ import {
   type PersonCandy,
   type PersonInput,
 } from '../people/personTypes';
-import { isValidDeskCap } from '../desk/selectDesk';
+import { isValidDeskCap, startOfNextLocalDay } from '../desk/selectDesk';
 import { recordContact } from '../stats/streak';
 import type { DataV2, Settings, Stats } from '../jars/jarTypes';
 import { createTask } from './createTask';
@@ -101,6 +101,8 @@ export type AppAction =
   | { type: 'EDIT_ENTRY'; id: string; entryId: string; note: string }
   | { type: 'DELETE_HISTORY_ENTRY'; id: string; entryId: string }
   | { type: 'DELETE_PERSON'; id: string }
+  /** Not today: off the desk until the next local midnight. No undo toast. */
+  | { type: 'SNOOZE_PERSON'; id: string; now: number }
   | { type: 'MOVE_CANDY'; id: string; jarId: string }
   | { type: 'COMPLETE_TASK'; taskId: string; now?: number }
   | { type: 'DELETE_TASK'; taskId: string }
@@ -321,6 +323,19 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         selectedTaskId: base.selectedTaskId === action.id ? null : base.selectedTaskId,
         focusSession: base.focusSession?.taskId === action.id ? null : base.focusSession,
         pendingUndo: { person, action: 'delete-person', index },
+      };
+    }
+    case 'SNOOZE_PERSON': {
+      if (!state.extra.persons.some((p) => p.id === action.id)) return state;
+      // A pending contact undo for this Person would restore its old snooze,
+      // so it is committed first. Other toasts stay open.
+      const pending = state.pendingUndo;
+      const base =
+        pending && !('task' in pending) && pending.person.id === action.id ? commitPending(state) : state;
+      const until = startOfNextLocalDay(action.now);
+      return {
+        ...updatePerson(base, action.id, (p) => ({ ...p, snoozedUntil: until })),
+        selectedTaskId: base.selectedTaskId === action.id ? null : base.selectedTaskId,
       };
     }
     case 'MOVE_CANDY': {
