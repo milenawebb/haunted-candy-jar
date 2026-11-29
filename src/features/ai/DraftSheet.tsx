@@ -7,6 +7,7 @@ import { TONES, type Tone } from '../../../worker/schemas'
 import { canUseAi, draftMessage } from './aiClient'
 import { defaultChannel, draftRequestFor, type DraftChannel } from './draftRequest'
 import { DRAFT_COPY } from './draftText'
+import { TEMPLATE_NOTICE, checkInEmail, checkInText, daysSince } from './templates'
 import '../forms/AddTaskForm.css'
 import '../help/Help.css'
 import './DraftSheet.css'
@@ -49,7 +50,21 @@ function Body({ person, onClose, onLinkOpen, headingId }: DraftSheetProps & { he
       return
     }
     if (result.reason === 'aborted') return
-    setStatus({ kind: 'note', text: DRAFT_COPY.failed })
+    // Template fallback (Req 8.4): a ready-made draft and one sentence.
+    fillTemplate(TEMPLATE_NOTICE[result.reason])
+  }
+
+  /** Fills in the ready-made draft for the chosen channel. */
+  const fillTemplate = (notice: string | null) => {
+    const days = daysSince(person.lastContactAt, Date.now())
+    if (channel === 'email') {
+      const t = checkInEmail(request.firstName, days, person.notes)
+      setSubject(t.subject)
+      setBody(t.body)
+    } else {
+      setBody(checkInText(request.firstName, days, person.notes))
+    }
+    setStatus(notice ? { kind: 'note', text: notice } : { kind: 'idle' })
   }
 
   const cancel = () => {
@@ -120,13 +135,16 @@ function Body({ person, onClose, onLinkOpen, headingId }: DraftSheetProps & { he
           </button>
         </div>
       ) : (
-        aiAllowed && (
-          <div className="draft-sheet__actions">
+        <div className="draft-sheet__actions">
+          <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={() => fillTemplate(null)}>
+            Use a ready-made draft
+          </button>
+          {aiAllowed && (
             <button type="button" className="add-task-form__btn" onClick={() => void write()}>
               {body ? 'Write another' : 'Write a draft'}
             </button>
-          </div>
-        )
+          )}
+        </div>
       )}
       {status.kind === 'note' && (
         <p role="status" className="draft-sheet__note">

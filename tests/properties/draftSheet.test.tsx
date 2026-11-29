@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../src/App'
 import { defaultChannel, draftRequestFor, firstNameOf } from '../../src/features/ai/draftRequest'
 import { DRAFT_COPY } from '../../src/features/ai/draftText'
+import { TEMPLATE_NOTICE, checkInText } from '../../src/features/ai/templates'
 import { DEFAULT_JARS, DEFAULT_SETTINGS, DEFAULT_STATS } from '../../src/features/jars/jarTypes'
 import type { PersonCandy } from '../../src/features/people/personTypes'
 import { DATA_KEY } from '../../src/utils/persistence'
@@ -135,6 +136,40 @@ describe('DraftSheet', () => {
     openFromDesk()
     expect(sheet().queryByRole('button', { name: 'Write a draft' })).toBeNull()
     expect(sheet().getByText(DRAFT_COPY.sample)).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('Validates: Requirement 8.4 (limit, error or offline: a ready-made draft and one sentence)', async () => {
+    seed(mina())
+    render(<App />)
+    openFromDesk()
+    fetchMock.mockResolvedValueOnce(new Response('{}', { status: 429 }))
+    await act(async () => {
+      fireEvent.click(sheet().getByRole('button', { name: 'Write a draft' }))
+    })
+    await waitFor(() => expect(sheet().getByText(TEMPLATE_NOTICE.limit)).toBeInTheDocument())
+    expect(sheet().getByLabelText('Message')).toHaveValue(checkInText('Mina', 25, mina().notes))
+    // Offline: no request at all, still a draft.
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true })
+    try {
+      fireEvent.click(sheet().getByRole('radio', { name: 'Email' }))
+      await act(async () => {
+        fireEvent.click(sheet().getByRole('button', { name: 'Write another' }))
+      })
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      expect(sheet().getByText(TEMPLATE_NOTICE.offline)).toBeInTheDocument()
+      expect(sheet().getByLabelText('Subject')).toHaveValue('Long time, Mina!')
+    } finally {
+      Object.defineProperty(navigator, 'onLine', { value: true, configurable: true })
+    }
+  })
+
+  it('samples can still use a ready-made draft', () => {
+    seed(mina({ isSample: true }))
+    render(<App />)
+    openFromDesk()
+    fireEvent.click(sheet().getByRole('button', { name: 'Use a ready-made draft' }))
+    expect(sheet().getByLabelText('Message')).toHaveValue(checkInText('Mina', 25, mina().notes))
     expect(fetchMock).not.toHaveBeenCalled()
   })
 

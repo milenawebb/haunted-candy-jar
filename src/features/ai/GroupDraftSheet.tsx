@@ -6,6 +6,7 @@ import { groupDraft } from './aiClient'
 import { groupRequestFor } from './draftRequest'
 import { DRAFT_COPY, GROUP_COPY } from './draftText'
 import { mailtoBatch } from './mailtoBatch'
+import { TEMPLATE_NOTICE, groupMessage } from './templates'
 import '../forms/AddTaskForm.css'
 import '../help/Help.css'
 import './DraftSheet.css'
@@ -51,7 +52,15 @@ function Body({ groupName, people, onClose, headingId }: GroupDraftSheetProps & 
       return
     }
     if (result.reason === 'aborted') return
-    setStatus({ kind: 'note', text: DRAFT_COPY.failed })
+    // Template fallback (Req 8.4): a ready-made group email and one sentence.
+    fillTemplate(TEMPLATE_NOTICE[result.reason])
+  }
+
+  const fillTemplate = (notice: string | null) => {
+    const t = groupMessage(groupName, context)
+    setSubject(t.subject)
+    setBody(t.body)
+    setStatus(notice ? { kind: 'note', text: notice } : { kind: 'idle' })
   }
 
   const copy = async (what: 'addresses' | 'message') => {
@@ -120,14 +129,20 @@ function Body({ groupName, people, onClose, headingId }: GroupDraftSheetProps & 
             Cancel
           </button>
         </div>
-      ) : aiAllowed ? (
-        <div className="draft-sheet__actions">
-          <button type="button" className="add-task-form__btn" onClick={() => void write()}>
-            {body ? 'Write another' : 'Write a draft'}
-          </button>
-        </div>
       ) : (
-        <p className="draft-sheet__note">{DRAFT_COPY.sample}</p>
+        <>
+          {!aiAllowed && <p className="draft-sheet__note">{DRAFT_COPY.sample}</p>}
+          <div className="draft-sheet__actions">
+            <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={() => fillTemplate(null)}>
+              Use a ready-made draft
+            </button>
+            {aiAllowed && (
+              <button type="button" className="add-task-form__btn" onClick={() => void write()}>
+                {body ? 'Write another' : 'Write a draft'}
+              </button>
+            )}
+          </div>
+        </>
       )}
       {status.kind === 'note' && (
         <p role="status" className="draft-sheet__note">

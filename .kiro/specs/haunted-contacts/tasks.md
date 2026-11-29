@@ -273,11 +273,11 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Extend `DraftSheet.tsx` with a group mode for a jar or a tag: editable draft, "Open email" using `mailtoBatch` (one button per batch, with "Batch 1 of N" labels), and a copy-recipients fallback button
   - _Requirements: 8.8, 8.9, 8.10_
 
-- [ ] 35. Implement client template fallbacks
+- [x] 35. Implement client template fallbacks
   - Create `src/features/ai/templates.ts` (pure): fixed short templates for a check-in text, check-in email, and group message with the playful voice (no em dashes)
   - Make `aiClient.ts` callers use a template and show one short sentence when the reason is `offline`, `limit`, or `error`
   - _Requirements: 8.4_
-  - [ ]* 35.1 Write unit tests for templates
+  - [x]* 35.1 Write unit tests for templates
     - Create `tests/templates.test.ts`: no em dash, names inserted, non-empty
     - **Validates: Requirements 8.4, 13.2**
 
