@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { useActiveJar } from '../../hooks/useActiveJar';
 import { useDeskSelection } from '../../hooks/useDeskSelection';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { CandyItem, DEFAULT_CANDY_SIZE } from '../candy/CandyItem';
@@ -9,6 +10,7 @@ import {
   ADDED_TO_JAR_MESSAGE,
   CANDY_BACK_IN_JAR_MESSAGE,
   CANDY_ESCAPED_MESSAGE,
+  addedToOtherJarMessage,
   useAnnounce,
 } from '../undo/announce';
 import { JarScene, type JarSceneProps } from './JarScene';
@@ -127,19 +129,26 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
   const compact = useCompactSpill();
   const { announce } = useAnnounce();
 
-  // Until the jar switcher exists (a later phase), every jar shows in this one
-  // jar: Persons and Tasks share the capacity of 40. The desk comes from
-  // selectDesk and covers every jar already.
+  // The jar shows only the active jar's candies (capacity 40, overflow to the
+  // desk). The desk pulls due Persons, Cursed Tasks and celebrations from
+  // every jar (Req 6.7 to 6.9).
   const { extra } = state;
+  const activeJar = useActiveJar();
   // One selection feeds the layout, the menu, and later the badge and stats.
   const { candies: allCandies, selection } = useDeskSelection();
   // The desk is fitted to its slots (fitDesk): on a crowded desk the last slot
   // is the "+N more on the Shelf" chip. Celebrations are drawn by
   // CelebrationCandy, everything else by CandyItem.
   const scene = useMemo(
-    () => layoutScene(allCandies, selection, compact),
-    [allCandies, selection, compact],
+    () => layoutScene(allCandies, selection, compact, activeJar ?? undefined),
+    [allCandies, selection, compact, activeJar],
   );
+  // The candies the lid cares about: those in the shown jar and the desk-bound
+  // ones. Adding or removing a candy in another jar never opens this lid.
+  const visibleCandies = useMemo(() => {
+    const desk = new Set([...selection.personDesk, ...selection.cursedTasks].map((c) => c.id));
+    return allCandies.filter((c) => c.jarId === activeJar || desk.has(c.id));
+  }, [allCandies, selection, activeJar]);
   const entries = useMemo(() => scene.entries.filter((e) => e.reason !== 'celebration'), [scene]);
   const celebrations = useMemo(() => scene.entries.filter((e) => e.reason === 'celebration'), [scene]);
 
@@ -157,8 +166,14 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
   // Lid sequence (see LidAnimation.tsx). A newly added or escaping candy stays
   // hidden until the lid is open, then its animation starts. Under reduced
   // motion nothing waits: the candy just fades in.
-  const generation = state.importGeneration;
-  const lid = useLidSequence({ tasks: allCandies, snapshot, generation, onLidOpen, onLidClose });
+  // A silent reset (no lid, escape, return, glow or announcement) follows an
+  // import or a jar switch. The counter goes up whenever either changes.
+  const silence = useRef({ importGeneration: state.importGeneration, jar: activeJar, n: 0 });
+  if (silence.current.importGeneration !== state.importGeneration || silence.current.jar !== activeJar) {
+    silence.current = { importGeneration: state.importGeneration, jar: activeJar, n: silence.current.n + 1 };
+  }
+  const generation = silence.current.n;
+  const lid = useLidSequence({ tasks: visibleCandies, snapshot, generation, onLidOpen, onLidClose });
 
   const selectedId = state.selectedTaskId;
 
@@ -167,7 +182,7 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
   const seen = useRef<Set<string> | null>(null);
   const dropping = useRef<Set<string>>(new Set());
   // Zone of a new candy waiting to be announced, and ids waiting to glow.
-  const toAnnounce = useRef<PileEntry['zone'] | null>(null);
+  const toAnnounce = useRef<string | null>(null);
   const toGlow = useRef<Set<string>>(new Set());
   const glowTimers = useRef<Map<string, number>>(new Map());
   const [glowing, setGlowing] = useState<ReadonlySet<string>>(new Set());
@@ -199,7 +214,7 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
     }
   }
 
-  // True on the render that follows an import: everything is a silent reset.
+  // True on the render that follows an import or a jar switch: a silent reset.
   const imported = prevGeneration.current !== generation;
   prevGeneration.current = generation;
 
@@ -210,21 +225,29 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
   if (seen.current === null) {
     seen.current = new Set(currentIds);
   } else {
-    const added: { id: string; zone: PileEntry['zone'] }[] = [];
+    const added: { id: string; message: string }[] = [];
     for (const c of allCandies) {
       if (seen.current.has(c.id)) continue;
       seen.current.add(c.id);
       const entry = entryById.get(c.id);
       if (entry) dropping.current.add(c.id);
-      // Hidden by crowding: it is on the Shelf side of the desk.
-      added.push({ id: c.id, zone: entry?.zone ?? 'desk' });
+      const otherJar = !entry && c.jarId !== activeJar ? extra.jars.find((j) => j.id === c.jarId) : undefined;
+      added.push({
+        id: c.id,
+        message: otherJar
+          ? addedToOtherJarMessage(otherJar.name)
+          : // In the jar, or on the desk (also when a crowded desk hides it).
+            entry?.zone === 'jar'
+            ? ADDED_TO_JAR_MESSAGE
+            : ADDED_TO_DESK_MESSAGE,
+      });
     }
     // Only a single add (or an undo restore) gets feedback. A batch at once is
     // an import or demo seeding, which would light up the whole jar.
     const [only] = added;
     if (only && added.length === 1 && !imported) {
-      toAnnounce.current = only.zone;
-      toGlow.current.add(only.id);
+      toAnnounce.current = only.message;
+      if (entryById.has(only.id)) toGlow.current.add(only.id);
     }
     for (const id of seen.current) {
       if (!currentIds.has(id)) {
@@ -260,7 +283,7 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
   // Announce at add time; start each glow once its candy is visible.
   useEffect(() => {
     if (toAnnounce.current) {
-      announce(toAnnounce.current === 'jar' ? ADDED_TO_JAR_MESSAGE : ADDED_TO_DESK_MESSAGE);
+      announce(toAnnounce.current);
       toAnnounce.current = null;
     }
     if (toAnnounceMove.current) {

@@ -51,8 +51,14 @@ export function defaultPersonJar(jars: readonly Jar[]): Jar | undefined {
   return sorted.find((j) => j.defaultRhythm !== null) ?? sorted[0];
 }
 
-export function newPersonDraft(jars: readonly Jar[]): PersonDraft {
-  const jar = defaultPersonJar(jars);
+/**
+ * `preferredJarId` is the jar being shown. It is used when that jar has a
+ * default Rhythm (a people jar); a jar without one (To-dos) falls back to
+ * defaultPersonJar.
+ */
+export function newPersonDraft(jars: readonly Jar[], preferredJarId?: string | null): PersonDraft {
+  const preferred = jars.find((j) => j.id === preferredJarId && j.defaultRhythm !== null);
+  const jar = preferred ?? defaultPersonJar(jars);
   const rhythm = jar?.defaultRhythm ?? FALLBACK_RHYTHM;
   return {
     name: '',

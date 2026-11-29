@@ -20,6 +20,7 @@ import {
   saveSoundEnabled,
   type LoadResult,
 } from '../../utils/persistence';
+import { resolveActiveJar } from '../jars/jarRules';
 import { joinData, splitData } from './stateData';
 import {
   appReducer,
@@ -41,13 +42,17 @@ const TaskStoreContext = createContext<TaskStore | null>(null);
 const isDemoMode = import.meta.env.DEV && new URLSearchParams(window.location.search).has('demo');
 function initState(load: LoadResult | null): AppState {
   const split = load ? splitData(load.data) : null;
-  return {
+  const base: AppState = {
     ...initialAppState,
     tasks: split ? split.tasks : [],
     extra: split ? split.extra : initialAppState.extra,
     soundEnabled: loadSoundEnabled(),
-    activeJarId: isDemoMode ? null : loadActiveJarId(),
   };
+  // The jar to show is settled once here and then only changes on purpose
+  // (the switcher, a delete, an import), never because candies came or went.
+  const saved = isDemoMode ? null : loadActiveJarId();
+  const candies = joinData(base.tasks, base.extra).candies;
+  return { ...base, activeJarId: resolveActiveJar(base.extra.jars, candies, saved) };
 }
 export function TaskStoreProvider({ children }: { children: ReactNode }) {
   // Demo mode never reads or writes real data.

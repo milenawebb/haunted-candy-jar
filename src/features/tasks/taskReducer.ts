@@ -14,7 +14,7 @@ import { recordContact } from '../stats/streak';
 import type { DataV2, Jar, Settings, Stats } from '../jars/jarTypes';
 import { createTask } from './createTask';
 import { emptyExtra, joinData, splitData, taskJarIdOf, type StateExtra } from './stateData';
-import { createJar, deleteJar, renameJar, reorderJars, setJarRhythm } from '../jars/jarRules';
+import { createJar, deleteJar, renameJar, reorderJars, resolveActiveJar, setJarRhythm } from '../jars/jarRules';
 import type {
   CreateTaskInput,
   DeskPos,
@@ -87,7 +87,8 @@ export interface AppState {
  * clock or generates random ids for them. The caller uses generateId().
  */
 export type AppAction =
-  | { type: 'CREATE_TASK'; payload: CreateTaskInput; now?: number }
+  /** `jarId` defaults to the shown jar (activeJarId), else To-dos. */
+  | { type: 'CREATE_TASK'; payload: CreateTaskInput; now?: number; jarId?: string }
   | {
       type: 'CREATE_PERSON';
       id: string;
@@ -153,6 +154,17 @@ export const initialAppState: AppState = {
 /** Every candy with its kind and jar, for the jar rules. */
 function allCandies(state: AppState) {
   return joinData(state.tasks, state.extra).candies;
+}
+
+/**
+ * Picks the jar to show after the jar list or the whole data changed: keeps
+ * `preferred` while it exists and has candies, else the first jar with
+ * candies, else the first jar. Never null while a jar exists.
+ */
+export function settleActiveJar(state: AppState, preferred: string | null): string | null {
+  const candies = allCandies(state);
+  const keep = preferred !== null && candies.some((c) => c.jarId === preferred) ? preferred : null;
+  return resolveActiveJar(state.extra.jars, candies, keep);
 }
 
 function withJars(state: AppState, jars: Jar[]): AppState {
@@ -257,7 +269,16 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'CREATE_TASK': {
       if (action.payload.title.trim().length === 0) return state;
       const task = createTask(action.payload, action.now ?? Date.now());
-      return { ...state, tasks: [...state.tasks, task] };
+      // A new candy lands in the jar being looked at.
+      const wanted = action.jarId ?? state.activeJarId;
+      const jarId = wanted && state.extra.jars.some((j) => j.id === wanted) ? wanted : null;
+      return {
+        ...state,
+        tasks: [...state.tasks, task],
+        extra: jarId
+          ? { ...state.extra, taskJarIds: { ...state.extra.taskJarIds, [task.id]: jarId } }
+          : state.extra,
+      };
     }
     case 'CREATE_PERSON': {
       const v = validatePersonInput(action.input);
@@ -382,11 +403,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
           return [t.id, to && jar === action.id ? to : jar];
         }),
       );
-      return {
-        ...base,
-        extra: { ...base.extra, jars: r.jars, persons, taskJarIds },
-        activeJarId: base.activeJarId === action.id ? (to ?? null) : base.activeJarId,
-      };
+      const next = { ...base, extra: { ...base.extra, jars: r.jars, persons, taskJarIds } };
+      if (base.activeJarId !== action.id) return next;
+      // The shown jar went away: show where its candies went, or settle on another.
+      return { ...next, activeJarId: to ?? resolveActiveJar(r.jars, allCandies(next), null) };
     }
     case 'SET_ACTIVE_JAR': {
       if (!state.extra.jars.some((j) => j.id === action.id)) return state;
@@ -543,8 +563,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         extra: { ...state.extra, settings: { ...state.extra.settings, deskCap: action.cap } },
       };
     }
-    case 'IMPORT_TASKS':
-      return {
+    case 'IMPORT_TASKS': {
+      const next: AppState = {
         ...state,
         tasks: action.tasks,
         selectedTaskId: null,
@@ -552,10 +572,13 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         focusSession: null,
         importGeneration: state.importGeneration + 1,
       };
+      // Show a jar that has the imported candies in it.
+      return { ...next, activeJarId: settleActiveJar(next, state.activeJarId) };
+    }
     case 'IMPORT_DATA': {
       // Sound and haunt speed are device preferences, not part of a backup.
       const split = splitData(action.data);
-      return {
+      const next: AppState = {
         ...state,
         tasks: split.tasks,
         extra: split.extra,
@@ -564,6 +587,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         focusSession: null,
         importGeneration: state.importGeneration + 1,
       };
+      return { ...next, activeJarId: settleActiveJar(next, state.activeJarId) };
     }
     case 'CLEAR_SAMPLES': {
       const tasks = state.tasks.filter((t) => !t.isSample);

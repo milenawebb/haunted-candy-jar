@@ -192,7 +192,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Mount both from `App.tsx`
   - _Requirements: 6.3, 6.4, 6.5, 6.6, 6.7, 13.3, 13.4_
 
-- [ ] 23. Per-jar capacity and per-jar layout
+- [x] 23. Per-jar capacity and per-jar layout
   - Edit `JarPile.tsx` and `jarPileLayout.ts` so the active jar shows its own candies with capacity 40, overflow spilling to the desk; the desk still pulls from all jars; switching jars emits no lid events
   - _Requirements: 6.7, 6.8, 6.9_
 

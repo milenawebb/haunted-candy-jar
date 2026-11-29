@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useActiveJar } from '../../hooks/useActiveJar'
 import { PersonFields } from '../people/PersonFields'
 import { draftToInput, newPersonDraft, type PersonDraft } from '../people/personDraft'
 import { validatePersonInput, type PersonInputErrors } from '../people/personTypes'
@@ -30,7 +31,8 @@ function FormBody({ onClose, headingId }: { onClose: () => void; headingId: stri
   const [monster, setMonster] = useState<MonsterKind | null>(null)
   const [error, setError] = useState<string | null>(null)
   const jars = state.extra.jars
-  const [draft, setDraft] = useState<PersonDraft>(() => newPersonDraft(jars))
+  const activeJar = useActiveJar()
+  const [draft, setDraft] = useState<PersonDraft>(() => newPersonDraft(jars, activeJar))
   // Person errors show after the first Add tap and then follow the fields live.
   const [attempted, setAttempted] = useState(false)
   const validation = validatePersonInput(draftToInput(draft))
@@ -60,6 +62,8 @@ function FormBody({ onClose, headingId }: { onClose: () => void; headingId: stri
       type: 'CREATE_TASK',
       payload: { title: title.trim(), dueDate: dateTimeInputToTimestamp(due, time), monster },
       now: Date.now(),
+      // A new task lands in the jar being looked at.
+      ...(activeJar ? { jarId: activeJar } : {}),
     })
     onClose()
   }
