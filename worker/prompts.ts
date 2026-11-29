@@ -81,13 +81,16 @@ export function draftMessages(req: DraftRequest, now: number): ChatMessage[] {
     : '- no contact logged yet'
   const shape =
     req.channel === 'email'
-      ? 'Write an email. First line "Subject: ..." (under 60 characters), then a blank line, then the body (2 to 5 short sentences), signed off without a name.'
-      : 'Write a text message: 1 to 3 short sentences, no subject, no sign-off.'
+      ? `Write an email. First line "Subject: ..." (under 60 characters), then a blank line, then the body: start with "Hi ${req.firstName},", then 2 to 4 short sentences, then a short friendly sign-off without a name.`
+      : `Write a text message: start with "Hi ${req.firstName}", then 1 to 2 short sentences, no subject, no sign-off.`
   return [
     {
       role: 'system',
       content: [
-        'You help someone check in with a person they care about.',
+        'You write a check-in message that the user will send to a friend.',
+        'Write as the user, in the first person ("I"), speaking directly to the friend ("you").',
+        'Never describe the situation, never talk about the friend as "he", "she" or by name in the third person, and never give the user advice.',
+        'Use the notes and recent contact only as gentle hints; never quote dates or say how many days ago.',
         `Tone: ${TONE_WORDS[req.tone]}. Natural, specific when the notes allow, never pushy or salesy.`,
         'No em dashes. No emoji unless the notes suggest the person likes them. Plain text only.',
         shape,

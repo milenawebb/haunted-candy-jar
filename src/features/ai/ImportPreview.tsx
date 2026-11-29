@@ -68,7 +68,7 @@ function Row({
 }) {
   const uid = useId()
   const label = row.name.trim() || `person ${index + 1}`
-  const field = (name: 'name' | 'phone' | 'email' | 'tags', text: string, type = 'text') => {
+  const field = (name: 'name' | 'phone' | 'email' | 'tags' | 'notes', text: string, type = 'text') => {
     const error = errors[name]
     return (
       <div className="add-task-form__field import-row__field">
@@ -103,6 +103,8 @@ function Row({
         {field('phone', 'Phone', 'tel')}
         {field('email', 'Email', 'email')}
         {field('tags', 'Tags (comma separated)')}
+        {/* Notes are saved too, so they are shown and editable like the rest. */}
+        {field('notes', 'Notes')}
         <div className="import-row__field">
           <DatePicker
             label="Last contacted"

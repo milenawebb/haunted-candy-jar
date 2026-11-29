@@ -143,6 +143,8 @@ describe('ImportPreview', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
     await waitFor(() => expect(dialog().getAllByTestId('import-row')).toHaveLength(2))
     expect(dialog().getByText('1 row did not look like people and was left out.')).toBeInTheDocument()
+    // Every field that gets saved is visible and editable, notes included.
+    expect(within(dialog().getAllByTestId('import-row')[0]!).getByLabelText('Notes')).toHaveValue('')
     expect(storedPersons()).toHaveLength(0)
     fireEvent.click(dialog().getByRole('button', { name: 'Add 2 people' }))
     const saved = storedPersons()
