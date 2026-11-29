@@ -8,6 +8,7 @@ export const DATA_KEY = 'hcj_data';
 export const TASKS_KEY = 'hcj_tasks';
 export const SOUND_KEY = 'hcj_sound';
 export const SEEN_INTRO_KEY = 'hcj_seen_intro';
+export const ACTIVE_JAR_KEY = 'hcj_active_jar';
 
 function getStorage(): Storage | null {
   try {
@@ -172,6 +173,27 @@ export function saveSoundEnabled(enabled: boolean): void {
     storage.setItem(SOUND_KEY, enabled ? 'true' : 'false');
   } catch (err) {
     console.error('Could not save sound setting.', err);
+  }
+}
+
+/** The jar last shown on this device, or null. A preference, not part of a backup. */
+export function loadActiveJarId(): string | null {
+  try {
+    const v = getStorage()?.getItem(ACTIVE_JAR_KEY);
+    return v && v.length > 0 && v.length <= 200 ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveActiveJarId(id: string | null): void {
+  try {
+    const storage = getStorage();
+    if (!storage) return;
+    if (id === null) storage.removeItem(ACTIVE_JAR_KEY);
+    else storage.setItem(ACTIVE_JAR_KEY, id);
+  } catch (err) {
+    console.error('Could not remember the jar.', err);
   }
 }
 

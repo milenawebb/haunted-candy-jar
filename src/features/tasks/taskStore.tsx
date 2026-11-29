@@ -13,7 +13,9 @@ import {
 import {
   SAVE_WARNING,
   loadAll,
+  loadActiveJarId,
   loadSoundEnabled,
+  saveActiveJarId,
   saveAll,
   saveSoundEnabled,
   type LoadResult,
@@ -44,6 +46,7 @@ function initState(load: LoadResult | null): AppState {
     tasks: split ? split.tasks : [],
     extra: split ? split.extra : initialAppState.extra,
     soundEnabled: loadSoundEnabled(),
+    activeJarId: isDemoMode ? null : loadActiveJarId(),
   };
 }
 export function TaskStoreProvider({ children }: { children: ReactNode }) {
@@ -59,6 +62,10 @@ export function TaskStoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     saveSoundEnabled(state.soundEnabled);
   }, [state.soundEnabled]);
+  useEffect(() => {
+    if (isDemoMode) return;
+    saveActiveJarId(state.activeJarId);
+  }, [state.activeJarId]);
   // TEMPORARY: seed demo candies (dynamic import, tree-shaken from production).
   useEffect(() => {
     if (!import.meta.env.DEV || !isDemoMode) return;

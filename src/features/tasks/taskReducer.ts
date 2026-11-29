@@ -7,12 +7,14 @@ import {
   type ContactType,
   type PersonCandy,
   type PersonInput,
+  type Rhythm,
 } from '../people/personTypes';
 import { isValidDeskCap, startOfNextLocalDay } from '../desk/selectDesk';
 import { recordContact } from '../stats/streak';
-import type { DataV2, Settings, Stats } from '../jars/jarTypes';
+import type { DataV2, Jar, Settings, Stats } from '../jars/jarTypes';
 import { createTask } from './createTask';
-import { emptyExtra, splitData, taskJarIdOf, type StateExtra } from './stateData';
+import { emptyExtra, joinData, splitData, taskJarIdOf, type StateExtra } from './stateData';
+import { createJar, deleteJar, renameJar, reorderJars, setJarRhythm } from '../jars/jarRules';
 import type {
   CreateTaskInput,
   DeskPos,
@@ -67,6 +69,12 @@ export interface AppState {
    * announcement events, whatever the new list looks like.
    */
   importGeneration: number;
+  /**
+   * The jar shown, as chosen by the user. Null (or an id that no longer
+   * exists) means "pick one" (see resolveActiveJar). A device preference,
+   * saved apart from the data like the sound setting.
+   */
+  activeJarId: string | null;
 }
 
 /**
@@ -101,6 +109,14 @@ export type AppAction =
   | { type: 'EDIT_ENTRY'; id: string; entryId: string; note: string }
   | { type: 'DELETE_HISTORY_ENTRY'; id: string; entryId: string }
   | { type: 'DELETE_PERSON'; id: string }
+  | { type: 'CREATE_JAR'; id: string; name: string; defaultRhythm: Rhythm | null }
+  | { type: 'RENAME_JAR'; id: string; name: string }
+  | { type: 'SET_JAR_RHYTHM'; id: string; rhythm: Rhythm | null }
+  /** Deletes an empty jar, or moves its candies to `moveTo` first. */
+  | { type: 'DELETE_JAR'; id: string; moveTo?: string }
+  /** `ids` lists every jar once, in the new order. */
+  | { type: 'REORDER_JARS'; ids: string[] }
+  | { type: 'SET_ACTIVE_JAR'; id: string }
   /** Not today: off the desk until the next local midnight. No undo toast. */
   | { type: 'SNOOZE_PERSON'; id: string; now: number }
   | { type: 'MOVE_CANDY'; id: string; jarId: string }
@@ -131,7 +147,17 @@ export const initialAppState: AppState = {
   soundEnabled: false,
   hauntSpeed: 1,
   importGeneration: 0,
+  activeJarId: null,
 };
+
+/** Every candy with its kind and jar, for the jar rules. */
+function allCandies(state: AppState) {
+  return joinData(state.tasks, state.extra).candies;
+}
+
+function withJars(state: AppState, jars: Jar[]): AppState {
+  return { ...state, extra: { ...state.extra, jars } };
+}
 
 /** Permanently applies a pending action (a completed task leaves the jar). */
 function commitPending(state: AppState): AppState {
@@ -324,6 +350,49 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         focusSession: base.focusSession?.taskId === action.id ? null : base.focusSession,
         pendingUndo: { person, action: 'delete-person', index },
       };
+    }
+    case 'CREATE_JAR': {
+      const r = createJar(state.extra.jars, action);
+      return r.ok ? withJars(state, r.jars) : state;
+    }
+    case 'RENAME_JAR': {
+      const r = renameJar(state.extra.jars, action.id, action.name);
+      return r.ok ? withJars(state, r.jars) : state;
+    }
+    case 'SET_JAR_RHYTHM': {
+      const r = setJarRhythm(state.extra.jars, action.id, action.rhythm);
+      return r.ok ? withJars(state, r.jars) : state;
+    }
+    case 'REORDER_JARS': {
+      const r = reorderJars(state.extra.jars, action.ids);
+      return r.ok ? withJars(state, r.jars) : state;
+    }
+    case 'DELETE_JAR': {
+      const r = deleteJar(state.extra.jars, allCandies(state), action.id, action.moveTo);
+      if (!r.ok) return state;
+      // A pending undo could restore a candy into the deleted jar, so it is committed first.
+      const base = commitPending(state);
+      const to = action.moveTo;
+      const persons = to
+        ? base.extra.persons.map((p) => (p.jarId === action.id ? { ...p, jarId: to } : p))
+        : base.extra.persons;
+      const taskJarIds: Record<string, string> = Object.fromEntries(
+        base.tasks.map((t) => {
+          const jar = taskJarIdOf(base.extra, t.id);
+          return [t.id, to && jar === action.id ? to : jar];
+        }),
+      );
+      return {
+        ...base,
+        extra: { ...base.extra, jars: r.jars, persons, taskJarIds },
+        activeJarId: base.activeJarId === action.id ? (to ?? null) : base.activeJarId,
+      };
+    }
+    case 'SET_ACTIVE_JAR': {
+      if (!state.extra.jars.some((j) => j.id === action.id)) return state;
+      if (state.activeJarId === action.id) return state;
+      // The selected candy may not be shown in the new jar, so the menu closes.
+      return { ...state, activeJarId: action.id, selectedTaskId: null };
     }
     case 'SNOOZE_PERSON': {
       if (!state.extra.persons.some((p) => p.id === action.id)) return state;

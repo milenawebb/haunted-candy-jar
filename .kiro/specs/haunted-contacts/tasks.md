@@ -177,11 +177,11 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
 
 ### Phase 3: Jars and Shelf
 
-- [ ] 21. Implement the jar model and rules
+- [x] 21. Implement the jar model and rules
   - Create `src/features/jars/jarRules.ts` (pure): create, rename, change default Rhythm, delete (only when empty), reorder with dense `order`, name unique case-insensitive and 1 to 30 characters, at least one jar remains
   - Add reducer actions `CREATE_JAR`, `RENAME_JAR`, `SET_JAR_RHYTHM`, `DELETE_JAR` (with a move target when not empty), `REORDER_JARS`, `SET_ACTIVE_JAR` to `taskReducer.ts`; default jars Clients (30 days), Leads (14), Friends (60), To-dos (none)
   - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6_
-  - [ ]* 21.1 Write property tests for jar rules
+  - [x]* 21.1 Write property tests for jar rules
     - Create `tests/properties/jarRules.test.ts`
     - **Property 19: Jar rules**
     - **Validates: Requirements 6.3, 6.4, 6.5, 6.6**
