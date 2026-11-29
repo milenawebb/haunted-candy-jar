@@ -12,6 +12,7 @@ import type { PersonCandy } from '../people/personTypes'
 import type { Task } from '../tasks/taskTypes'
 import { useDeskSelection } from '../../hooks/useDeskSelection'
 import { mailtoLink, smsLink, telLink } from '../desk/contactLinks'
+import type { LinkContactType } from '../desk/logIt'
 import { BottomSheet } from './BottomSheet'
 import { MENU_LABELS, menuItemsFor, type MenuItemId } from './menuItems'
 import './ContextMenu.css'
@@ -95,8 +96,7 @@ export interface ContextMenuProps {
   onContactLinkOpen?: (personId: string, type: LinkContactType) => void
 }
 
-/** The contact types a desk link can open. */
-export type LinkContactType = 'call' | 'text' | 'email'
+
 /**
  * Menu for the selected candy. The items come from the pure menuItemsFor.
  * Task: Complete, Focus, Edit, Delete. Person: Reached out (opens the

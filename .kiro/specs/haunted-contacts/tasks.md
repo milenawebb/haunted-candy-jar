@@ -158,7 +158,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - Create `tests/contactLinks.test.ts` for sanitizing and menu visibility rules
     - **Validates: Requirements 5.9, 5.10**
 
-- [ ] 18. Implement the "Log it?" prompt
+- [x] 18. Implement the "Log it?" prompt
   - Create `src/features/desk/LogItPrompt.tsx` (44 px buttons, dismissible, `role="status"`) and an in-memory record `{personId, type, openedAt}` set when a link opens
   - On `visibilitychange` to visible, if the record is under 30 minutes old, show the prompt; one tap dispatches `LOG_CONTACT` with the matching type
   - _Requirements: 5.11, 5.12_

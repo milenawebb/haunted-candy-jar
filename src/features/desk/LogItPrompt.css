@@ -1,0 +1,98 @@
+/* Bottom centre, one row above the undo toast and the "Add a candy" button. */
+.log-it-region {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--space-4) + 44px + var(--space-3) + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--space-4);
+  pointer-events: none;
+}
+
+.log-it {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--color-bandage);
+  background: var(--color-bg);
+  border: 2px solid var(--color-moon-deep);
+  border-radius: 24px;
+  box-shadow: 0 4px 16px rgba(13, 5, 20, 0.7), 0 0 14px rgba(184, 212, 255, 0.25);
+  pointer-events: auto;
+  animation: log-it-in 220ms ease-out;
+}
+
+.log-it--reduced {
+  animation: log-it-fade 150ms linear;
+}
+
+.log-it__text {
+  min-width: 0;
+}
+
+.log-it__yes,
+.log-it__no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-family: inherit;
+  font-weight: 700;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.log-it__yes {
+  color: var(--color-bg-deep);
+  background: var(--color-candle);
+  border: 2px solid var(--color-candle-deep);
+}
+
+/* Dashed outline: told apart from "Log it" by shape, not only color. */
+.log-it__no {
+  color: var(--color-moon);
+  background: transparent;
+  border: 2px dashed var(--color-moon-deep);
+}
+
+.log-it__yes:focus-visible,
+.log-it__no:focus-visible {
+  outline: 3px solid var(--color-moon);
+  outline-offset: 2px;
+}
+
+@keyframes log-it-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes log-it-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log-it {
+    animation: log-it-fade 150ms linear;
+  }
+}

@@ -13,6 +13,8 @@ import { HowItWorks } from './features/help/HowItWorks'
 import { IntroGuide } from './features/help/IntroGuide'
 import { SettingsButton, SettingsPanel } from './features/settings/SettingsPanel'
 import { ContactSheetHost } from './features/people/ContactSheetHost'
+import { LogItPrompt } from './features/desk/LogItPrompt'
+import type { LinkContactType, LinkOpenRecord } from './features/desk/logIt'
 import type { PersonCandy } from './features/people/personTypes'
 import type { Task } from './features/tasks/taskTypes'
 import { loadSeenIntro, saveSeenIntro } from './utils/persistence'
@@ -32,6 +34,13 @@ function App() {
   }, [])
   const [settingsOpen, setSettingsOpen] = useState(false)
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
+  // Last Call, Text or Email link opened, in memory only (for "Log it?").
+  const [linkRecord, setLinkRecord] = useState<LinkOpenRecord | null>(null)
+  const onContactLinkOpen = useCallback(
+    (personId: string, type: LinkContactType) => setLinkRecord({ personId, type, openedAt: Date.now() }),
+    [],
+  )
+  const clearLinkRecord = useCallback(() => setLinkRecord(null), [])
   const [helpOpen, setHelpOpen] = useState(false)
   const closeHelp = useCallback(() => setHelpOpen(false), [])
   const showIntroAgain = useCallback(() => {
@@ -46,7 +55,8 @@ function App() {
           <DeskBackground>
             <JarPile overlay={<EmptyState />} />
           </DeskBackground>
-          <ContextMenu onEdit={setEditing} />
+          <ContextMenu onEdit={setEditing} onContactLinkOpen={onContactLinkOpen} />
+          <LogItPrompt record={linkRecord} onClear={clearLinkRecord} />
           <h1 className="app-title">Haunted Candy Jar</h1>
           <HelpButton onClick={() => setHelpOpen(true)} />
           <SettingsButton onClick={() => setSettingsOpen(true)} />
