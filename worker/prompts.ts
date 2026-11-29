@@ -57,10 +57,24 @@ export function importTextMessages(text: string, today: string): ChatMessage[] {
   ]
 }
 
-export function importImageMessages(today: string): ChatMessage[] {
+/** One part of a multimodal chat message (OpenAI-style content parts). */
+export type ContentPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }
+export type VisionMessage = { role: 'system'; content: string } | { role: 'user'; content: ContentPart[] }
+
+/**
+ * The image goes in the user message as an `image_url` part with a data URL,
+ * the format the multimodal chat models on Workers AI accept.
+ */
+export function importImageMessages(today: string, dataUrl: string): VisionMessage[] {
   return [
     { role: 'system', content: importSystemPrompt(today) },
-    { role: 'user', content: 'Extract the people shown in this image. Return the JSON only.' },
+    {
+      role: 'user',
+      content: [
+        { type: 'text', text: 'Extract the people shown in this image. Return the JSON only.' },
+        { type: 'image_url', image_url: { url: dataUrl } },
+      ],
+    },
   ]
 }
 

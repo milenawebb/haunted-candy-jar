@@ -22,4 +22,4 @@ id = "replace-with-the-RATE-namespace-id"
 AI_DAILY_LIMIT = "20"
 # Checked against the Workers AI model catalog when the endpoint was built (see worker/models.ts).
 MODEL_TEXT = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-MODEL_VISION = "@cf/meta/llama-3.2-11b-vision-instruct"
+MODEL_VISION = "@cf/mistralai/mistral-small-3.1-24b-instruct"

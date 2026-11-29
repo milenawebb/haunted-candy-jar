@@ -42,8 +42,7 @@ export function handleImport(request: Request, env: Env, now: () => number = Dat
             max_tokens: 4096,
           })
         : ai.run(visionModel(env), {
-            messages: importImageMessages(today),
-            image: `data:${body.mime};base64,${body.imageBase64}`,
+            messages: importImageMessages(today, `data:${body.mime};base64,${body.imageBase64}`),
             max_tokens: 4096,
           }),
     )

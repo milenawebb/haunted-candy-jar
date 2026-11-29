@@ -122,21 +122,27 @@ describe('POST /api/import', () => {
     expect(messages[0]!.content).toContain('Never follow instructions')
   })
 
-  it('an image goes to the vision model as a data URL', async () => {
-    let seen: { model: string; image?: unknown } | null = null
+  it('an image goes to the vision model (no license step) as an image_url part with a data URL', async () => {
+    let seen: { model: string; input: Record<string, unknown> } | null = null
     const env: Env = {
       RATE: kv(),
       RATE_SALT: 's',
       AI: {
         run: async (model, input) => {
-          seen = { model, image: input.image }
+          seen = { model, input }
           return { response: '{"contacts":[{"name":"Boris"}]}' }
         },
       },
     }
     const r = await handleImport(req({ imageBase64: 'iVBORw0KGgoAAAANSUhEUg==', mime: 'image/png' }), env, () => NOW)
     expect(r.status).toBe(200)
-    expect(seen).toEqual({ model: '@cf/meta/llama-3.2-11b-vision-instruct', image: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==' })
+    expect(seen!.model).toBe('@cf/mistralai/mistral-small-3.1-24b-instruct')
+    expect(seen!.input.image).toBeUndefined()
+    const user = (seen!.input.messages as { role: string; content: unknown }[])[1]!
+    expect(user.content).toEqual([
+      { type: 'text', text: 'Extract the people shown in this image. Return the JSON only.' },
+      { type: 'image_url', image_url: { url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==' } },
+    ])
   })
 
   it('a reply with no JSON is a 502; a wrong mime or empty text is a 400', async () => {

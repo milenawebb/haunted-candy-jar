@@ -6,15 +6,18 @@
  * - Text: `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. A fast fp8 build of
  *   Llama 3.3 70B that supports JSON Mode (`response_format`), good at pulling
  *   contacts out of messy pasted text and at short friendly drafts.
- * - Vision: `@cf/meta/llama-3.2-11b-vision-instruct`. Takes a base64 data URL
- *   in `image`. The account must accept Meta's license once (a single request
- *   with `prompt: "agree"`) before first use; see the deploy notes.
+ * - Vision (screenshot import): `@cf/mistralai/mistral-small-3.1-24b-instruct`.
+ *   Mistral Small 3.1 (Apache 2.0) reads images and needs no separate license
+ *   acceptance on the account, unlike Llama 3.2 Vision (error 5016 until the
+ *   account sends `prompt: "agree"`). The image goes in the user message as an
+ *   OpenAI-style `image_url` part with a data URL; tested end to end with a
+ *   fake contact list screenshot (4 of 4 people read correctly).
  * Both are overridable with the MODEL_TEXT and MODEL_VISION vars in
  * wrangler.toml, so a newer model is a config change, not a code change.
  */
 
 export const DEFAULT_MODEL_TEXT = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
-export const DEFAULT_MODEL_VISION = '@cf/meta/llama-3.2-11b-vision-instruct'
+export const DEFAULT_MODEL_VISION = '@cf/mistralai/mistral-small-3.1-24b-instruct'
 
 /** The slice of the Workers AI binding the handlers use (kept structural so tests can mock it). */
 export interface AiBinding {
