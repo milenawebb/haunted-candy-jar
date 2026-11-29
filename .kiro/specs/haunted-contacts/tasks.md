@@ -224,7 +224,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
 
 ### Phase 4: AI
 
-- [ ] 28. Scaffold Pages Functions, the worker folder, and `wrangler.toml`
+- [x] 28. Scaffold Pages Functions, the worker folder, and `wrangler.toml`
   - Create `worker/models.ts`, `worker/schemas.ts` (zod request and response schemas), `worker/prompts.ts`, `worker/handlers.ts` (injected bindings so they stay testable), and `functions/api/import.ts`, `draft.ts`, `group-draft.ts`, `[[path]].ts` (404 JSON for any other `/api/*`) as thin adapters
   - Create `wrangler.toml` with `[ai] binding = "AI"`, `[[kv_namespaces]] binding = "RATE"`, and `[vars]` `AI_DAILY_LIMIT = "20"`, `MODEL_VISION`, `MODEL_TEXT`; no secrets (`RATE_SALT` is a dashboard secret); add `@cloudflare/workers-types` as a dev dependency
   - Verify the Workers AI model IDs for `MODEL_VISION` and `MODEL_TEXT` against the current Cloudflare Workers AI docs at build time (the design names are candidates only), and record the chosen IDs in `worker/models.ts` and `wrangler.toml`

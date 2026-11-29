@@ -1,0 +1,25 @@
+# Cloudflare Pages project for Haunted Candy Jar: the static app in ./dist plus
+# the Pages Functions in ./functions (the /api endpoints for the optional AI helpers).
+#
+# No secrets live here. RATE_SALT (the salt for the hashed rate-limit key) is a
+# secret set in the Cloudflare dashboard or with `wrangler pages secret put RATE_SALT`.
+name = "haunted-candy-jar"
+pages_build_output_dir = "./dist"
+compatibility_date = "2025-09-01"
+
+# Workers AI, as env.AI.
+[ai]
+binding = "AI"
+
+# The daily rate counter only (a salted hash as key, a number as value; no contact data).
+# Create it with `wrangler kv namespace create RATE` and put the printed id here.
+# The id is not a secret. Local `wrangler pages dev` works with this placeholder.
+[[kv_namespaces]]
+binding = "RATE"
+id = "replace-with-the-RATE-namespace-id"
+
+[vars]
+AI_DAILY_LIMIT = "20"
+# Checked against the Workers AI model catalog when the endpoint was built (see worker/models.ts).
+MODEL_TEXT = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+MODEL_VISION = "@cf/meta/llama-3.2-11b-vision-instruct"
