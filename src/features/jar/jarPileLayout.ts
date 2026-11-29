@@ -30,15 +30,16 @@ export const NEAR_WALL_DISTANCE = 14;
  * 87% of the image height: deskTop = y0 + 0.74 * 941 s, lip = y0 + 0.87 * 941 s.
  * The jar slot bottom (user y 684) is 18% (20% under 768px) above the viewport
  * bottom, and one user unit is u = jarWidth / 400 px, where
- * jarWidth = min(480, 0.9 W, (0.78 H - 110) * 400 / 748) (0.76 H under 600px
- * wide). So a screen y maps to user y = 684 - (slotBottom - screenY) / u.
+ * jarWidth = min(480, 0.9 W, (0.78 H - 140) * 400 / 748) (0.76 H under 600px
+ * wide; 140 px is kept for the title and the jar switcher). So a screen y
+ * maps to user y = 684 - (slotBottom - screenY) / u.
  * Worked out:
- *   1280x800:  u 0.687, desk top y 591, lip y 742
- *   1920x1080: u 0.979, desk top y 596, lip y 739
- *   390x844:   u 0.711, desk top y 613, lip y 767
- * The common band is therefore y 613 to 739. A spilled candy has radius
+ *   1280x800:  u 0.647, desk top y 585, lip y 746
+ *   1920x1080: u 0.939, desk top y 592, lip y 742
+ *   390x844:   u 0.670, desk top y 609, lip y 772
+ * The common band is therefore y 609 to 742. A spilled candy has radius
  * 32 * 0.85 = 27.2, so its bottom (y + 27.2) must stay above the lip:
- * y <= 711. The centre must also sit well below the desk top so it reads as
+ * y <= 714. The centre must also sit well below the desk top so it reads as
  * resting on the surface: y >= 672 (bottom at 699 at the lowest). Bounds are
  * deliberately conservative. (Same 30 unit band as before the jar grew, moved
  * down by the 124 units the jar body gained.)

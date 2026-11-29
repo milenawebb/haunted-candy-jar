@@ -1,0 +1,80 @@
+.jar-manager__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: 52vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.jar-manager__row {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: rgba(13, 5, 20, 0.45);
+  border: 1px solid var(--color-moon-deep);
+  border-radius: 14px;
+}
+
+.jar-manager__grip {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 24px;
+  padding-top: var(--space-6);
+  font-size: 1.1rem;
+  line-height: 1;
+  letter-spacing: -0.15em;
+  color: var(--color-moon-deep);
+  cursor: grab;
+  user-select: none;
+}
+
+.jar-manager__fields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.jar-manager__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-moon);
+  opacity: 0.9;
+}
+
+.jar-manager__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.jar-manager__small {
+  min-width: 44px;
+  padding-inline: var(--space-3);
+}
+
+.jar-manager__move {
+  flex: 1 1 10em;
+  min-width: 0;
+}
+
+.jar-manager__delete:not(:disabled) {
+  border-style: dashed;
+}
+
+.jar-manager button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.jar-manager__add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

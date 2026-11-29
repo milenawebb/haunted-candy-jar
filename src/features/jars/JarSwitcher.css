@@ -1,0 +1,91 @@
+/* Under the title, clear of the header buttons on both sides (same reserve as the title). */
+.jar-switcher {
+  position: fixed;
+  top: calc(var(--header-top) + var(--jar-switcher-offset));
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  padding-inline: var(--header-reserve);
+  pointer-events: none;
+  /* The title is 1.1 line heights of its font size; the row starts just under it. */
+  --jar-switcher-offset: calc(1.1 * clamp(1.375rem, 6.4vw, 4rem) + var(--space-1));
+}
+
+.jar-switcher__row {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: 2px 4px 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+
+.jar-switcher__row::-webkit-scrollbar {
+  display: none;
+}
+
+.jar-switcher__tab {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-moon);
+  white-space: nowrap;
+  background: rgba(26, 10, 46, 0.78);
+  border: 1px solid var(--color-moon-deep);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 150ms linear;
+}
+
+.jar-switcher__tab:hover {
+  background: rgba(60, 40, 110, 0.85);
+}
+
+.jar-switcher__tab:focus-visible {
+  outline: 3px solid var(--color-moon);
+  outline-offset: 2px;
+}
+
+/* The shown jar: filled candle glow and a thicker underline, so it is not color alone. */
+.jar-switcher__tab[aria-pressed='true'] {
+  color: var(--color-bg-deep);
+  background: var(--color-candle);
+  border: 2px solid var(--color-candle-deep);
+  box-shadow: inset 0 -4px 0 var(--color-candle-deep), 0 0 12px rgba(255, 170, 68, 0.45);
+}
+
+/* Manage is quieter: dashed, so it never looks like a jar. */
+.jar-switcher__manage {
+  border-style: dashed;
+  font-weight: 500;
+}
+
+@media (max-width: 767px) {
+  .jar-switcher {
+    /* The title sits at the top centre; the switcher goes under it, left of the stacked header buttons. */
+    padding-left: var(--space-3);
+    padding-right: var(--header-reserve);
+    justify-content: flex-start;
+    --jar-switcher-offset: calc(1.1 * clamp(1.375rem, 6.4vw, 4rem) + var(--space-2));
+  }
+
+  .jar-switcher__tab {
+    padding: 0 var(--space-3);
+    font-size: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jar-switcher__tab {
+    transition: none;
+  }
+}

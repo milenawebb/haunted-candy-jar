@@ -1,7 +1,7 @@
 .jar-scene {
   position: relative;
-  /* Also capped by height so the lid stays below the title. */
-  width: min(480px, 90vw, calc((78vh - 110px) * 400 / 748));
+  /* Also capped by height so the lid stays below the title and the jar switcher. */
+  width: min(480px, 90vw, calc((78vh - 140px) * 400 / 748));
   /* 400 x 748 viewBox: 684 jar body plus 64 headroom for the lid and knob. */
   aspect-ratio: 400 / 748;
   margin-inline: auto;
@@ -28,6 +28,6 @@
 
 @media (max-width: 600px) {
   .jar-scene {
-    width: min(90vw, calc((76vh - 110px) * 400 / 748));
+    width: min(90vw, calc((76vh - 140px) * 400 / 748));
   }
 }

@@ -14,6 +14,8 @@ import { IntroGuide } from './features/help/IntroGuide'
 import { SettingsButton, SettingsPanel } from './features/settings/SettingsPanel'
 import { ContactSheetHost } from './features/people/ContactSheetHost'
 import { LogItPrompt } from './features/desk/LogItPrompt'
+import { JarManager } from './features/jars/JarManager'
+import { JarSwitcher } from './features/jars/JarSwitcher'
 import type { LinkContactType, LinkOpenRecord } from './features/desk/logIt'
 import type { PersonCandy } from './features/people/personTypes'
 import type { Task } from './features/tasks/taskTypes'
@@ -41,6 +43,8 @@ function App() {
     [],
   )
   const clearLinkRecord = useCallback(() => setLinkRecord(null), [])
+  const [jarsOpen, setJarsOpen] = useState(false)
+  const closeJars = useCallback(() => setJarsOpen(false), [])
   const [helpOpen, setHelpOpen] = useState(false)
   const closeHelp = useCallback(() => setHelpOpen(false), [])
   const showIntroAgain = useCallback(() => {
@@ -58,6 +62,7 @@ function App() {
           <ContextMenu onEdit={setEditing} onContactLinkOpen={onContactLinkOpen} />
           <LogItPrompt record={linkRecord} onClear={clearLinkRecord} />
           <h1 className="app-title">Haunted Candy Jar</h1>
+          <JarSwitcher onManage={() => setJarsOpen(true)} />
           <HelpButton onClick={() => setHelpOpen(true)} />
           <SettingsButton onClick={() => setSettingsOpen(true)} />
           {/* TEMPORARY: task 38's top bar replaces this button. Bottom right; the undo toast goes bottom center. */}
@@ -72,6 +77,7 @@ function App() {
           {addOpen && <AddTaskForm onClose={closeAdd} />}
           {editing && <EditTaskForm key={editing.id} task={editing} onClose={closeEdit} />}
           {settingsOpen && <SettingsPanel onClose={closeSettings} />}
+          {jarsOpen && <JarManager onClose={closeJars} />}
           {helpOpen && <HowItWorks onClose={closeHelp} onShowIntro={showIntroAgain} />}
           {introOpen && <IntroGuide onClose={closeIntro} />}
         </ContactSheetHost>

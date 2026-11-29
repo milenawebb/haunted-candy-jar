@@ -186,7 +186,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - **Property 19: Jar rules**
     - **Validates: Requirements 6.3, 6.4, 6.5, 6.6**
 
-- [ ] 22. Implement the jar switcher and jar manager
+- [x] 22. Implement the jar switcher and jar manager
   - Create `src/features/jars/JarSwitcher.tsx`: one jar shown at a time, radio semantics (or `aria-pressed`) with the jar name as the accessible name, 44 px tabs
   - Create `src/features/jars/JarManager.tsx`: create, rename, default Rhythm, delete-with-move, reorder with up and down buttons plus drag, all keyboard operable, in a focus-trapped dialog
   - Mount both from `App.tsx`
