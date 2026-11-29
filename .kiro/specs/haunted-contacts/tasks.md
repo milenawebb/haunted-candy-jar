@@ -306,7 +306,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Coordinate with the existing spec's task 39 (`SAMPLE_TASKS`): the new samples replace it; if task 39 is done by then, remove the task samples
   - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.6_
 
-- [ ] 40. Coordinate the sample jar with the first-visit intro
+- [x] 40. Coordinate the sample jar with the first-visit intro
   - Edit `src/features/help/IntroGuide.tsx` so the intro appears once and mentions the sample jar and "Start my own jar"; do not show it twice when samples seed
   - _Requirements: 9.5_
 

@@ -2,15 +2,15 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from '../../src/App'
+import { INTRO_CARDS, SAMPLE_CARD_TEXT } from '../../src/features/help/IntroGuide'
 import { loadSeenIntro, saveSeenIntro } from '../../src/utils/persistence'
+import { startEmpty } from './emptyJar'
 
 const KEY = 'hcj_seen_intro'
 const EM_DASH = String.fromCharCode(0x2014)
-const COPY = [
-  'Every task is a candy in your jar.',
-  'Leave it too long and it rots: Fresh, Dull, Spooky, Haunted, Cursed.',
-  'Cursed candies escape onto your desk. Tap a candy for options, or press and hold to crack it open and finish it.',
-]
+/** The card texts in order. A first visit (sample jar) adds the sample card at the end. */
+const COPY = INTRO_CARDS.map((c) => c.text)
+const FIRST_VISIT = [...COPY, SAMPLE_CARD_TEXT]
 
 function mockMedia(mobile: boolean) {
   window.matchMedia = ((query: string) => ({
@@ -50,26 +50,63 @@ describe('intro guide', () => {
     expect(intro()).not.toBeInTheDocument()
   })
 
-  it('shows the exact copy, a step indicator, and Next, Back and Got it', async () => {
+  it('Validates: Requirement 9.5 (a first visit: every card, a step indicator, and the sample jar card last)', async () => {
     const user = userEvent.setup()
     render(<App />)
     const dialog = intro()!
+    const n = FIRST_VISIT.length
     // Back is not rendered on the first card.
     expect(within(dialog).queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Skip' })).toBeInTheDocument()
-    for (let i = 0; i < 3; i++) {
-      expect(within(dialog).getByText(COPY[i]!)).toBeInTheDocument()
-      expect(within(dialog).getByText(`${i + 1} of 3`)).toBeInTheDocument()
-      if (i < 2) await user.click(within(dialog).getByRole('button', { name: 'Next' }))
+    for (let i = 0; i < n; i++) {
+      expect(within(dialog).getByText(FIRST_VISIT[i]!)).toBeInTheDocument()
+      expect(within(dialog).getByText(`${i + 1} of ${n}`)).toBeInTheDocument()
+      if (i < n - 1) await user.click(within(dialog).getByRole('button', { name: 'Next' }))
     }
     expect(within(dialog).queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Back' }))
-    expect(within(dialog).getByText(COPY[1]!)).toBeInTheDocument()
+    expect(within(dialog).getByText(FIRST_VISIT[n - 2]!)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Next' }))
-    await user.click(within(dialog).getByRole('button', { name: 'Got it' }))
+    // Keep exploring closes and keeps the samples.
+    await user.click(within(dialog).getByRole('button', { name: 'Keep exploring' }))
     expect(intro()).not.toBeInTheDocument()
     expect(loadSeenIntro()).toBe(true)
     expect(window.localStorage.getItem(KEY)).toBe('true')
+    expect(screen.getByRole('button', { name: 'Start my own jar' })).toBeInTheDocument()
+  })
+
+  it('Validates: Requirements 9.4, 9.5 (Start my own jar from the intro clears the samples)', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const dialog = intro()!
+    for (let i = 0; i < FIRST_VISIT.length - 1; i++) await user.click(within(dialog).getByRole('button', { name: 'Next' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Start my own jar' }))
+    expect(intro()).not.toBeInTheDocument()
+    expect(screen.queryAllByTestId('candy-item')).toHaveLength(0)
+    expect(screen.queryByRole('button', { name: 'Start my own jar' })).toBeNull()
+  })
+
+  it('without samples the intro has no sample card and ends with Got it', async () => {
+    startEmpty()
+    const user = userEvent.setup()
+    render(<App />)
+    const dialog = intro()!
+    for (let i = 0; i < COPY.length; i++) {
+      expect(within(dialog).getByText(`${i + 1} of ${COPY.length}`)).toBeInTheDocument()
+      if (i < COPY.length - 1) await user.click(within(dialog).getByRole('button', { name: 'Next' }))
+    }
+    expect(within(dialog).queryByText(SAMPLE_CARD_TEXT)).toBeNull()
+    await user.click(within(dialog).getByRole('button', { name: 'Got it' }))
+    expect(intro()).not.toBeInTheDocument()
+  })
+
+  it('appears once: a reload after closing it shows no intro', async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Skip' }))
+    unmount()
+    render(<App />)
+    expect(intro()).not.toBeInTheDocument()
   })
 
   it('Skip closes and sets the key', async () => {
@@ -92,9 +129,9 @@ describe('intro guide', () => {
     const user = userEvent.setup()
     render(<App />)
     const dialog = intro()!
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < FIRST_VISIT.length; i++) {
       expect(dialog.textContent).not.toContain(EM_DASH)
-      if (i < 2) await user.click(within(dialog).getByRole('button', { name: 'Next' }))
+      if (i < FIRST_VISIT.length - 1) await user.click(within(dialog).getByRole('button', { name: 'Next' }))
     }
   })
 

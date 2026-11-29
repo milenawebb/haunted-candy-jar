@@ -1,7 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import { MonsterShape } from '../candy/MonsterShape'
 import { FormFrame } from '../forms/taskFormShared'
+import { SAMPLES_CLEARED } from '../people/StartOwnJar'
+import { useTaskStore } from '../tasks/taskStore'
 import { DECAY_STAGE_ORDER } from '../tasks/taskTypes'
+import { useAnnounce } from '../undo/announce'
 import './Help.css'
 
 /** The three first-visit cards. The text is the exact copy. */
@@ -29,10 +32,28 @@ export const INTRO_CARDS: readonly { text: string; art: () => ReactNode }[] = [
   },
 ]
 
+/** Extra last card while the sample jar is showing (Req 9.5). */
+export const SAMPLE_CARD_TEXT =
+  'This is a sample jar full of pretend people. Poke around, then tap Start my own jar when you are ready.'
+
 function IntroBody({ onClose, headingId }: { onClose: () => void; headingId: string }) {
+  const { state, dispatch } = useTaskStore()
+  const { announce } = useAnnounce()
   const [step, setStep] = useState(0)
-  const last = step === INTRO_CARDS.length - 1
-  const card = INTRO_CARDS[step]!
+  // Decided once when the intro opens, so the card list never shifts under the user.
+  const [withSample] = useState(
+    () => state.tasks.some((t) => t.isSample) || state.extra.persons.some((p) => p.isSample),
+  )
+  const cards = withSample
+    ? [...INTRO_CARDS, { text: SAMPLE_CARD_TEXT, art: () => <MonsterShape kind="vampire" decayStage="Fresh" size={72} /> }]
+    : INTRO_CARDS
+  const last = step === cards.length - 1
+  const card = cards[step]!
+  const startOwn = () => {
+    dispatch({ type: 'CLEAR_SAMPLES' })
+    announce(SAMPLES_CLEARED)
+    onClose()
+  }
   return (
     <div className="help-panel help-intro">
       <h2 id={headingId} className="help-panel__heading">
@@ -41,9 +62,9 @@ function IntroBody({ onClose, headingId }: { onClose: () => void; headingId: str
       <div className="help-intro__art">{card.art()}</div>
       <p className="help-intro__text">{card.text}</p>
       <div className="help-intro__steps">
-        <span aria-live="polite">{`${step + 1} of ${INTRO_CARDS.length}`}</span>
+        <span aria-live="polite">{`${step + 1} of ${cards.length}`}</span>
         <span className="help-dots" aria-hidden="true">
-          {INTRO_CARDS.map((_, i) => (
+          {cards.map((_, i) => (
             <span key={i} className={i === step ? 'help-dot help-dot--on' : 'help-dot'} />
           ))}
         </span>
@@ -58,9 +79,20 @@ function IntroBody({ onClose, headingId }: { onClose: () => void; headingId: str
               Back
             </button>
           )}
-          <button type="button" className="add-task-form__btn" onClick={() => (last ? onClose() : setStep(step + 1))}>
-            {last ? 'Got it' : 'Next'}
-          </button>
+          {last && withSample ? (
+            <>
+              <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={onClose}>
+                Keep exploring
+              </button>
+              <button type="button" className="add-task-form__btn" onClick={startOwn}>
+                Start my own jar
+              </button>
+            </>
+          ) : (
+            <button type="button" className="add-task-form__btn" onClick={() => (last ? onClose() : setStep(step + 1))}>
+              {last ? 'Got it' : 'Next'}
+            </button>
+          )}
         </div>
       </div>
     </div>
