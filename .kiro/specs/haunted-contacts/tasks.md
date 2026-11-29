@@ -325,11 +325,11 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Add `RECORD_DESK_COUNT` to `taskReducer.ts`, dispatched from an effect when `personDueCount` changes and only while Haunt Speed is 1
   - _Requirements: 10.1, 10.3, 10.5, 10.9, 13.7_
 
-- [ ] 43. Implement the app icon badge
+- [x] 43. Implement the app icon badge
   - Create `src/features/desk/badge.ts` (side effects): `updateBadge(count)` uses `navigator.setAppBadge` or `clearAppBadge` when they exist, in try and catch with no message; never call `Notification.requestPermission`
   - Run it from an effect in `App.tsx` when `personDueCount` changes and on `visibilitychange`
   - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5_
-  - [ ]* 43.1 Write unit tests with mocked `navigator`
+  - [x]* 43.1 Write unit tests with mocked `navigator`
     - Create `tests/badge.test.ts`: supported, unsupported, thrown error, zero clears, no permission call
     - **Validates: Requirements 11.1 to 11.4**
 

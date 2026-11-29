@@ -1,5 +1,7 @@
-import { useCallback, useState } from 'react'
-import { TaskStoreProvider } from './features/tasks/taskStore'
+import { useCallback, useEffect, useState } from 'react'
+import { useDeskSelection } from './hooks/useDeskSelection'
+import { updateBadge } from './features/desk/badge'
+import { TaskStoreProvider, useTaskStore } from './features/tasks/taskStore'
 import { DeskBackground } from './features/scene/DeskBackground'
 import { JarPile } from './features/jar/JarPile'
 import { EmptyState } from './features/jar/EmptyState'
@@ -31,6 +33,25 @@ import { loadSeenIntro, saveSeenIntro } from './utils/persistence'
 import './App.css'
 /** Dev demo mode (?demo=): no intro, and the intro key is never written. */
 const isDemoMode = () => import.meta.env.DEV && new URLSearchParams(window.location.search).has('demo')
+/** Keeps the app icon badge equal to the desk count, on a change and when the tab returns. */
+function BadgeSync() {
+  const { selection } = useDeskSelection()
+  const { state } = useTaskStore()
+  const count = selection.personDueCount
+  // A fast Haunt Speed clock would show made-up counts, so the badge waits for real speed.
+  const realSpeed = state.hauntSpeed === 1
+  useEffect(() => {
+    if (!realSpeed) return
+    updateBadge(count)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') updateBadge(count)
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [count, realSpeed])
+  return null
+}
+
 function App() {
   const [addOpen, setAddOpen] = useState(false)
   const closeAdd = useCallback(() => setAddOpen(false), [])
@@ -92,6 +113,7 @@ function App() {
           <StartOwnJar />
           <h1 className="app-title">Haunted Candy Jar</h1>
           <StatsLine />
+          <BadgeSync />
           <JarSearch />
           <JarSwitcher onManage={() => setJarsOpen(true)} />
           <ShelfButton onClick={openShelf} />
