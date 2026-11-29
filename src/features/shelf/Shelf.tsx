@@ -7,6 +7,7 @@ import { MonsterShape } from '../candy/MonsterShape'
 import { stageOf } from '../candy/stageOf'
 import { formatDueLabel } from '../forms/taskFormShared'
 import { jarsInOrder } from '../jars/jarRules'
+import { GroupDraftSheet } from '../ai/GroupDraftSheet'
 import { useContactSheet } from '../people/ContactSheetHost'
 import type { PersonCandy } from '../people/personTypes'
 import { useTaskStore } from '../tasks/taskStore'
@@ -172,6 +173,12 @@ export function Shelf({ onClose, initialFilter, onEdit }: ShelfProps) {
     () => shelfView(live, { query, filter, sort }, now, deskIds),
     [live, query, filter, sort, now, deskIds],
   )
+  // A group email for the people shown, when the Shelf is filtered to a jar or a tag.
+  const [groupOpen, setGroupOpen] = useState(false)
+  const groupName =
+    filter.jarId !== null ? jarNames.get(filter.jarId) ?? null : filter.tag !== null ? `#${filter.tag}` : null
+  const groupPeople = rows.filter((c): c is PersonCandy => c.kind === 'person')
+  const group = groupName !== null && groupPeople.some((p) => p.email.trim()) ? { name: groupName, people: groupPeople } : null
   const filtered = query.trim() !== '' || filter.jarId !== null || filter.tag !== null || filter.kind !== 'all' || filter.onDesk
   const set = (patch: Partial<ShelfFilter>) => setFilter((f) => ({ ...f, ...patch }))
 
@@ -293,6 +300,16 @@ export function Shelf({ onClose, initialFilter, onEdit }: ShelfProps) {
                 Show all
               </button>
             )}
+            {group && (
+              <button
+                type="button"
+                className="add-task-form__btn add-task-form__btn--ghost"
+                aria-haspopup="dialog"
+                onClick={() => setGroupOpen(true)}
+              >
+                Email this group
+              </button>
+            )}
             <p className="shelf__count" role="status">
               {rows.length === 1 ? '1 candy' : `${rows.length} candies`}
             </p>
@@ -317,6 +334,9 @@ export function Shelf({ onClose, initialFilter, onEdit }: ShelfProps) {
           </ul>
         )}
       </div>
+      {groupOpen && group && (
+        <GroupDraftSheet groupName={group.name} people={group.people} onClose={() => setGroupOpen(false)} />
+      )}
     </div>
   )
 }

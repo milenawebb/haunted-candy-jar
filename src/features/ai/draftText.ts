@@ -7,3 +7,9 @@ export const DRAFT_COPY = {
   noPhone: 'No phone saved. Copy the text instead.',
   noEmail: 'No email saved. Copy the text instead.',
 } as const
+
+export const GROUP_COPY = {
+  bodyOmitted: 'The message is too long for an email link, so the links carry the subject only. Copy the message and paste it in.',
+  batches: 'That is a lot of ghosts for one link, so the list is split into batches. Open each one.',
+  noEmails: 'Nobody here has an email yet.',
+} as const

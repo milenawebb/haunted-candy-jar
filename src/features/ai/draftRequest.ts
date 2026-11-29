@@ -4,8 +4,14 @@
  * (type, time, a short note) leave the device; never the phone, the email,
  * the tags or anything about other people.
  */
-import type { DraftRequest, Tone } from '../../../worker/schemas'
-import { DRAFT_ENTRY_NOTE_MAX, DRAFT_NOTES_MAX, DRAFT_RECENT_MAX } from '../../../worker/schemas'
+import type { DraftRequest, GroupDraftRequest, Tone } from '../../../worker/schemas'
+import {
+  DRAFT_ENTRY_NOTE_MAX,
+  DRAFT_NOTES_MAX,
+  DRAFT_RECENT_MAX,
+  GROUP_CONTEXT_MAX,
+  GROUP_NAMES_MAX,
+} from '../../../worker/schemas'
 import type { PersonCandy } from '../people/personTypes'
 
 export type DraftChannel = 'text' | 'email'
@@ -30,6 +36,27 @@ export function draftRequestFor(person: PersonCandy, channel: DraftChannel, tone
     recent,
     channel,
     tone,
+  }
+}
+
+/**
+ * What a group draft sends (Req 12.2): the group name, the user's context,
+ * the tone and, only when the user allows it, first names (never of samples).
+ */
+export function groupRequestFor(
+  groupName: string,
+  context: string,
+  tone: Tone,
+  people: readonly PersonCandy[],
+  shareNames: boolean,
+): GroupDraftRequest {
+  const names = people.filter((p) => !p.isSample).map((p) => firstNameOf(p.name)).slice(0, GROUP_NAMES_MAX)
+  return {
+    groupName: groupName.slice(0, 40),
+    context: context.slice(0, GROUP_CONTEXT_MAX),
+    channel: 'email',
+    tone,
+    ...(shareNames && names.length > 0 ? { firstNames: names } : {}),
   }
 }
 

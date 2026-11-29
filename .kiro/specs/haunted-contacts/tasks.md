@@ -268,7 +268,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - **Property 15: Mailto batching**
     - **Validates: Requirements 8.8, 8.9**
 
-- [ ] 34. Implement `POST /api/group-draft` with the group message UI
+- [x] 34. Implement `POST /api/group-draft` with the group message UI
   - Add the handler (groupName, context up to 500, channel email, tone, optional firstNames) in `worker/handlers.ts`
   - Extend `DraftSheet.tsx` with a group mode for a jar or a tag: editable draft, "Open email" using `mailtoBatch` (one button per batch, with "Batch 1 of N" labels), and a copy-recipients fallback button
   - _Requirements: 8.8, 8.9, 8.10_

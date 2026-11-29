@@ -6,7 +6,7 @@
 import { errorResponse, json, pipeline, withTimeout } from './http'
 import { importRowsFrom, lenientJson } from './importRows'
 import { textModel, visionModel, type Env } from './models'
-import { IMPORT_JSON_SCHEMA, draftMessages, importImageMessages, importTextMessages } from './prompts'
+import { IMPORT_JSON_SCHEMA, draftMessages, groupDraftMessages, importImageMessages, importTextMessages } from './prompts'
 import { dailyRateCheck, utcDay } from './rateLimit'
 import {
   DRAFT_BODY_MAX,
@@ -95,6 +95,13 @@ export function handleDraft(request: Request, env: Env, now: () => number = Date
   })
 }
 
+/** POST /api/group-draft: one BCC-friendly email for a jar or a tag, `{ subject, body }`. */
 export function handleGroupDraft(request: Request, env: Env): Promise<Response> {
-  return pipeline(request, env, GroupDraftRequestSchema, limited, async () => errorResponse('not_ready', 501))
+  return pipeline(request, env, GroupDraftRequestSchema, limited, async (body) => {
+    const output = await withTimeout(
+      env.AI!.run(textModel(env), { messages: groupDraftMessages(body), max_tokens: 500, temperature: 0.7 }),
+    )
+    const draft = parseDraft(output, true)
+    return draft ? json(DraftResponseSchema.parse(draft)) : errorResponse('bad_output', 502)
+  })
 }
