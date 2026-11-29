@@ -13,12 +13,11 @@ import { useTaskStore } from '../tasks/taskStore'
 import type { Task } from '../tasks/taskTypes'
 import { personMeta } from './rowText'
 import { displayName } from './searchIndex'
+import { SHELF_EMPTY, SHELF_EMPTY_SEARCH } from './shelfText'
 import { NO_FILTER, allTags, shelfView, type ShelfFilter, type ShelfKind, type ShelfSort } from './shelfSort'
 import '../forms/AddTaskForm.css'
 import './Shelf.css'
 
-export const SHELF_EMPTY_SEARCH = 'No candy matches. Try another word.'
-export const SHELF_EMPTY = 'Your shelf is empty. Drop in a candy!'
 
 const SORTS: ReadonlyArray<{ value: ShelfSort; label: string }> = [
   { value: 'overdue', label: 'Most overdue' },

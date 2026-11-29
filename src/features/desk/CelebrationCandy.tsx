@@ -5,6 +5,7 @@ import { HIT_MIN_PX } from '../candy/CandyItem'
 import { measureScale } from '../../utils/svgScale'
 import { noteOffset, noteRestY } from '../candy/notePlacement'
 import type { PersonCandy } from '../people/personTypes'
+import { useSearchLook } from '../shelf/useSearchState'
 import { useTaskStore } from '../tasks/taskStore'
 import { celebrationLabel, type Celebration } from './celebrations'
 import './CelebrationCandy.css'
@@ -47,6 +48,8 @@ export function CelebrationCandy({ celebration, person, x, y, size, compact }: C
   }, [])
 
   const selected = state.selectedTaskId === person.id
+  // Jar-view search: the gift follows its Person (dimmed or matched).
+  const searchLook = useSearchLook(person)
   const toggle = () => dispatch({ type: 'SELECT_TASK', taskId: selected ? null : person.id })
   const onKeyDown = (e: KeyboardEvent<SVGGElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -64,7 +67,8 @@ export function CelebrationCandy({ celebration, person, x, y, size, compact }: C
   return (
     <g
       ref={rootRef}
-      className="celebration-candy"
+      className={`celebration-candy celebration-candy--search-${searchLook}`}
+      data-search={searchLook}
       transform={`translate(${x} ${y})`}
       role="button"
       tabIndex={0}
@@ -122,6 +126,19 @@ export function CelebrationCandy({ celebration, person, x, y, size, compact }: C
           </g>
         </g>
       </g>
+      {searchLook === 'match' && (
+        <g data-testid="celebration-match" transform={`translate(${size * 0.42} ${-size * 0.42})`} aria-hidden="true" pointerEvents="none">
+          <circle r={size * 0.15} fill="var(--color-candle)" stroke="#12061c" strokeWidth="2" />
+          <path
+            d={`M ${-size * 0.07} 0 L ${-size * 0.015} ${size * 0.055} L ${size * 0.075} ${-size * 0.05}`}
+            fill="none"
+            stroke="#12061c"
+            strokeWidth={Math.max(2, size * 0.035)}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      )}
       {(hovered || focused || selected) && (
         <g
           className="candy-item__note"

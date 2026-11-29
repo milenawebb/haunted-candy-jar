@@ -3,6 +3,14 @@
   outline: none;
 }
 
+/* Jar-view search: the gift dims with its Person or glows when it matches (instant, the shape stays). */
+.celebration-candy--search-dim .celebration-candy__bob {
+  opacity: 0.4;
+}
+.celebration-candy--search-match .celebration-candy__bob {
+  filter: drop-shadow(0 0 6px rgba(255, 170, 68, 0.85));
+}
+
 .celebration-candy:focus-visible .celebration-candy__bob {
   filter: drop-shadow(0 0 3px var(--color-moon)) drop-shadow(0 0 1px var(--color-moon));
 }

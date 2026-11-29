@@ -10,6 +10,7 @@ import type { PersonCandy } from '../people/personTypes';
 import { useTaskStore } from '../tasks/taskStore';
 import type { Task } from '../tasks/taskTypes';
 import { measureScale } from '../../utils/svgScale';
+import { useSearchLook } from '../shelf/useSearchState';
 import { BandageNote } from './BandageNote';
 import { CandyCrack } from './CandyCrack';
 import { handOffFocus } from './focusHandoff';
@@ -145,6 +146,8 @@ export function CandyItem({
     setSparkle(lastContactAt !== null && (seenContactAt === null || lastContactAt > seenContactAt));
   }
   const label = personCandy ? personCandy.name : (task as Task).title;
+  // Jar-view search: matches get a ring and a check badge, others dim to 40 percent.
+  const searchLook = useSearchLook(task);
   const completedAt = personCandy ? null : (task as Task).completedAt;
   const selected = state.selectedTaskId === task.id;
   const [phase, setPhase] = useState<Phase>('idle');
@@ -291,7 +294,13 @@ export function CandyItem({
   };
   const liftClass = reduced ? 'candy-item__lift candy-item__lift--instant' : 'candy-item__lift';
   const visualClass = completing ? 'candy-item__visual candy-item__visual--fading' : 'candy-item__visual';
-  const rootClass = ['candy-item', desk ? 'candy-item--desk' : '', dragPos ? 'candy-item--dragging' : '']
+  const rootClass = [
+    'candy-item',
+    desk ? 'candy-item--desk' : '',
+    dragPos ? 'candy-item--dragging' : '',
+    searchLook !== 'none' ? `candy-item--search-${searchLook}` : '',
+    reduced ? 'candy-item--reduced' : '',
+  ]
     .filter(Boolean)
     .join(' ');
   const hintId = `candy-hint-${task.id}`;
@@ -302,13 +311,14 @@ export function CandyItem({
       data-testid="candy-item"
       data-task-id={task.id}
       data-decay-stage={stage}
+      data-search={searchLook}
       data-selected={selected ? 'true' : 'false'}
       data-completing={completing ? 'true' : undefined}
       transform={`translate(${dragPos?.x ?? x} ${dragPos?.y ?? y})`}
       role="button"
       tabIndex={completing ? -1 : 0}
       aria-hidden={completing ? true : undefined}
-      aria-label={isPerson ? `${label}, Person, ${stage}` : `${label}, ${stage}`}
+      aria-label={`${isPerson ? `${label}, Person, ${stage}` : `${label}, ${stage}`}${searchLook === 'match' ? ', matches the search' : ''}`}
       aria-describedby={desk ? hintId : undefined}
       aria-pressed={selected}
       onPointerDown={onPointerDown}
@@ -354,6 +364,24 @@ export function CandyItem({
             </g>
           </g>
         </g>
+        {/* Search match: a solid ring plus a check badge (shape cues, not color alone). */}
+        {searchLook === 'match' && !completing && (
+          <g className="candy-item__match" data-testid="candy-match" aria-hidden="true" pointerEvents="none">
+            <circle r={size * 0.56} fill="none" stroke="#12061c" strokeWidth="6" />
+            <circle r={size * 0.56} fill="none" stroke="var(--color-candle)" strokeWidth="3" />
+            <g transform={`translate(${size * 0.4} ${-size * 0.4})`}>
+              <circle r={size * 0.15} fill="var(--color-candle)" stroke="#12061c" strokeWidth="2" />
+              <path
+                d={`M ${-size * 0.07} 0 L ${-size * 0.015} ${size * 0.055} L ${size * 0.075} ${-size * 0.05}`}
+                fill="none"
+                stroke="#12061c"
+                strokeWidth={Math.max(2, size * 0.035)}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
+          </g>
+        )}
         {/* Focus ring: dark under-stroke plus dashed light stroke, a shape cue and not color alone. Not rendered while completing. */}
         {!completing && (
           <g className="candy-item__focus-ring" data-testid="candy-focus-ring" aria-hidden="true" pointerEvents="none" fill="none">

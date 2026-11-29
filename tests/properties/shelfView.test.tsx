@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../src/App'
 import type { Candy, PersonCandy, TaskCandy } from '../../src/features/candy/candyTypes'
 import { DEFAULT_JARS, DEFAULT_SETTINGS, DEFAULT_STATS } from '../../src/features/jars/jarTypes'
-import { SHELF_EMPTY_SEARCH } from '../../src/features/shelf/Shelf'
+import { SHELF_EMPTY_SEARCH } from '../../src/features/shelf/shelfText'
 import { DATA_KEY } from '../../src/utils/persistence'
 
 /** The Shelf view. Validates: Requirements 5.18, 7.1, 7.3, 7.4, 7.5, 7.6, 7.9, 7.10 */

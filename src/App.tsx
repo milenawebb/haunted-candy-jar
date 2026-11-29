@@ -18,6 +18,8 @@ import { JarManager } from './features/jars/JarManager'
 import { JarSwitcher } from './features/jars/JarSwitcher'
 import { Shelf } from './features/shelf/Shelf'
 import { ShelfButton } from './features/shelf/ShelfButton'
+import { JarSearch } from './features/shelf/JarSearch'
+import { SearchProvider } from './features/shelf/useSearchState'
 import type { ShelfFilter } from './features/shelf/shelfSort'
 import type { LinkContactType, LinkOpenRecord } from './features/desk/logIt'
 import type { PersonCandy } from './features/people/personTypes'
@@ -67,12 +69,14 @@ function App() {
     <TaskStoreProvider>
       <AnnounceProvider>
         <ContactSheetHost>
+          <SearchProvider>
           <DeskBackground>
             <JarPile overlay={<EmptyState />} onOpenShelf={openShelfOnDesk} />
           </DeskBackground>
           <ContextMenu onEdit={setEditing} onContactLinkOpen={onContactLinkOpen} />
           <LogItPrompt record={linkRecord} onClear={clearLinkRecord} />
           <h1 className="app-title">Haunted Candy Jar</h1>
+          <JarSearch />
           <JarSwitcher onManage={() => setJarsOpen(true)} />
           <ShelfButton onClick={openShelf} />
           <HelpButton onClick={() => setHelpOpen(true)} />
@@ -95,6 +99,7 @@ function App() {
           {jarsOpen && <JarManager onClose={closeJars} />}
           {helpOpen && <HowItWorks onClose={closeHelp} onShowIntro={showIntroAgain} />}
           {introOpen && <IntroGuide onClose={closeIntro} />}
+          </SearchProvider>
         </ContactSheetHost>
         <UndoToast />
       </AnnounceProvider>

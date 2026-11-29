@@ -211,7 +211,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - This view replaces ListView and satisfies the existing spec's task 45; keep the `ListView.tsx` row components and styles and reuse them
   - _Requirements: 7.1, 7.3, 7.4, 7.5, 7.6, 7.9, 7.10_
 
-- [ ] 26. Add the jar-view search highlight
+- [x] 26. Add the jar-view search highlight
   - Add a search box to the Jar view; matching candies get an outline plus a "match" badge (non-color cue), others dim; clearing the search removes both; reduced motion uses an opacity fade of 150 ms at most
   - Edit `CandyItem.tsx` and `CandyItem.css`; add `useSearchState` in `src/features/shelf/`
   - _Requirements: 7.7, 7.8, 13.5, 13.6_

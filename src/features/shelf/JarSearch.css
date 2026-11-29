@@ -1,0 +1,128 @@
+/* Top left, in the room the header reserves on that side (the title stays centred). */
+.jar-search {
+  position: fixed;
+  top: var(--header-top);
+  left: var(--header-edge);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: calc(var(--header-reserve) - var(--header-edge) - var(--space-2));
+  font-family: var(--font-body);
+}
+
+.jar-search__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.jar-search__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.jar-search__icon {
+  position: absolute;
+  left: 12px;
+  display: flex;
+  color: var(--color-moon);
+  pointer-events: none;
+}
+
+.jar-search__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 40px 0 40px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--color-bandage);
+  background: rgba(26, 10, 46, 0.88);
+  border: 1px solid rgba(220, 235, 255, 0.4);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(13, 5, 20, 0.7), 0 0 14px rgba(150, 100, 220, 0.35);
+}
+
+.jar-search__input::placeholder {
+  color: rgba(184, 212, 255, 0.7);
+}
+
+.jar-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.jar-search__input:focus-visible {
+  outline: 3px solid var(--color-moon);
+  outline-offset: 2px;
+}
+
+.jar-search__clear {
+  position: absolute;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--color-moon);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.jar-search__clear:focus-visible {
+  outline: 3px solid var(--color-moon);
+  outline-offset: -3px;
+}
+
+.jar-search__status {
+  min-height: 1.2em;
+  margin: 0;
+  padding: 0 var(--space-3);
+  font-size: 0.8125rem;
+  color: var(--color-moon);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.jar-search__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--header-btn-size);
+  height: var(--header-btn-size);
+  padding: 0;
+  color: var(--color-moon);
+  background: rgba(26, 10, 46, 0.88);
+  border: 1px solid rgba(220, 235, 255, 0.4);
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(13, 5, 20, 0.7), 0 0 14px rgba(150, 100, 220, 0.35);
+  cursor: pointer;
+}
+
+.jar-search__toggle:focus-visible {
+  outline: 3px solid var(--color-moon);
+  outline-offset: 2px;
+}
+
+/* Mobile, open: across the top, over the title, clear of the header buttons. */
+.jar-search--open {
+  right: var(--header-reserve);
+  width: auto;
+  z-index: 22;
+}
+
+/* It sits over the jar switcher while open, so the line gets its own backing. */
+.jar-search--open .jar-search__status:not(:empty) {
+  align-self: flex-start;
+  padding: 4px var(--space-3);
+  background: rgba(26, 10, 46, 0.92);
+  border: 1px dashed var(--color-moon-deep);
+  border-radius: 999px;
+}
