@@ -286,7 +286,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Create `public/_routes.json` (`{"version":1,"include":["/api/*"]}`) and edit `public/_headers` with the design's CSP (`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`), `X-Content-Type-Options`, and `Referrer-Policy`; keep the existing `_redirects` catch-all
   - _Requirements: 12.2, 12.7_
 
-- [ ] 37. Write Worker endpoint tests with a mocked AI binding
+- [x] 37. Write Worker endpoint tests with a mocked AI binding
   - Create `tests/worker/endpoints.test.ts`: mock `AI.run` and KV; cover wrong method, bad Origin, oversized body, bad JSON, schema failure, 429, AI timeout, malformed model output, and a happy path for each of the three endpoints; assert that nothing is logged
   - _Requirements: 8.2, 8.3, 12.3_
 
