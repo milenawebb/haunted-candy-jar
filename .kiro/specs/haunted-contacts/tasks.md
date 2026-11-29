@@ -341,7 +341,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Add a button in `SettingsPanel.tsx` (create the minimal panel from task 16 if still missing) opening a confirm dialog with a focus trap and two buttons; on confirm remove `hcj_data`, `hcj_tasks`, `hcj_sound`, `hcj_seen_intro`, clear the badge, and reset state with a `RESET_ALL` action; copy stays friendly ("Poof, all gone")
   - _Requirements: 12.6_
 
-- [ ] 46. Accessibility pass for the new UI
+- [x] 46. Accessibility pass for the new UI
   - Check every new component (`ContactSheet`, `HistoryTimeline`, `JarSwitcher`, `JarManager`, `Shelf`, `DraftSheet`, `ImportPreview`, `LogItPrompt`, `CelebrationCandy`, `DeskMoreChip`, `StatsLine`): accessible name, 44 px hit area, focus trap, text or shape cue besides color, reduced-motion fallback of at most 150 ms
   - Fix gaps in the files themselves and add `tests/a11y/newUi.test.tsx` with jest-axe style checks if the repo already uses them, otherwise simple role and name assertions
   - _Requirements: 13.3, 13.4, 13.5, 13.6, 13.7_
