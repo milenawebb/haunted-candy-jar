@@ -260,10 +260,10 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Create `src/features/ai/DraftSheet.tsx` (editable text or email draft, loading, cancel, error state, "Open text" or "Open email" button using `contactLinks.ts` with the draft as body); add a Draft button to the Person desk menu and the contact sheet
   - _Requirements: 8.4, 8.7, 8.10, 8.11, 12.2_
 
-- [ ] 33. Implement mailto batching
+- [x] 33. Implement mailto batching
   - Create `src/features/ai/mailtoBatch.ts` (pure): trim and dedupe recipients case-insensitively, greedy batches by `maxLen = 1800`, `bodyOmitted` flag when the subject and body leave no room
   - _Requirements: 8.8, 8.9_
-  - [ ]* 33.1 Write property tests for batching
+  - [x]* 33.1 Write property tests for batching
     - Create `tests/properties/mailtoBatch.test.ts`
     - **Property 15: Mailto batching**
     - **Validates: Requirements 8.8, 8.9**
