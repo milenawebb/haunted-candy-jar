@@ -215,7 +215,7 @@ function JarRow({
   )
 }
 
-function Body({ onClose, headingId }: { onClose: () => void; headingId: string }) {
+function Body({ onClose, headingId, onImport }: { onClose: () => void; headingId: string; onImport?: () => void }) {
   const { state, dispatch } = useTaskStore()
   const id = useId()
   const jars = jarsInOrder(state.extra.jars)
@@ -257,6 +257,11 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
       <h2 id={headingId} className="help-panel__heading">
         Manage jars
       </h2>
+      {onImport && (
+        <button type="button" className="add-task-form__btn add-task-form__btn--ghost jar-manager__import" onClick={onImport}>
+          Import people
+        </button>
+      )}
       <p className="jar-manager__hint">Use Up and Down, or drag a jar by its grip, to change the order.</p>
       <ol className="jar-manager__list">
         {jars.map((jar, i) => (
@@ -336,6 +341,10 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
  *
  * Validates: Requirements 6.3, 6.4, 6.5, 6.6, 13.3, 13.4
  */
-export function JarManager({ onClose }: { onClose: () => void }) {
-  return <FormFrame onClose={onClose}>{(headingId) => <Body onClose={onClose} headingId={headingId} />}</FormFrame>
+export function JarManager({ onClose, onImport }: { onClose: () => void; onImport?: () => void }) {
+  return (
+    <FormFrame onClose={onClose}>
+      {(headingId) => <Body onClose={onClose} headingId={headingId} onImport={onImport} />}
+    </FormFrame>
+  )
 }

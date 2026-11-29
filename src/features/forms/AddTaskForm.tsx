@@ -15,6 +15,8 @@ export { TITLE_MAX_LENGTH, dateInputToTimestamp } from './taskFormShared'
 
 export interface AddTaskFormProps {
   onClose: () => void
+  /** Opens the people import (shown in Person mode). The Add form closes first. */
+  onImport?: () => void
 }
 
 type CandyKind = 'task' | 'person'
@@ -24,7 +26,7 @@ const KIND_OPTIONS: ReadonlyArray<{ value: CandyKind; label: string }> = [
   { value: 'person', label: 'Person' },
 ]
 
-function FormBody({ onClose, headingId }: { onClose: () => void; headingId: string }) {
+function FormBody({ onClose, headingId, onImport }: { onClose: () => void; headingId: string; onImport?: () => void }) {
   const { state, dispatch } = useTaskStore()
   const [kind, setKind] = useState<CandyKind>('task')
   const [title, setTitle] = useState('')
@@ -100,6 +102,11 @@ function FormBody({ onClose, headingId }: { onClose: () => void; headingId: stri
           </label>
         ))}
       </div>
+      {kind === 'person' && onImport && (
+        <button type="button" className="add-task-form__btn add-task-form__btn--ghost add-task-form__import" onClick={onImport}>
+          Import a list instead
+        </button>
+      )}
       {kind === 'person' ? (
         <PersonFields
           draft={draft}
@@ -146,8 +153,12 @@ function FormBody({ onClose, headingId }: { onClose: () => void; headingId: stri
  * Add-a-candy form. A centered modal on desktop, a BottomSheet on mobile
  * (max-width 767px). Closes on Escape or Cancel without creating a task.
  */
-export function AddTaskForm({ onClose }: AddTaskFormProps) {
-  return <FormFrame onClose={onClose}>{(headingId) => <FormBody onClose={onClose} headingId={headingId} />}</FormFrame>
+export function AddTaskForm({ onClose, onImport }: AddTaskFormProps) {
+  return (
+    <FormFrame onClose={onClose}>
+      {(headingId) => <FormBody onClose={onClose} headingId={headingId} onImport={onImport} />}
+    </FormFrame>
+  )
 }
 
 export default AddTaskForm

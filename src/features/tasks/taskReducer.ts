@@ -65,6 +65,36 @@ function backdatedEntry(c: BackdatedContact) {
   return { id: c.entryId, at: c.at, type: 'other' as const, note: LAST_CONTACT_NOTE };
 }
 
+/** A new Person from validated input, or null when the input is invalid or the id is taken. */
+function newPerson(
+  state: AppState,
+  row: { id: string; input: PersonInput; monster?: MonsterKind; lastContact?: BackdatedContact },
+  jarId: string,
+  now: number,
+): PersonCandy | null {
+  const v = validatePersonInput(row.input);
+  if (!v.ok || row.id.length === 0) return null;
+  if (state.extra.persons.some((p) => p.id === row.id)) return null;
+  const person: PersonCandy = {
+    kind: 'person',
+    id: row.id,
+    monster: row.monster ?? taskIdToMonster(row.id),
+    createdAt: now,
+    jarId,
+    isSample: false,
+    ...v.value,
+    lastContactAt: null,
+    snoozedUntil: null,
+    history: [],
+  };
+  // A "Last contacted" date: decay starts from it. Streaks are not touched (it is a backfill).
+  if (validBackdate(row.lastContact, now)) {
+    person.lastContactAt = row.lastContact.at;
+    person.history = [backdatedEntry(row.lastContact)];
+  }
+  return person;
+}
+
 /** Id of the candy a pending undo is about (used as the toast key). */
 export function pendingCandyId(p: PendingUndo): string {
   return 'task' in p ? p.task.id : p.person.id;
@@ -114,6 +144,13 @@ export type AppAction =
       now: number;
       /** An optional "Last contacted" date: becomes Last_Contact, with one history entry. Ignored when after `now`. */
       lastContact?: BackdatedContact;
+    }
+  /** Imported people (from the AI import or the local fallback), confirmed in one go. */
+  | {
+      type: 'IMPORT_PEOPLE';
+      jarId: string;
+      people: Array<{ id: string; input: PersonInput; lastContact?: BackdatedContact }>;
+      now: number;
     }
   | {
       type: 'EDIT_PERSON';
@@ -306,29 +343,22 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       };
     }
     case 'CREATE_PERSON': {
-      const v = validatePersonInput(action.input);
-      if (!v.ok) return state;
-      if (action.id.length === 0) return state;
-      if (state.extra.persons.some((p) => p.id === action.id)) return state;
       if (!state.extra.jars.some((j) => j.id === action.jarId)) return state;
-      const person: PersonCandy = {
-        kind: 'person',
-        id: action.id,
-        monster: action.monster ?? taskIdToMonster(action.id),
-        createdAt: action.now,
-        jarId: action.jarId,
-        isSample: false,
-        ...v.value,
-        lastContactAt: null,
-        snoozedUntil: null,
-        history: [],
-      };
-      // A "Last contacted" date: decay starts from it. Streaks are not touched (it is a backfill).
-      if (validBackdate(action.lastContact, action.now)) {
-        person.lastContactAt = action.lastContact.at;
-        person.history = [backdatedEntry(action.lastContact)];
+      const person = newPerson(state, action, action.jarId, action.now);
+      return person ? withPersons(state, [...state.extra.persons, person]) : state;
+    }
+    case 'IMPORT_PEOPLE': {
+      // One confirm, many people, all into one jar. Invalid or duplicate rows are skipped.
+      if (!state.extra.jars.some((j) => j.id === action.jarId)) return state;
+      const added: PersonCandy[] = [];
+      let next = state;
+      for (const row of action.people) {
+        const person = newPerson(next, row, action.jarId, action.now);
+        if (!person) continue;
+        added.push(person);
+        next = withPersons(next, [...next.extra.persons, person]);
       }
-      return withPersons(state, [...state.extra.persons, person]);
+      return added.length > 0 ? next : state;
     }
     case 'EDIT_PERSON': {
       const v = validatePersonInput(action.input);

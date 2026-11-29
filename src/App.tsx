@@ -15,6 +15,7 @@ import { SettingsButton, SettingsPanel } from './features/settings/SettingsPanel
 import { ContactSheetHost } from './features/people/ContactSheetHost'
 import { LogItPrompt } from './features/desk/LogItPrompt'
 import { JarManager } from './features/jars/JarManager'
+import { ImportPreview } from './features/ai/ImportPreview'
 import { JarSwitcher } from './features/jars/JarSwitcher'
 import { Shelf } from './features/shelf/Shelf'
 import { ShelfButton } from './features/shelf/ShelfButton'
@@ -50,6 +51,17 @@ function App() {
   const clearLinkRecord = useCallback(() => setLinkRecord(null), [])
   const [jarsOpen, setJarsOpen] = useState(false)
   const closeJars = useCallback(() => setJarsOpen(false), [])
+  // People import (AI helper with a local fallback). Opening it closes the form it came from.
+  const [importOpen, setImportOpen] = useState(false)
+  const closeImport = useCallback(() => setImportOpen(false), [])
+  const openImportFromAdd = useCallback(() => {
+    setAddOpen(false)
+    setImportOpen(true)
+  }, [])
+  const openImportFromJars = useCallback(() => {
+    setJarsOpen(false)
+    setImportOpen(true)
+  }, [])
   // The Shelf, with the filters it opens with. The key remounts it for a fresh start.
   const [shelf, setShelf] = useState<{ key: number; filter: Partial<ShelfFilter> } | null>(null)
   const openShelf = useCallback(() => setShelf((s) => ({ key: (s?.key ?? 0) + 1, filter: {} })), [])
@@ -93,10 +105,11 @@ function App() {
           {shelf && (
             <Shelf key={shelf.key} initialFilter={shelf.filter} onClose={closeShelf} onEdit={setEditing} />
           )}
-          {addOpen && <AddTaskForm onClose={closeAdd} />}
+          {addOpen && <AddTaskForm onClose={closeAdd} onImport={openImportFromAdd} />}
           {editing && <EditTaskForm key={editing.id} task={editing} onClose={closeEdit} />}
           {settingsOpen && <SettingsPanel onClose={closeSettings} />}
-          {jarsOpen && <JarManager onClose={closeJars} />}
+          {jarsOpen && <JarManager onClose={closeJars} onImport={openImportFromJars} />}
+          {importOpen && <ImportPreview onClose={closeImport} />}
           {helpOpen && <HowItWorks onClose={closeHelp} onShowIntro={showIntroAgain} />}
           {introOpen && <IntroGuide onClose={closeIntro} />}
           </SearchProvider>

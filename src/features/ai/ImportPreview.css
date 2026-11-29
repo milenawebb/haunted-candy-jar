@@ -1,0 +1,76 @@
+.import-preview {
+  max-width: 640px;
+}
+
+.import-preview__text {
+  min-height: 9em;
+  font-family: var(--font-body);
+}
+
+.import-preview__note,
+.import-preview__loading {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.875rem;
+  border: 1px dashed var(--color-moon-deep);
+  border-radius: 10px;
+}
+
+.import-preview__loading {
+  border: 0;
+  padding: 0;
+  align-self: center;
+}
+
+.import-preview__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: 46vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.import-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: rgba(13, 5, 20, 0.45);
+  border: 1px solid var(--color-moon-deep);
+  border-radius: 12px;
+}
+
+/* Unticked: faded and dashed, so the state is not color alone. */
+.import-row--skipped {
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.import-row__include {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--color-bandage);
+  cursor: pointer;
+}
+
+.import-row__include input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--color-candle);
+}
+
+.import-row__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
+  gap: var(--space-2) var(--space-3);
+}
+
+.import-row__field {
+  min-width: 0;
+}

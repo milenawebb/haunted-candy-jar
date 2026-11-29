@@ -249,7 +249,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - **Property 16: Import row and AI response validation**
     - **Validates: Requirements 8.5, 8.6, 2.2 to 2.4**
 
-- [ ] 31. Implement the AI client and the import UI
+- [x] 31. Implement the AI client and the import UI
   - Create `src/features/ai/aiClient.ts`: one function per endpoint taking an `AbortSignal`, returning `{ok:true,data} | {ok:false,reason:'offline'|'limit'|'error'|'aborted'}`; called only from a user tap and never for samples; downscale images to at most 1600 px before upload
   - Create `src/features/ai/ImportPreview.tsx`: paste text box, screenshot upload, loading and cancel states, editable preview table with per-row include checkboxes and inline errors, "Add selected" disabled while an included row is invalid, one `IMPORT_PEOPLE` dispatch into the chosen jar on confirm (add the action to `taskReducer.ts`); the preview has an editable "Last contacted" column using the same themed date picker (`LastContactedField` rules: optional, not in the future), and a set date becomes `lastContactAt` with an "Added as last contact" history entry, exactly like `CREATE_PERSON` with `lastContact`
   - Add an "Import people" entry in the Jar manager or header
