@@ -125,7 +125,7 @@ export function ContextMenu({ onEdit, onFocus }: ContextMenuProps) {
 }
 function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task | PersonCandy }) {
   const { dispatch } = useTaskStore()
-  const { openContactSheet } = useContactSheet()
+  const { openContactSheet, openHistory } = useContactSheet()
   const person = 'kind' in task && task.kind === 'person' ? task : null
   const plainTask = person ? null : (task as Task)
   const logicalNow = useHauntClock()
@@ -172,6 +172,10 @@ function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task | P
     close()
     if (person) openContactSheet(person.id)
   }
+  const onHistory = () => {
+    close()
+    if (person) openHistory(person.id)
+  }
   const onFocusClick = () => {
     close()
     if (plainTask) onFocus?.(plainTask)
@@ -213,6 +217,9 @@ function OpenMenu({ task, onEdit, onFocus }: ContextMenuProps & { task: Task | P
             </button>
             <button type="button" className="context-menu__btn" onClick={onEditClick}>
               Edit
+            </button>
+            <button type="button" className="context-menu__btn" onClick={onHistory}>
+              History
             </button>
           </>
         )}

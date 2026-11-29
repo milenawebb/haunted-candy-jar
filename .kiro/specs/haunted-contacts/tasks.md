@@ -100,11 +100,11 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Show the Undo_Toast for 6 seconds after logging; sound hook point follows the Sound_Toggle (soft chime added when the sound task exists)
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.6, 4.7, 4.11, 13.4, 13.5_
 
-- [-] 11. Implement the history timeline panel
+- [x] 11. Implement the history timeline panel
   - Create `src/features/people/HistoryTimeline.tsx`: newest first, shows type, date, note; add note, edit note text, delete entry (44 px buttons, aria-labels); opened from a new Context_Menu item "History" for Persons (edit `ContextMenu.tsx` and `BottomSheet.tsx`)
   - _Requirements: 4.8, 4.9, 4.10, 13.3_
 
-- [ ] 12. Update export and import for v2 with v1 compatibility
+- [-] 12. Update export and import for v2 with v1 compatibility
   - Edit `src/utils/exportImport.ts` (pure) to use `toExport`/`fromImport` from `migrate.ts`
   - Edit the export and import handlers in the settings area (or in `App.tsx` if the SettingsPanel is not built yet, see Notes) so import validates before touching state, rejects invalid files with a clear message, and keeps existing data untouched; show the line "This file has your people in it. Keep it somewhere safe." before download
   - _Requirements: 12.4, 12.5, 14.2_

@@ -3,14 +3,18 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { generateId } from '../../utils/idGen'
 import { useTaskStore } from '../tasks/taskStore'
 import { ContactSheet, type LoggedContactType } from './ContactSheet'
+import { HistoryTimeline } from './HistoryTimeline'
 
 interface ContactSheetContextValue {
   /** Opens the contact sheet for a Person. Does nothing for an unknown id. */
   openContactSheet: (personId: string) => void
+  /** Opens the history timeline for a Person. */
+  openHistory: (personId: string) => void
 }
 
 const ContactSheetContext = createContext<ContactSheetContextValue>({
   openContactSheet: () => {},
+  openHistory: () => {},
 })
 
 /** The candy's <g> in the jar SVG, found by id (ids are never put in a selector). */
@@ -36,7 +40,10 @@ export function ContactSheetHost({ children }: { children: ReactNode }) {
   const [personId, setPersonId] = useState<string | null>(null)
   const openContactSheet = useCallback((id: string) => setPersonId(id), [])
   const close = useCallback(() => setPersonId(null), [])
-  const value = useMemo(() => ({ openContactSheet }), [openContactSheet])
+  const [historyId, setHistoryId] = useState<string | null>(null)
+  const openHistory = useCallback((id: string) => setHistoryId(id), [])
+  const closeHistory = useCallback(() => setHistoryId(null), [])
+  const value = useMemo(() => ({ openContactSheet, openHistory }), [openContactSheet, openHistory])
   const person = personId ? state.extra.persons.find((p) => p.id === personId) : undefined
 
   const confirm = (type: LoggedContactType, note: string) => {
@@ -66,6 +73,9 @@ export function ContactSheetHost({ children }: { children: ReactNode }) {
           onClose={close}
           restoreFallback={() => findCandyElement(person.id)}
         />
+      )}
+      {historyId && state.extra.persons.some((p) => p.id === historyId) && (
+        <HistoryTimeline key={historyId} personId={historyId} onClose={closeHistory} />
       )}
     </ContactSheetContext.Provider>
   )

@@ -177,6 +177,18 @@
         "executionId": "6f1e6c68-e50e-4407-85c9-8779b2a78519",
         "chatSessionId": "sess_d32fd653-4b62-45a5-9c9e-ce73277b5c8b",
         "timestamp": 1795908679959
+      },
+      {
+        "executionId": "6f1e6c68-e50e-4407-85c9-8779b2a78519",
+        "chatSessionId": "sess_d32fd653-4b62-45a5-9c9e-ce73277b5c8b",
+        "timestamp": 1795909157590
+      }
+    ],
+    "12. Update export and import for v2 with v1 compatibility": [
+      {
+        "executionId": "6f1e6c68-e50e-4407-85c9-8779b2a78519",
+        "chatSessionId": "sess_d32fd653-4b62-45a5-9c9e-ce73277b5c8b",
+        "timestamp": 1795909203378
       }
     ]
   }
