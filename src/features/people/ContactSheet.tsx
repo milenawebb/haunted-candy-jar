@@ -23,6 +23,8 @@ export interface ContactSheetProps {
   onClose: () => void
   /** Where focus goes on close when the previously focused element is gone. */
   restoreFallback?: () => HTMLElement | SVGElement | null
+  /** Opens the message draft for this Person (the sheet closes). */
+  onDraft?: () => void
 }
 
 function SheetBody({
@@ -30,6 +32,7 @@ function SheetBody({
   initialType,
   onConfirm,
   onClose,
+  onDraft,
   headingId,
 }: ContactSheetProps & { headingId: string }) {
   const [type, setType] = useState<LoggedContactType>(initialType)
@@ -84,6 +87,11 @@ function SheetBody({
           onChange={(e) => setNote(e.target.value)}
         />
       </div>
+      {onDraft && (
+        <button type="button" className="add-task-form__btn add-task-form__btn--ghost contact-sheet__draft" onClick={onDraft}>
+          Draft a message
+        </button>
+      )}
       <div className="add-task-form__actions">
         <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={onClose}>
           Cancel

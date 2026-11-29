@@ -4,7 +4,7 @@
  * Task: Complete, Focus, Edit, Delete.
  * Person in the jar: Reached out, Focus, Edit, History, Delete.
  * Person on the desk (due): Reached out, then Call and Text (only with a
- * phone), Email (only with an email), Not today, then Focus, Edit, History,
+ * phone), Email (only with an email), Draft (a message draft), Not today, then Focus, Edit, History,
  * Delete (Req 5.8, 5.9).
  */
 import type { Candy } from '../candy/candyTypes';
@@ -18,6 +18,7 @@ export type MenuItemId =
   | 'call'
   | 'text'
   | 'email'
+  | 'draft'
   | 'notToday'
   | 'focus'
   | 'edit'
@@ -31,6 +32,7 @@ export const MENU_LABELS: Readonly<Record<MenuItemId, string>> = {
   call: 'Call',
   text: 'Text',
   email: 'Email',
+  draft: 'Draft',
   notToday: 'Not today',
   focus: 'Focus',
   edit: 'Edit',
@@ -45,7 +47,7 @@ export function menuItemsFor(candy: Candy | Task | PersonCandy, onDesk: boolean)
   if (onDesk) {
     if (hasDialablePhone(candy.phone)) desk.push('call', 'text');
     if (hasEmail(candy.email)) desk.push('email');
-    desk.push('notToday');
+    desk.push('draft', 'notToday');
   }
   return ['reachedOut', ...desk, 'focus', 'edit', 'history', 'delete'];
 }

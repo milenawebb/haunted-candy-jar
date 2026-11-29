@@ -115,6 +115,7 @@ describe('menuItemsFor', () => {
       'call',
       'text',
       'email',
+      'draft',
       'notToday',
       'focus',
       'edit',
@@ -124,7 +125,7 @@ describe('menuItemsFor', () => {
     expect(menuItemsFor(person('', 'a@b.co'), true)).not.toContain('call')
     expect(menuItemsFor(person('', 'a@b.co'), true)).not.toContain('text')
     expect(menuItemsFor(person('555', ''), true)).not.toContain('email')
-    expect(menuItemsFor(person('', ''), true)).toEqual(['reachedOut', 'notToday', 'focus', 'edit', 'history', 'delete'])
+    expect(menuItemsFor(person('', ''), true)).toEqual(['reachedOut', 'draft', 'notToday', 'focus', 'edit', 'history', 'delete'])
     fc.assert(
       fc.property(fc.string(), fc.string(), (phone, email) => {
         const items = menuItemsFor(person(phone, email), true)

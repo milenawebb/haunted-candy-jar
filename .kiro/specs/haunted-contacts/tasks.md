@@ -255,7 +255,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Add an "Import people" entry in the Jar manager or header
   - _Requirements: 8.1, 8.4, 8.5, 8.6, 8.11, 9.6_
 
-- [ ] 32. Implement `POST /api/draft` and the draft UI for one person
+- [x] 32. Implement `POST /api/draft` and the draft UI for one person
   - Add the handler (inputs: firstName, notes up to 500, up to 5 recent entries, channel, tone; output `{subject?, body}`) in `worker/handlers.ts` and prompts in `worker/prompts.ts`
   - Create `src/features/ai/DraftSheet.tsx` (editable text or email draft, loading, cancel, error state, "Open text" or "Open email" button using `contactLinks.ts` with the draft as body); add a Draft button to the Person desk menu and the contact sheet
   - _Requirements: 8.4, 8.7, 8.10, 8.11, 12.2_

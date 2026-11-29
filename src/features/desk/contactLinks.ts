@@ -25,8 +25,14 @@ export function telLink(phone: string): string | null {
   return hasDialablePhone(phone) ? `tel:${encodeURIComponent(sanitizePhone(phone))}` : null;
 }
 
-export function smsLink(phone: string): string | null {
-  return hasDialablePhone(phone) ? `sms:${encodeURIComponent(sanitizePhone(phone))}` : null;
+/**
+ * `sms:` link, optionally with a prefilled body. `?&body=` is the form both
+ * iOS and Android read; the user still reviews and sends it in their app.
+ */
+export function smsLink(phone: string, body?: string): string | null {
+  if (!hasDialablePhone(phone)) return null;
+  const base = `sms:${encodeURIComponent(sanitizePhone(phone))}`;
+  return body ? `${base}?&body=${encodeURIComponent(body)}` : base;
 }
 
 /**

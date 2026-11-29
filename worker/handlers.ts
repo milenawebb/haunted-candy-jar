@@ -6,9 +6,18 @@
 import { errorResponse, json, pipeline, withTimeout } from './http'
 import { importRowsFrom, lenientJson } from './importRows'
 import { textModel, visionModel, type Env } from './models'
-import { IMPORT_JSON_SCHEMA, importImageMessages, importTextMessages } from './prompts'
+import { IMPORT_JSON_SCHEMA, draftMessages, importImageMessages, importTextMessages } from './prompts'
 import { dailyRateCheck, utcDay } from './rateLimit'
-import { DraftRequestSchema, GroupDraftRequestSchema, ImportRequestSchema, ImportResponseSchema } from './schemas'
+import {
+  DRAFT_BODY_MAX,
+  DRAFT_SUBJECT_MAX,
+  DraftRequestSchema,
+  DraftResponseSchema,
+  GroupDraftRequestSchema,
+  ImportRequestSchema,
+  ImportResponseSchema,
+  type DraftResponse,
+} from './schemas'
 
 const limited = dailyRateCheck()
 
@@ -47,8 +56,43 @@ export function handleImport(request: Request, env: Env, now: () => number = Dat
   })
 }
 
-export function handleDraft(request: Request, env: Env): Promise<Response> {
-  return pipeline(request, env, DraftRequestSchema, limited, async () => errorResponse('not_ready', 501))
+/** Plain text of a model reply (`{ response: string }` or a bare string). */
+function replyText(output: unknown): string {
+  if (typeof output === 'string') return output
+  const r = (output as { response?: unknown } | null)?.response
+  return typeof r === 'string' ? r : ''
+}
+
+/**
+ * A model reply as `{ subject?, body }`: an optional first "Subject: ..."
+ * line, em and en dashes turned into commas (the app's copy has none), and
+ * the lengths clamped. Null when nothing is left.
+ */
+export function parseDraft(output: unknown, wantSubject: boolean): DraftResponse | null {
+  let text = replyText(output)
+    .replace(/\s*[\u2014\u2013]\s*/g, ', ')
+    .replace(/^```[a-z]*\n?|```$/g, '')
+    .trim()
+  let subject: string | undefined
+  const m = /^\s*subject\s*:\s*(.+)\n+/i.exec(text)
+  if (m) {
+    subject = m[1]!.trim().slice(0, DRAFT_SUBJECT_MAX)
+    text = text.slice(m[0].length).trim()
+  }
+  const body = text.slice(0, DRAFT_BODY_MAX).trim()
+  if (!body) return null
+  return wantSubject ? { subject: subject || 'Checking in', body } : { body }
+}
+
+/** POST /api/draft: a personal check-in for one Person, from first name, notes and up to 5 recent entries. */
+export function handleDraft(request: Request, env: Env, now: () => number = Date.now): Promise<Response> {
+  return pipeline(request, env, DraftRequestSchema, limited, async (body) => {
+    const output = await withTimeout(
+      env.AI!.run(textModel(env), { messages: draftMessages(body, now()), max_tokens: 400, temperature: 0.7 }),
+    )
+    const draft = parseDraft(output, body.channel === 'email')
+    return draft ? json(DraftResponseSchema.parse(draft)) : errorResponse('bad_output', 502)
+  })
 }
 
 export function handleGroupDraft(request: Request, env: Env): Promise<Response> {

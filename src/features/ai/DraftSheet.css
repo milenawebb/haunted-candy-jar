@@ -1,0 +1,70 @@
+.draft-sheet {
+  max-width: 560px;
+}
+
+.draft-sheet__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+}
+
+.draft-sheet__row > .add-task-form__field {
+  flex: 1 1 10em;
+  min-width: 0;
+}
+
+.draft-sheet__body {
+  min-height: 9em;
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+.draft-sheet__note {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.875rem;
+  border: 1px dashed var(--color-moon-deep);
+  border-radius: 10px;
+}
+
+.draft-sheet__sees {
+  font-size: 0.8125rem;
+  color: var(--color-moon);
+}
+
+.draft-sheet__sees summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.draft-sheet__sees pre {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  white-space: pre-wrap;
+  font-family: var(--font-body);
+  background: rgba(13, 5, 20, 0.5);
+  border-radius: 8px;
+}
+
+.draft-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+a.add-task-form__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.draft-sheet__batch-label {
+  font-size: 0.8125rem;
+  opacity: 0.9;
+}

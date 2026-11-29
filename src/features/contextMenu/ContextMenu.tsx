@@ -175,7 +175,7 @@ function OpenMenu({
   onContactLinkOpen,
 }: ContextMenuProps & { task: Task | PersonCandy; onDesk: boolean }) {
   const { dispatch } = useTaskStore()
-  const { openContactSheet, openHistory } = useContactSheet()
+  const { openContactSheet, openHistory, openDraft } = useContactSheet()
   const person = 'kind' in task && task.kind === 'person' ? task : null
   const plainTask = person ? null : (task as Task)
   const logicalNow = useHauntClock()
@@ -251,6 +251,10 @@ function OpenMenu({
     history: onHistory,
     delete: onDelete,
     notToday: onNotToday,
+    draft: () => {
+      close()
+      if (person) openDraft(person.id)
+    },
     // Links are rendered as <a>, these are never called.
     call: noop,
     text: noop,

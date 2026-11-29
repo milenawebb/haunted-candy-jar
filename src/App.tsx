@@ -80,7 +80,7 @@ function App() {
   return (
     <TaskStoreProvider>
       <AnnounceProvider>
-        <ContactSheetHost>
+        <ContactSheetHost onContactLinkOpen={onContactLinkOpen}>
           <SearchProvider>
           <DeskBackground>
             <JarPile overlay={<EmptyState />} onOpenShelf={openShelfOnDesk} />
