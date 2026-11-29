@@ -37,7 +37,8 @@ export interface TaskStore {
   dismissWarning: () => void;
 }
 const TaskStoreContext = createContext<TaskStore | null>(null);
-// TEMPORARY dev-only demo mode (?demo=N). Remove once task 39 (sampleData) lands.
+// Dev-only demo mode (?demo=N): many tasks plus six demo people, never saved.
+// First visits get the sample jar instead (sampleCandies, seeded by loadAll).
 // The flag is read synchronously so real tasks are never loaded or overwritten.
 const isDemoMode = import.meta.env.DEV && new URLSearchParams(window.location.search).has('demo');
 function initState(load: LoadResult | null): AppState {

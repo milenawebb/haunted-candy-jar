@@ -10,9 +10,10 @@ import {
   timestampToTimeInput,
 } from '../../src/features/forms/taskFormShared'
 import type { Task } from '../../src/features/tasks/taskTypes'
-import { TASKS_KEY } from '../../src/utils/persistence'
+import { DATA_KEY, TASKS_KEY } from '../../src/utils/persistence'
 import { storedTasks } from './storedTasks'
 import { chooseDate, chooseTime } from './pickerHelpers'
+import { startEmpty } from './emptyJar'
 
 const END_OF_DAY = new Date(2030, 4, 17, 23, 59, 59, 999).getTime()
 const AFTERNOON = new Date(2030, 4, 17, 15, 0, 0, 0).getTime()
@@ -30,6 +31,8 @@ function makeTask(dueDate: number | null): Task {
   }
 }
 function seed(task: Task) {
+  // A v1 task list migrates only when there is no hcj_data yet.
+  window.localStorage.removeItem(DATA_KEY)
   window.localStorage.setItem(TASKS_KEY, JSON.stringify([task]))
 }
 function stored(): Task[] {
@@ -63,7 +66,7 @@ const timeField = () => screen.getByLabelText('Time (optional)')
 describe('AddTaskForm due time', () => {
   const originalMatchMedia = window.matchMedia
   beforeEach(() => {
-    window.localStorage.clear()
+    startEmpty()
     window.localStorage.setItem('hcj_seen_intro', 'true')
     mockMedia()
   })
@@ -114,7 +117,7 @@ describe('AddTaskForm due time', () => {
 describe('EditTaskForm due time', () => {
   const originalMatchMedia = window.matchMedia
   beforeEach(() => {
-    window.localStorage.clear()
+    startEmpty()
     window.localStorage.setItem('hcj_seen_intro', 'true')
     mockMedia()
   })
@@ -164,7 +167,7 @@ describe('EditTaskForm due time', () => {
 describe('context menu due label', () => {
   const originalMatchMedia = window.matchMedia
   beforeEach(() => {
-    window.localStorage.clear()
+    startEmpty()
     window.localStorage.setItem('hcj_seen_intro', 'true')
     mockMedia()
   })
@@ -192,7 +195,7 @@ describe('context menu due label', () => {
     const expected = `Due ${new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(END_OF_DAY))}`
     expect(within(screen.getByTestId('context-menu')).getByText(expected)).toBeInTheDocument()
     unmount()
-    window.localStorage.clear()
+    startEmpty()
     window.localStorage.setItem('hcj_seen_intro', 'true')
     seed(makeTask(null))
     render(<App />)

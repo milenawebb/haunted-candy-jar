@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JarPile } from '../../src/features/jar/JarPile';
 import { TaskStoreProvider, useTaskStore, type TaskStore } from '../../src/features/tasks/taskStore';
+import { startEmpty } from './emptyJar';
 
 let store: TaskStore | undefined;
 function Probe() {
@@ -52,7 +53,7 @@ const tick = (ms: number) => {
 
 describe('LidAnimation in JarPile', () => {
   beforeEach(() => {
-    localStorage.clear();
+    startEmpty();
     vi.useFakeTimers();
     mockReducedMotion(false);
   });

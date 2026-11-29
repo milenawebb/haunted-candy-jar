@@ -318,7 +318,7 @@ export function CandyItem({
       role="button"
       tabIndex={completing ? -1 : 0}
       aria-hidden={completing ? true : undefined}
-      aria-label={`${isPerson ? `${label}, Person, ${stage}` : `${label}, ${stage}`}${searchLook === 'match' ? ', matches the search' : ''}`}
+      aria-label={`${isPerson ? `${label}, Person, ${stage}` : `${label}, ${stage}`}${task.isSample ? ', sample' : ''}${searchLook === 'match' ? ', matches the search' : ''}`}
       aria-describedby={desk ? hintId : undefined}
       aria-pressed={selected}
       onPointerDown={onPointerDown}
@@ -404,7 +404,7 @@ export function CandyItem({
             aria-hidden="true"
             pointerEvents="none"
           >
-            <BandageNote taskId={task.id} title={label} selected={selected} tailX={note.tailX} />
+            <BandageNote taskId={task.id} title={task.isSample ? `${label} (sample)` : label} selected={selected} tailX={note.tailX} />
           </g>
         )}
       </g>

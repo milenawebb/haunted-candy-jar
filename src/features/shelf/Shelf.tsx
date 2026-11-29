@@ -79,6 +79,7 @@ function ShelfRow({
           <span className="shelf-row__fact">{jarName}</span>
           <span className={`shelf-row__fact shelf-row__stage shelf-row__stage--${stage.toLowerCase()}`}>{stage}</span>
           {onDesk && <span className="shelf-row__fact shelf-row__desk">On the desk</span>}
+          {candy.isSample && <span className="shelf-row__fact shelf-row__sample">Sample</span>}
           {candy.kind === 'person' &&
             candy.tags.map((t) => (
               <span key={t} className="shelf-row__fact shelf-row__tag">

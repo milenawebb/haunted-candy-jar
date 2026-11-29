@@ -1,6 +1,7 @@
 /** localStorage persistence service. Side effects live here; never throws. */
 import type { Task } from '../features/tasks/taskTypes';
 import type { DataV2 } from '../features/jars/jarTypes';
+import { sampleCandies } from '../features/people/sampleCandies';
 import { migrateV1, parseStored } from './migrate';
 import { validateTaskList } from './taskSchema';
 
@@ -113,9 +114,9 @@ export function loadAll(): LoadResult {
     return { data, canSave: true, warning: null };
   }
 
-  // Step 4: first visit. Sample data arrives in a later phase, so seed the empty defaults.
+  // Step 4: first visit. Seed the sample jar (Req 9.1); "Start my own jar" clears it.
   writesEnabled = true;
-  return { data: migrateV1([]), canSave: true, warning: null };
+  return { data: { ...migrateV1([]), candies: sampleCandies(Date.now()) }, canSave: true, warning: null };
 }
 
 /** Writes `hcj_data`. Does nothing when the session is read-only. Never throws. */

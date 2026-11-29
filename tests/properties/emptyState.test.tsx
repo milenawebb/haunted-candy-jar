@@ -4,6 +4,7 @@ import { EmptyState, shouldShowEmptyState } from '../../src/features/jar/EmptySt
 import { JarScene } from '../../src/features/jar/JarScene';
 import { TaskStoreProvider, useTaskStore, type TaskStore } from '../../src/features/tasks/taskStore';
 import type { Task } from '../../src/features/tasks/taskTypes';
+import { startEmpty } from './emptyJar';
 
 function task(over: Partial<Task> = {}): Task {
   return {
@@ -34,7 +35,7 @@ describe('shouldShowEmptyState', () => {
 });
 
 describe('EmptyState', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => startEmpty());
 
   it('shows the prompt, then hides it once a task is added', () => {
     let store: TaskStore | undefined;

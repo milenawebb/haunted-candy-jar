@@ -7,6 +7,7 @@ import type { Task } from '../../src/features/tasks/taskTypes'
 import { MONSTER_KINDS, taskIdToMonster } from '../../src/utils/monsterKind'
 import { storedTasks } from './storedTasks'
 import { chooseDate } from './pickerHelpers'
+import { startEmpty } from './emptyJar'
 
 function mockMedia(mobile: boolean) {
   window.matchMedia = ((query: string) => ({
@@ -33,7 +34,7 @@ async function openForm(user: ReturnType<typeof userEvent.setup>) {
 describe('AddTaskForm', () => {
   const originalMatchMedia = window.matchMedia
   beforeEach(() => {
-    window.localStorage.clear()
+    startEmpty()
     window.localStorage.setItem('hcj_seen_intro', 'true')
     mockMedia(false)
   })

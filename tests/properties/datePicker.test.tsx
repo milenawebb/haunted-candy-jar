@@ -15,6 +15,7 @@ import {
 import type { Task } from '../../src/features/tasks/taskTypes'
 import { storedTasks } from './storedTasks'
 import { chooseDate, chooseTime } from './pickerHelpers'
+import { startEmpty } from './emptyJar'
 
 function mockMedia() {
   window.matchMedia = ((query: string) => ({
@@ -117,7 +118,7 @@ describe('quick picks', () => {
 describe('DatePicker in the Add form', () => {
   const originalMatchMedia = window.matchMedia
   beforeEach(() => {
-    window.localStorage.clear()
+    startEmpty()
     window.localStorage.setItem('hcj_seen_intro', 'true')
     mockMedia()
   })

@@ -9,6 +9,7 @@ import { LAST_CONTACT_NOTE, toDateValue } from '../../src/features/people/lastCo
 import type { PersonCandy } from '../../src/features/people/personTypes'
 import { appReducer, initialAppState } from '../../src/features/tasks/taskReducer'
 import { DATA_KEY } from '../../src/utils/persistence'
+import { startEmpty } from './emptyJar'
 
 /** AI client and the import preview. Validates: Requirements 8.1, 8.4, 8.5, 8.6, 8.11, 9.6 */
 
@@ -117,7 +118,7 @@ describe('IMPORT_PEOPLE', () => {
 describe('ImportPreview', () => {
   const originalMatchMedia = window.matchMedia
   beforeEach(() => {
-    window.localStorage.clear()
+    startEmpty()
     window.localStorage.setItem('hcj_seen_intro', 'true')
     fetchMock.mockReset()
     vi.stubGlobal('fetch', fetchMock)
@@ -171,7 +172,7 @@ describe('ImportPreview', () => {
 
   it('Validates: Requirement 8.4 (offline, limit or error: a local guess and one sentence)', async () => {
     for (const [status, reason] of [[429, 'limit'], [500, 'error']] as const) {
-      window.localStorage.clear()
+      startEmpty()
       window.localStorage.setItem('hcj_seen_intro', 'true')
       fetchMock.mockReturnValueOnce(reply(status, {}))
       const { unmount } = render(<App />)

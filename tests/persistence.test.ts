@@ -112,9 +112,12 @@ describe('persistence.loadAll', () => {
     expect(saveAll(res.data)).toBe('disabled');
   });
 
-  it('step 4: neither key gives the empty defaults and saving works', () => {
+  it('step 4: neither key seeds the sample jar on the default jars, and saving works', () => {
     const res = loadAll();
-    expect(res.data).toEqual(migrateV1([]));
+    const empty = migrateV1([]);
+    expect({ ...res.data, candies: [] }).toEqual(empty);
+    expect(res.data.candies.length).toBeGreaterThan(0);
+    expect(res.data.candies.every((c) => c.isSample)).toBe(true);
     expect(res.data.jars).toHaveLength(4);
     expect(res.canSave).toBe(true);
     expect(res.warning).toBeNull();

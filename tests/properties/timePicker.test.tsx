@@ -6,6 +6,7 @@ import { TIME_STEPS, formatTime } from '../../src/features/forms/TimePicker'
 import type { Task } from '../../src/features/tasks/taskTypes'
 import { storedTasks } from './storedTasks'
 import { chooseDate } from './pickerHelpers'
+import { startEmpty } from './emptyJar'
 
 function mockMedia() {
   window.matchMedia = ((query: string) => ({
@@ -29,7 +30,7 @@ const timeTrigger = () => screen.getByLabelText('Time (optional)')
 describe('TimePicker', () => {
   const originalMatchMedia = window.matchMedia
   beforeEach(() => {
-    window.localStorage.clear()
+    startEmpty()
     window.localStorage.setItem('hcj_seen_intro', 'true')
     mockMedia()
   })

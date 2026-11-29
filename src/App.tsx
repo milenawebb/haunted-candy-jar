@@ -14,6 +14,7 @@ import { IntroGuide } from './features/help/IntroGuide'
 import { SettingsButton, SettingsPanel } from './features/settings/SettingsPanel'
 import { ContactSheetHost } from './features/people/ContactSheetHost'
 import { LogItPrompt } from './features/desk/LogItPrompt'
+import { StartOwnJar } from './features/people/StartOwnJar'
 import { JarManager } from './features/jars/JarManager'
 import { ImportPreview } from './features/ai/ImportPreview'
 import { JarSwitcher } from './features/jars/JarSwitcher'
@@ -87,6 +88,7 @@ function App() {
           </DeskBackground>
           <ContextMenu onEdit={setEditing} onContactLinkOpen={onContactLinkOpen} />
           <LogItPrompt record={linkRecord} onClear={clearLinkRecord} />
+          <StartOwnJar />
           <h1 className="app-title">Haunted Candy Jar</h1>
           <JarSearch />
           <JarSwitcher onManage={() => setJarsOpen(true)} />

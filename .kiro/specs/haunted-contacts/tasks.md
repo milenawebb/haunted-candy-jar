@@ -299,7 +299,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
 
 ### Phase 5: Sample jar and polish
 
-- [ ] 39. Implement the sample jar and "Start my own jar"
+- [x] 39. Implement the sample jar and "Start my own jar"
   - Create `src/features/people/sampleCandies.ts` (pure, `sampleCandies(now)`): about eight fictional Persons ("Mina Moonbeam", `mina@example.com`, `555-0142`) across the default jars, covering all five stages through `lastContactAt = now - r * period`, plus one with an Important Date today or soon; all have `isSample: true`
   - Seed from `loadAll()` step 4; show a "Sample" label on sample Persons in the UI and the Shelf
   - Add a "Start my own jar" button (in the header menu or the intro) that dispatches `CLEAR_SAMPLES` and keeps user data

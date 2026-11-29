@@ -7,6 +7,7 @@ import { ADDED_TO_JAR_MESSAGE } from '../../src/features/undo/announce'
 import { taskIdToMonster } from '../../src/utils/monsterKind'
 import { DATA_KEY } from '../../src/utils/persistence'
 import { storedTasks } from './storedTasks'
+import { startEmpty } from './emptyJar'
 
 /**
  * Add form: Person/Task switch and Person fields.
@@ -44,7 +45,7 @@ async function openPersonForm(user: User) {
 describe('Add form kind switch', () => {
   const originalMatchMedia = window.matchMedia
   beforeEach(() => {
-    window.localStorage.clear()
+    startEmpty()
     window.localStorage.setItem('hcj_seen_intro', 'true')
     mockMedia(false)
   })

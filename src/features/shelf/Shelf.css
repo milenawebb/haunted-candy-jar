@@ -169,6 +169,12 @@
   border-color: var(--color-candle-deep);
 }
 
+/* Sample: dashed outline and the word, never color alone. */
+.shelf-row__sample {
+  border-style: dashed;
+  font-style: italic;
+}
+
 .shelf-row__meta {
   font-size: 0.8125rem;
   opacity: 0.85;

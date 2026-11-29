@@ -1,0 +1,96 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import fc from 'fast-check'
+import { beforeEach, describe, expect, it } from 'vitest'
+import App from '../../src/App'
+import type { Candy } from '../../src/features/candy/candyTypes'
+import { stageOf } from '../../src/features/candy/stageOf'
+import { celebrationsOn } from '../../src/features/desk/celebrations'
+import { DEFAULT_JAR_IDS } from '../../src/features/jars/jarTypes'
+import { SAMPLES_CLEARED } from '../../src/features/people/StartOwnJar'
+import { sampleCandies } from '../../src/features/people/sampleCandies'
+import type { PersonCandy } from '../../src/features/people/personTypes'
+import { appReducer, initialAppState } from '../../src/features/tasks/taskReducer'
+import { splitData } from '../../src/features/tasks/stateData'
+import { DECAY_STAGE_ORDER } from '../../src/features/tasks/taskTypes'
+import { DataV2Schema } from '../../src/utils/dataSchema'
+import { migrateV1 } from '../../src/utils/migrate'
+import { DATA_KEY } from '../../src/utils/persistence'
+
+/** The sample jar on a first visit. Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.6 */
+
+describe('sampleCandies', () => {
+  it('Validates: Requirements 9.1, 9.2 (fictional, every stage, a birthday today, all marked as samples, valid data)', () => {
+    fc.assert(
+      fc.property(fc.date({ min: new Date(2020, 0, 1), max: new Date(2040, 11, 31), noInvalidDate: true }), (d) => {
+        const now = d.getTime()
+        const candies = sampleCandies(now)
+        const persons = candies.filter((c): c is PersonCandy => c.kind === 'person')
+        expect(persons.length).toBeGreaterThanOrEqual(6)
+        expect(candies.every((c) => c.isSample)).toBe(true)
+        expect(new Set(persons.map((p) => stageOf(p, now)))).toEqual(new Set(DECAY_STAGE_ORDER))
+        expect(celebrationsOn(persons, now).length).toBeGreaterThanOrEqual(1)
+        for (const p of persons) {
+          if (p.email) expect(p.email).toMatch(/@example\.com$/)
+          if (p.phone) expect(p.phone).toMatch(/^555-/)
+        }
+        expect(new Set(persons.map((p) => p.jarId))).toEqual(
+          new Set([DEFAULT_JAR_IDS.clients, DEFAULT_JAR_IDS.leads, DEFAULT_JAR_IDS.friends]),
+        )
+        expect(DataV2Schema.safeParse({ ...migrateV1([]), candies }).success).toBe(true)
+      }),
+      { numRuns: 100 },
+    )
+  })
+})
+
+describe('CLEAR_SAMPLES', () => {
+  it('Validates: Requirement 9.4 (removes every sample, keeps the user own candies)', () => {
+    const now = Date.now()
+    const own: Candy = {
+      kind: 'person', id: 'mine', monster: 'bat', createdAt: now, jarId: 'jar-friends', isSample: false, name: 'My Friend',
+      phone: '', email: '', tags: [], notes: '', rhythm: { n: 7, unit: 'day' }, importantDates: [], lastContactAt: null,
+      snoozedUntil: null, history: [],
+    }
+    const ownTask: Candy = { kind: 'task', id: 't-mine', title: 'Mine', dueDate: null, monster: 'pumpkin', isSample: false, createdAt: now, completedAt: null, jarId: 'jar-todos' }
+    const split = splitData({ ...migrateV1([]), candies: [...sampleCandies(now), own, ownTask] })
+    const start = { ...initialAppState, tasks: split.tasks, extra: split.extra }
+    const next = appReducer(start, { type: 'CLEAR_SAMPLES' })
+    expect(next.extra.persons.map((p) => p.id)).toEqual(['mine'])
+    expect(next.tasks.map((t) => t.id)).toEqual(['t-mine'])
+    expect(Object.keys(next.extra.taskJarIds)).toEqual(['t-mine'])
+  })
+})
+
+describe('first visit in the app', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    window.localStorage.setItem('hcj_seen_intro', 'true')
+  })
+
+  it('Validates: Requirements 9.1, 9.3 (a first visit shows the sample jar, labelled as samples)', () => {
+    render(<App />)
+    const labels = screen.getAllByTestId('candy-item').map((c) => c.getAttribute('aria-label'))
+    expect(labels.length).toBeGreaterThan(0)
+    expect(labels.every((l) => l!.includes(', sample'))).toBe(true)
+    // The sample jar is saved, so a reload keeps it until the user clears it.
+    const data = JSON.parse(window.localStorage.getItem(DATA_KEY)!) as { candies: Candy[] }
+    expect(data.candies.every((c) => c.isSample)).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Shelf' }))
+    const shelf = within(screen.getByRole('dialog', { name: 'The Shelf' }))
+    expect(shelf.getAllByText('Sample').length).toBe(data.candies.length)
+  })
+
+  it('Validates: Requirement 9.4 (Start my own jar clears the samples, keeps what the user added, and hides itself)', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add a candy' }))
+    fireEvent.change(within(screen.getByRole('dialog', { name: 'Add a candy' })).getByLabelText('Title'), {
+      target: { value: 'My very own task' },
+    })
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Add a candy' })).getByRole('button', { name: 'Add' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start my own jar' }))
+    const data = JSON.parse(window.localStorage.getItem(DATA_KEY)!) as { candies: Candy[] }
+    expect(data.candies.map((c) => (c.kind === 'task' ? c.title : c.name))).toEqual(['My very own task'])
+    expect(screen.queryByRole('button', { name: 'Start my own jar' })).toBeNull()
+    expect(screen.getByText(SAMPLES_CLEARED)).toBeInTheDocument()
+  })
+})

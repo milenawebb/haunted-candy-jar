@@ -267,6 +267,7 @@ function OpenMenu({
           {person ? person.name : plainTask?.title}
         </h2>
         <p className="context-menu__stage">Stage: {stage}</p>
+        {task.isSample && <p className="context-menu__stage context-menu__sample">Sample candy</p>}
         {dueLabel && <p className="context-menu__stage context-menu__due">{dueLabel}</p>}
       </div>
       <div className="context-menu__actions">

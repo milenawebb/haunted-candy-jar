@@ -23,6 +23,7 @@ import { appReducer, initialAppState } from '../../src/features/tasks/taskReduce
 import { DataV2Schema } from '../../src/utils/dataSchema'
 import { DATA_KEY } from '../../src/utils/persistence'
 import { chooseDate } from './pickerHelpers'
+import { startEmpty } from './emptyJar'
 
 /** Optional "Last contacted" date on the Person forms, and the demo people. Validates: Requirements 2.1, 3.1, 4.12 */
 const DAY = 86_400_000
@@ -130,7 +131,7 @@ function storedPersons(): PersonCandy[] {
 describe('Last contacted in the forms', () => {
   const originalMatchMedia = window.matchMedia
   beforeEach(() => {
-    window.localStorage.clear()
+    startEmpty()
     window.localStorage.setItem('hcj_seen_intro', 'true')
     window.matchMedia = ((q: string) => ({
       matches: false, media: q, onchange: null, addEventListener: () => {}, removeEventListener: () => {},

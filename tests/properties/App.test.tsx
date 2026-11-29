@@ -1,10 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from '../../src/App'
+import { startEmpty } from './emptyJar'
 
 describe('App', () => {
   beforeEach(() => {
-    window.localStorage.clear()
+    startEmpty()
     window.localStorage.setItem('hcj_seen_intro', 'true')
   })
 

@@ -655,11 +655,17 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...next, activeJarId: settleActiveJar(next, state.activeJarId) };
     }
     case 'CLEAR_SAMPLES': {
+      // "Start my own jar": every sample Task and Person goes, the user's own candies stay.
       const tasks = state.tasks.filter((t) => !t.isSample);
-      const ids = new Set(tasks.map((t) => t.id));
-      return {
+      const persons = state.extra.persons.filter((p) => !p.isSample);
+      const ids = new Set([...tasks.map((t) => t.id), ...persons.map((p) => p.id)]);
+      const taskJarIds = Object.fromEntries(
+        Object.entries(state.extra.taskJarIds).filter(([id]) => ids.has(id)),
+      );
+      const next: AppState = {
         ...state,
         tasks,
+        extra: { ...state.extra, persons, taskJarIds },
         selectedTaskId:
           state.selectedTaskId && ids.has(state.selectedTaskId)
             ? state.selectedTaskId
@@ -670,6 +676,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
             ? state.focusSession
             : null,
       };
+      return { ...next, activeJarId: settleActiveJar(next, state.activeJarId) };
     }
   }
 }

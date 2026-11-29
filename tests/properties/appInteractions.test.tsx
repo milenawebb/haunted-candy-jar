@@ -2,8 +2,9 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../src/App'
 import type { Task } from '../../src/features/tasks/taskTypes'
-import { TASKS_KEY } from '../../src/utils/persistence'
+import { DATA_KEY, TASKS_KEY } from '../../src/utils/persistence'
 import { storedTasks } from './storedTasks'
+import { startEmpty } from './emptyJar'
 
 /**
  * End-to-end interaction checks on the whole <App /> (real store, jar, menu,
@@ -28,6 +29,8 @@ function makeTask(id: string, title: string): Task {
 }
 
 function seed(...tasks: Task[]) {
+  // A v1 task list migrates only when there is no hcj_data yet.
+  window.localStorage.removeItem(DATA_KEY)
   window.localStorage.setItem(TASKS_KEY, JSON.stringify(tasks))
 }
 
@@ -62,7 +65,7 @@ function hold(el: HTMLElement, ms: number) {
 
 describe('App interactions', () => {
   beforeEach(() => {
-    window.localStorage.clear()
+    startEmpty()
     window.localStorage.setItem('hcj_seen_intro', 'true')
     vi.useFakeTimers()
     vi.setSystemTime(NOW)
