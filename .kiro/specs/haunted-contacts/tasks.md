@@ -290,8 +290,9 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Create `tests/worker/endpoints.test.ts`: mock `AI.run` and KV; cover wrong method, bad Origin, oversized body, bad JSON, schema failure, 429, AI timeout, malformed model output, and a happy path for each of the three endpoints; assert that nothing is logged
   - _Requirements: 8.2, 8.3, 12.3_
 
-- [ ] 38. Checkpoint, run all tests
+- [x] 38. Checkpoint, run all tests
   - Run the full suite and `tsc --noEmit`; run `npx wrangler pages dev` only if available, and note the result; confirm no key or secret exists in the repo with a read-only grep
+  - Result: suite and typecheck green; read-only secret scan clean (no keys, no tracked env files). `wrangler pages dev dist` (wrangler 4.169.1, now a dev dependency) reads the bindings (RATE local, AI remote) and then stops without a Cloudflare login, because Workers AI always runs remotely. Pages also ignores the `/* /index.html 200` rule in `_redirects` as a loop; its built-in SPA fallback serves index.html anyway. The real AI check needs `wrangler login`
   - _Requirements: 8.2_
 
 ---
