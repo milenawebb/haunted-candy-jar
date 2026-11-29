@@ -12,11 +12,10 @@ compatibility_date = "2025-09-01"
 binding = "AI"
 
 # The daily rate counter only (a salted hash as key, a number as value; no contact data).
-# Create it with `wrangler kv namespace create RATE` and put the printed id here.
-# The id is not a secret. Local `wrangler pages dev` works with this placeholder.
+# Created with `wrangler kv namespace create RATE`. The id is not a secret.
 [[kv_namespaces]]
 binding = "RATE"
-id = "replace-with-the-RATE-namespace-id"
+id = "0b535413aa22484fbb54e4d6e522839a"
 
 [vars]
 AI_DAILY_LIMIT = "20"

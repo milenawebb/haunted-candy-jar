@@ -16,9 +16,10 @@ describe('deploy config', () => {
     expect(headers).toMatch(/\/api\/\*\n\s+Cache-Control: no-store/)
   })
 
-  it('_routes.json runs Functions only for /api, and the SPA catch-all stays', () => {
+  it('_routes.json runs Functions only for /api, and _redirects has no catch-all loop rule', () => {
     expect(JSON.parse(read('public/_routes.json'))).toEqual({ version: 1, include: ['/api/*'], exclude: [] })
-    expect(read('public/_redirects').trim()).toBe('/* /index.html 200')
+    const rules = read('public/_redirects').split('\n').filter((l) => l.trim() !== '' && !l.trim().startsWith('#'))
+    expect(rules).toEqual([])
   })
 
   it('the service worker never answers or caches /api', () => {

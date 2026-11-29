@@ -1,1 +1,3 @@
-/* /index.html 200
+# No catch-all rule on purpose. Cloudflare Pages treats "/* /index.html 200" as a
+# redirect loop and ignores it. Pages serves index.html for unknown paths on its own
+# (single-page app fallback) when the project has no top-level 404.html.
