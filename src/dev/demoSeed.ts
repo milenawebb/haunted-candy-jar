@@ -13,7 +13,9 @@
  * candies and overflow together.
  */
 import { MONSTER_KINDS } from '../utils/monsterKind';
-import type { Task } from '../features/tasks/taskTypes';
+import type { PersonCandy, TaskCandy } from '../features/candy/candyTypes';
+import { DEFAULT_JAR_IDS, DEFAULT_JARS, DEFAULT_SETTINGS, DEFAULT_STATS, type DataV2 } from '../features/jars/jarTypes';
+import type { MonsterKind, Task } from '../features/tasks/taskTypes';
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -63,6 +65,74 @@ export function parseDemoCount(search: string): number | null {
   const n = Math.trunc(Number(raw));
   if (!Number.isFinite(n) || n <= 1) return DEMO_DEFAULT_COUNT;
   return Math.min(n, DEMO_MAX_COUNT);
+}
+
+interface PersonSpec {
+  name: string;
+  jarId: string;
+  monster: MonsterKind;
+  /** Days between the last contact and now, against a Rhythm of `every` days. */
+  ago: number;
+  every: number;
+  phone?: string;
+  email?: string;
+  tags?: string[];
+  birthdayToday?: boolean;
+}
+
+/**
+ * Six fake people over the three people jars. Stages from r = ago / every
+ * (Fresh under 0.5, Dull under 0.8, Spooky under 1, Haunted up to 1.5, Cursed
+ * above): two due (Haunted), one Cursed (both on the desk too), one Spooky,
+ * one Dull, and one Fresh with a birthday today (a gift on the desk).
+ */
+const DEMO_PEOPLE: readonly PersonSpec[] = [
+  { name: 'Mina Moonbeam', jarId: DEFAULT_JAR_IDS.friends, monster: 'vampire', ago: 25, every: 14, phone: '555-0142', email: 'mina@example.com', tags: ['coven'] }, // Cursed (1.79)
+  { name: 'Wanda Witch', jarId: DEFAULT_JAR_IDS.clients, monster: 'spider', ago: 12, every: 10, phone: '555-0199', tags: ['vip'] }, // Haunted (1.2)
+  { name: 'Boris Batley', jarId: DEFAULT_JAR_IDS.leads, monster: 'bat', ago: 9, every: 7, email: 'boris@example.com' }, // Haunted (1.29)
+  { name: 'Luna Lantern', jarId: DEFAULT_JAR_IDS.friends, monster: 'pumpkin', ago: 27, every: 30, tags: ['coven'] }, // Spooky (0.9)
+  { name: 'Ozzy Owlsworth', jarId: DEFAULT_JAR_IDS.leads, monster: 'mummy', ago: 9, every: 14 }, // Dull (0.64)
+  { name: 'Casper Cobweb', jarId: DEFAULT_JAR_IDS.friends, monster: 'skeleton', ago: 2, every: 30, birthdayToday: true }, // Fresh, birthday
+];
+
+/** Pure: the six demo people relative to `now`, with stable ids demo-person-1, ... */
+export function buildDemoPersons(now: number): PersonCandy[] {
+  const today = new Date(now);
+  return DEMO_PEOPLE.map((p, i) => {
+    const last = now - p.ago * DAY;
+    return {
+      kind: 'person',
+      id: `demo-person-${i + 1}`,
+      monster: p.monster,
+      createdAt: now - 400 * DAY,
+      jarId: p.jarId,
+      isSample: false,
+      name: p.name,
+      phone: p.phone ?? '',
+      email: p.email ?? '',
+      tags: p.tags ?? [],
+      notes: '',
+      rhythm: { n: p.every, unit: 'day' },
+      importantDates: p.birthdayToday
+        ? [{ id: `demo-date-${i + 1}`, kind: 'birthday', month: today.getMonth() + 1, day: today.getDate(), year: 1994 }]
+        : [],
+      lastContactAt: last,
+      snoozedUntil: null,
+      history: [{ id: `demo-contact-${i + 1}`, at: last, type: 'call' }],
+    };
+  });
+}
+
+/** Pure: the whole demo document: `count` tasks in To-dos plus the six demo people. */
+export function buildDemoData(count: number, now: number): DataV2 {
+  const tasks: TaskCandy[] = buildDemoTasks(count, now).map((t) => ({ ...t, kind: 'task', jarId: DEFAULT_JAR_IDS.todos }));
+  return {
+    version: 2,
+    candies: [...tasks, ...buildDemoPersons(now)],
+    jars: DEFAULT_JARS.map((j) => ({ ...j })),
+    settings: { ...DEFAULT_SETTINGS },
+    stats: { ...DEFAULT_STATS },
+  };
 }
 
 /** Pure: builds `count` demo tasks relative to `now`, with stable ids demo-1, demo-2, ... */

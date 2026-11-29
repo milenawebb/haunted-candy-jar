@@ -22,13 +22,26 @@ export interface DatePickerProps {
   value: string
   onChange: (value: string) => void
   label: string
+  /** Latest pickable day ("yyyy-mm-dd"). Later days show but cannot be picked. */
+  max?: string
+  /** 'future' (due dates, the default) or 'past' (Today, Yesterday, A week ago). */
+  quickPicks?: 'future' | 'past'
+  /** Ids of help or error text for the trigger (aria-describedby). */
+  describedBy?: string
 }
 
-const QUICK_PICKS: { kind: QuickPick; text: string }[] = [
+const FUTURE_PICKS: { kind: QuickPick; text: string }[] = [
   { kind: 'today', text: 'Today' },
   { kind: 'tomorrow', text: 'Tomorrow' },
   { kind: 'weekend', text: 'This weekend' },
   { kind: 'nextWeek', text: 'Next week' },
+  { kind: 'none', text: 'No date' },
+]
+
+const PAST_PICKS: { kind: QuickPick; text: string }[] = [
+  { kind: 'today', text: 'Today' },
+  { kind: 'yesterday', text: 'Yesterday' },
+  { kind: 'weekAgo', text: 'A week ago' },
   { kind: 'none', text: 'No date' },
 ]
 
@@ -49,7 +62,7 @@ function formatTrigger(value: string): string {
  * closes and returns focus to the trigger. On mobile the dropdown renders
  * inline in the sheet content instead of floating.
  */
-export function DatePicker({ value, onChange, label }: DatePickerProps) {
+export function DatePicker({ value, onChange, label, max, quickPicks = 'future', describedBy }: DatePickerProps) {
   const uid = useId()
   const triggerId = `${uid}-trigger`
   const labelId = `${uid}-label`
@@ -85,9 +98,12 @@ export function DatePicker({ value, onChange, label }: DatePickerProps) {
     gridRef.current?.querySelector<HTMLButtonElement>(`[data-date="${focused}"]`)?.focus()
   }, [open, focused])
 
+  // "yyyy-mm-dd" strings compare in date order.
+  const tooLate = (v: string) => max !== undefined && v > max
+
   const openPicker = () => {
     moveFocus.current = true
-    setFocused(parseDate(value) ? value : today)
+    setFocused(parseDate(value) ? value : max !== undefined && today > max ? max : today)
     setOpen(true)
   }
 
@@ -97,6 +113,7 @@ export function DatePicker({ value, onChange, label }: DatePickerProps) {
   }
 
   const pick = (next: string) => {
+    if (next && tooLate(next)) return
     onChange(next)
     close(true)
   }
@@ -164,6 +181,7 @@ export function DatePicker({ value, onChange, label }: DatePickerProps) {
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         aria-labelledby={`${labelId} ${valueId}`}
+        aria-describedby={describedBy}
         onClick={() => (open ? close(false) : openPicker())}
       >
         <span id={valueId} className={value ? 'picker__value' : 'picker__value picker__value--empty'}>
@@ -176,7 +194,7 @@ export function DatePicker({ value, onChange, label }: DatePickerProps) {
       {open && (
         <div id={panelId} className={panelClass} role="dialog" aria-labelledby={headingId} onKeyDown={onPanelKey}>
           <div className="date-picker__quick">
-            {QUICK_PICKS.map((q) => (
+            {(quickPicks === 'past' ? PAST_PICKS : FUTURE_PICKS).map((q) => (
               <button
                 key={q.kind}
                 type="button"
@@ -228,11 +246,13 @@ export function DatePicker({ value, onChange, label }: DatePickerProps) {
                   {week.map((d) => {
                     const selected = d.value === value
                     const isToday = d.value === today
+                    const blocked = tooLate(d.value)
                     const cls = [
                       'date-picker__day',
                       d.inMonth ? '' : 'date-picker__day--outside',
                       isToday ? 'date-picker__day--today' : '',
                       selected ? 'date-picker__day--selected' : '',
+                      blocked ? 'date-picker__day--blocked' : '',
                     ]
                       .filter(Boolean)
                       .join(' ')
@@ -244,6 +264,8 @@ export function DatePicker({ value, onChange, label }: DatePickerProps) {
                           data-date={d.value}
                           tabIndex={d.value === focused ? 0 : -1}
                           aria-label={dayName(d.value)}
+                          // aria-disabled (not disabled) keeps the day reachable by the arrow keys.
+                          aria-disabled={blocked || undefined}
                           onClick={() => pick(d.value)}
                         >
                           {d.day}

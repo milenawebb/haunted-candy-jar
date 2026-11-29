@@ -85,3 +85,12 @@
 .date-picker__day--selected:hover {
   background: var(--color-candle);
 }
+/* Past the latest allowed day (for example a future "Last contacted"): faint and struck through, not color alone. */
+.date-picker__day--blocked {
+  opacity: 0.35;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.date-picker__day--blocked:hover {
+  background: transparent;
+}

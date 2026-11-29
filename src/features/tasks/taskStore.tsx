@@ -75,10 +75,11 @@ export function TaskStoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!import.meta.env.DEV || !isDemoMode) return;
     let cancelled = false;
-    void import('../../dev/demoSeed').then(({ parseDemoCount, buildDemoTasks }) => {
+    void import('../../dev/demoSeed').then(({ parseDemoCount, buildDemoData }) => {
       const count = parseDemoCount(window.location.search);
       if (cancelled || count === null) return;
-      dispatch({ type: 'IMPORT_TASKS', tasks: buildDemoTasks(count, Date.now()) });
+      // Tasks in To-dos plus six demo people, so the desk has company right away.
+      dispatch({ type: 'IMPORT_DATA', data: buildDemoData(count, Date.now()) });
     });
     return () => {
       cancelled = true;

@@ -242,6 +242,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
 - [ ] 30. Implement `POST /api/import`
   - Implement the handler in `worker/handlers.ts` for `{text}` or `{imageBase64, mime}` (png, jpeg, webp, body at most 4 MB); lenient JSON parse of model output; `ImportResponseSchema` in `worker/schemas.ts` drops invalid rows and caps at 50, returning `{contacts, dropped}`
   - Reuse `validatePersonInput` from `personTypes.ts` in the schema
+  - Each contact row may carry an optional `lastContacted` date ("yyyy-mm-dd") when the text or screenshot shows one; ask the model for it in `worker/prompts.ts` and validate it like the form does (a real date, not in the future, see `src/features/people/lastContacted.ts`)
   - _Requirements: 8.5, 8.6, 12.2_
   - [ ]* 30.1 Write property tests for import response validation
     - Create `tests/properties/importResponse.test.ts`
@@ -250,7 +251,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
 
 - [ ] 31. Implement the AI client and the import UI
   - Create `src/features/ai/aiClient.ts`: one function per endpoint taking an `AbortSignal`, returning `{ok:true,data} | {ok:false,reason:'offline'|'limit'|'error'|'aborted'}`; called only from a user tap and never for samples; downscale images to at most 1600 px before upload
-  - Create `src/features/ai/ImportPreview.tsx`: paste text box, screenshot upload, loading and cancel states, editable preview table with per-row include checkboxes and inline errors, "Add selected" disabled while an included row is invalid, one `IMPORT_PEOPLE` dispatch into the chosen jar on confirm (add the action to `taskReducer.ts`)
+  - Create `src/features/ai/ImportPreview.tsx`: paste text box, screenshot upload, loading and cancel states, editable preview table with per-row include checkboxes and inline errors, "Add selected" disabled while an included row is invalid, one `IMPORT_PEOPLE` dispatch into the chosen jar on confirm (add the action to `taskReducer.ts`); the preview has an editable "Last contacted" column using the same themed date picker (`LastContactedField` rules: optional, not in the future), and a set date becomes `lastContactAt` with an "Added as last contact" history entry, exactly like `CREATE_PERSON` with `lastContact`
   - Add an "Import people" entry in the Jar manager or header
   - _Requirements: 8.1, 8.4, 8.5, 8.6, 8.11, 9.6_
 

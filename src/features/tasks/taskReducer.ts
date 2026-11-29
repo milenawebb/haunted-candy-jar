@@ -1,6 +1,7 @@
 /** Pure app reducer. No DOM, no storage, no timers. */
 import { taskIdToMonster } from '../../utils/monsterKind';
-import { appendEntry, newestLogged, recomputeLast } from '../people/personHistory';
+import { LAST_CONTACT_NOTE } from '../people/lastContacted';
+import { appendEntry, insertEntry, newestLogged, recomputeLast } from '../people/personHistory';
 import {
   ENTRY_NOTE_MAX,
   validatePersonInput,
@@ -49,6 +50,21 @@ export interface PersonPendingUndo {
 
 export type PendingUndo = TaskPendingUndo | PersonPendingUndo;
 
+/** A contact typed into a form after the fact ("Last contacted"). The id comes from the caller. */
+export interface BackdatedContact {
+  at: number;
+  entryId: string;
+}
+
+/** True for a usable back-dated contact: a real time, not after `now`, with an id. */
+function validBackdate(c: BackdatedContact | undefined, now: number): c is BackdatedContact {
+  return c !== undefined && Number.isFinite(c.at) && c.at <= now && c.entryId.length > 0;
+}
+
+function backdatedEntry(c: BackdatedContact) {
+  return { id: c.entryId, at: c.at, type: 'other' as const, note: LAST_CONTACT_NOTE };
+}
+
 /** Id of the candy a pending undo is about (used as the toast key). */
 export function pendingCandyId(p: PendingUndo): string {
   return 'task' in p ? p.task.id : p.person.id;
@@ -96,8 +112,17 @@ export type AppAction =
       jarId: string;
       monster?: MonsterKind;
       now: number;
+      /** An optional "Last contacted" date: becomes Last_Contact, with one history entry. Ignored when after `now`. */
+      lastContact?: BackdatedContact;
     }
-  | { type: 'EDIT_PERSON'; id: string; input: PersonInput; monster?: MonsterKind }
+  | {
+      type: 'EDIT_PERSON';
+      id: string;
+      input: PersonInput;
+      monster?: MonsterKind;
+      /** A newer "Last contacted" date from the Edit form. `now` guards against a future date. */
+      lastContact?: BackdatedContact & { now: number };
+    }
   | {
       type: 'LOG_CONTACT';
       id: string;
@@ -298,16 +323,26 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         snoozedUntil: null,
         history: [],
       };
+      // A "Last contacted" date: decay starts from it. Streaks are not touched (it is a backfill).
+      if (validBackdate(action.lastContact, action.now)) {
+        person.lastContactAt = action.lastContact.at;
+        person.history = [backdatedEntry(action.lastContact)];
+      }
       return withPersons(state, [...state.extra.persons, person]);
     }
     case 'EDIT_PERSON': {
       const v = validatePersonInput(action.input);
       if (!v.ok) return state;
-      return updatePerson(state, action.id, (p) => ({
-        ...p,
-        ...v.value,
-        monster: action.monster ?? p.monster,
-      }));
+      const contact = action.lastContact;
+      const base = contact ? commitPending(state) : state; // a stale contact undo must not overwrite it
+      return updatePerson(base, action.id, (p) => {
+        const edited = { ...p, ...v.value, monster: action.monster ?? p.monster };
+        if (!contact || !validBackdate(contact, contact.now)) return edited;
+        // Only a newer date can become Last_Contact; an older one is ignored.
+        if (p.lastContactAt !== null && contact.at <= p.lastContactAt) return edited;
+        const history = insertEntry(p.history, backdatedEntry(contact));
+        return { ...edited, history, lastContactAt: recomputeLast(history) };
+      });
     }
     case 'LOG_CONTACT':
       return logContact(state, action);

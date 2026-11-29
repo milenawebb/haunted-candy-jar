@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { generateId } from '../../utils/idGen'
 import { MonsterPicker } from '../forms/MonsterPicker'
 import type { Jar } from '../jars/jarTypes'
@@ -55,6 +55,8 @@ export interface PersonFieldsProps {
   jars: readonly Jar[]
   /** Inline messages from validatePersonInput. Shown next to the field they belong to. */
   errors: PersonInputErrors
+  /** The "Last contacted" field, placed right after the Rhythm (the two belong together). */
+  lastContacted?: ReactNode
 }
 
 function FieldError({ id, message }: { id: string; message: string | undefined }) {
@@ -73,7 +75,7 @@ function FieldError({ id, message }: { id: string; message: string | undefined }
  * Every field has a label, an inline error linked with aria-describedby, and
  * a 44 px target.
  */
-export function PersonFields({ draft, onChange, jars, errors }: PersonFieldsProps) {
+export function PersonFields({ draft, onChange, jars, errors, lastContacted }: PersonFieldsProps) {
   const uid = useId()
   const id = (name: string) => `${uid}-${name}`
   const set = (patch: Partial<PersonDraft>) => onChange({ ...draft, ...patch })
@@ -213,6 +215,7 @@ export function PersonFields({ draft, onChange, jars, errors }: PersonFieldsProp
         </div>
         <FieldError id={id('rhythm-error')} message={errors.rhythm} />
       </div>
+      {lastContacted}
 
       <div className="add-task-form__field">
         <label htmlFor={id('jar')} className="add-task-form__label">

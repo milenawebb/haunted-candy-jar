@@ -36,6 +36,22 @@ export function trimHistory(
   return history.filter((_, i) => !drop.has(i));
 }
 
+/**
+ * Inserts one entry in time order (oldest first; after any entry at the same
+ * time) and trims to the limit. For back-dated entries such as a "Last
+ * contacted" date typed into a form.
+ */
+export function insertEntry(
+  history: readonly ContactEntry[],
+  entry: ContactEntry,
+  limit: number = HISTORY_LIMIT,
+): ContactEntry[] {
+  const at = history.findIndex((e) => e.at > entry.at);
+  const next = history.slice();
+  next.splice(at < 0 ? next.length : at, 0, entry);
+  return trimHistory(next, limit);
+}
+
 /** Appends one entry (oldest first storage) and trims to the limit. */
 export function appendEntry(
   history: readonly ContactEntry[],

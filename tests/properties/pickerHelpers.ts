@@ -8,8 +8,8 @@ type User = ReturnType<typeof userEvent.setup>
  * PageUp or PageDown to reach the month (focus starts on the selected day or
  * today), then clicks the day. An empty value clicks the "No date" quick pick.
  */
-export async function chooseDate(user: User, value: string): Promise<void> {
-  await user.click(screen.getByLabelText('Due date (optional)'))
+export async function chooseDate(user: User, value: string, label = 'Due date (optional)'): Promise<void> {
+  await user.click(screen.getByLabelText(label))
   if (!value) {
     await user.click(screen.getByRole('button', { name: 'No date' }))
     return

@@ -1,4 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
+import { generateId } from '../../utils/idGen'
+import { LastContactedField } from '../people/LastContactedField'
+import { lastContactedEdit, toDateValue } from '../people/lastContacted'
 import { PersonFields } from '../people/PersonFields'
 import { draftToInput, personToDraft, sortedJars, type PersonDraft } from '../people/personDraft'
 import { validatePersonInput, type PersonCandy, type PersonInputErrors } from '../people/personTypes'
@@ -40,6 +43,11 @@ function PersonFormBody({ person, onClose, headingId }: BodyProps & { person: Pe
   const { state, dispatch } = useTaskStore()
   const jars = state.extra.jars
   const [draft, setDraft] = useState<PersonDraft>(() => personToDraft(person))
+  // Starts at the current Last_Contact day; only a newer day is logged.
+  const [lastContacted, setLastContacted] = useState(() =>
+    person.lastContactAt === null ? '' : toDateValue(person.lastContactAt),
+  )
+  const lastContact = lastContactedEdit(lastContacted, person.lastContactAt, Date.now())
   // Errors show after the first Save tap and then follow the fields live.
   const [attempted, setAttempted] = useState(false)
   const validation = validatePersonInput(draftToInput(draft))
@@ -48,13 +56,15 @@ function PersonFormBody({ person, onClose, headingId }: BodyProps & { person: Pe
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
     setAttempted(true)
-    if (!validation.ok) return
-    // The edit never touches lastContactAt or history (the reducer keeps them).
+    if (!validation.ok || lastContact.kind === 'error') return
+    // History and lastContactAt only change when a newer "Last contacted" day is picked.
+    const now = Date.now()
     dispatch({
       type: 'EDIT_PERSON',
       id: person.id,
       input: validation.value,
       ...(draft.monster ? { monster: draft.monster } : {}),
+      ...(lastContact.kind === 'set' ? { lastContact: { at: lastContact.at, entryId: generateId(), now } } : {}),
     })
     if (draft.jarId !== person.jarId) dispatch({ type: 'MOVE_CANDY', id: person.id, jarId: draft.jarId })
     onClose()
@@ -65,7 +75,20 @@ function PersonFormBody({ person, onClose, headingId }: BodyProps & { person: Pe
       <h2 id={headingId} className="add-task-form__heading">
         Edit candy
       </h2>
-      <PersonFields draft={draft} onChange={setDraft} jars={jars} errors={errors} />
+      <PersonFields
+        draft={draft}
+        onChange={setDraft}
+        jars={jars}
+        errors={errors}
+        lastContacted={
+          <LastContactedField
+            value={lastContacted}
+            onChange={setLastContacted}
+            error={lastContact.kind === 'error' ? lastContact.message : null}
+            note={lastContact.kind === 'keep' ? lastContact.note : null}
+          />
+        }
+      />
       <FormActions onClose={onClose} />
     </form>
   )

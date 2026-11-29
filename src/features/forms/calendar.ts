@@ -7,7 +7,7 @@
 /** First day of the week in the month grid: 0 = Sunday. Fixed (not locale based) so the grid is predictable. */
 export const WEEK_START = 0
 
-export type QuickPick = 'today' | 'tomorrow' | 'weekend' | 'nextWeek' | 'none'
+export type QuickPick = 'today' | 'tomorrow' | 'weekend' | 'nextWeek' | 'yesterday' | 'weekAgo' | 'none'
 
 export interface GridDay {
   /** "yyyy-mm-dd" */
@@ -119,6 +119,10 @@ export function quickPickDate(kind: QuickPick, today: Date): string | null {
       return weekday === 0 ? base : addDays(base, (6 - weekday + 7) % 7)
     case 'nextWeek':
       return addDays(base, ((1 - weekday + 7) % 7) || 7)
+    case 'yesterday':
+      return addDays(base, -1)
+    case 'weekAgo':
+      return addDays(base, -7)
     case 'none':
       return null
   }

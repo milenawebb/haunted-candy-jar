@@ -57,6 +57,14 @@
 .add-task-form__input[aria-invalid='true'] {
   border-style: dashed;
 }
+/* Quiet help text under a field. */
+.add-task-form__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-moon);
+  opacity: 0.9;
+}
 .add-task-form__error {
   margin: 0;
   font-size: 0.875rem;

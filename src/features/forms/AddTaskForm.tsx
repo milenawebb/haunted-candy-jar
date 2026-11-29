@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useActiveJar } from '../../hooks/useActiveJar'
 import { PersonFields } from '../people/PersonFields'
+import { LastContactedField } from '../people/LastContactedField'
+import { lastContactedFromDate } from '../people/lastContacted'
 import { draftToInput, newPersonDraft, type PersonDraft } from '../people/personDraft'
 import { validatePersonInput, type PersonInputErrors } from '../people/personTypes'
 import { useTaskStore } from '../tasks/taskStore'
@@ -33,6 +35,8 @@ function FormBody({ onClose, headingId }: { onClose: () => void; headingId: stri
   const jars = state.extra.jars
   const activeJar = useActiveJar()
   const [draft, setDraft] = useState<PersonDraft>(() => newPersonDraft(jars, activeJar))
+  const [lastContacted, setLastContacted] = useState('')
+  const lastContact = lastContactedFromDate(lastContacted, Date.now())
   // Person errors show after the first Add tap and then follow the fields live.
   const [attempted, setAttempted] = useState(false)
   const validation = validatePersonInput(draftToInput(draft))
@@ -42,7 +46,7 @@ function FormBody({ onClose, headingId }: { onClose: () => void; headingId: stri
     e.preventDefault()
     if (kind === 'person') {
       setAttempted(true)
-      if (!validation.ok) return
+      if (!validation.ok || lastContact.kind === 'error') return
       dispatch({
         type: 'CREATE_PERSON',
         id: generateId(),
@@ -50,6 +54,7 @@ function FormBody({ onClose, headingId }: { onClose: () => void; headingId: stri
         jarId: draft.jarId,
         ...(draft.monster ? { monster: draft.monster } : {}),
         now: Date.now(),
+        ...(lastContact.kind === 'set' ? { lastContact: { at: lastContact.at, entryId: generateId() } } : {}),
       })
       onClose()
       return
@@ -96,7 +101,19 @@ function FormBody({ onClose, headingId }: { onClose: () => void; headingId: stri
         ))}
       </div>
       {kind === 'person' ? (
-        <PersonFields draft={draft} onChange={setDraft} jars={jars} errors={personErrors} />
+        <PersonFields
+          draft={draft}
+          onChange={setDraft}
+          jars={jars}
+          errors={personErrors}
+          lastContacted={
+            <LastContactedField
+              value={lastContacted}
+              onChange={setLastContacted}
+              error={lastContact.kind === 'error' ? lastContact.message : null}
+            />
+          }
+        />
       ) : (
         <TaskFields
           title={title}
