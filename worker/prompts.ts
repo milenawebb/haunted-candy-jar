@@ -110,7 +110,8 @@ export function groupDraftMessages(req: GroupDraftRequest): ChatMessage[] {
     {
       role: 'system',
       content: [
-        'You write one friendly group email sent to everyone in a group by BCC.',
+        'You write one friendly group email that the user sends to everyone in a group by BCC.',
+        'Write as the user, in the first person ("I", "my place"), speaking to the readers ("you", "everyone"). Start with "Hi all,". Keep every detail from the context exactly as given.',
         `Tone: ${TONE_WORDS[req.tone]}. It must work for every reader, so never name one person or use a single name in the greeting.`,
         'No em dashes. Plain text only.',
         'First line "Subject: ..." (under 60 characters), then a blank line, then the body (2 to 6 short sentences).',
