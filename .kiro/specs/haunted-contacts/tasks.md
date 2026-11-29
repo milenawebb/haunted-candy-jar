@@ -239,12 +239,12 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - **Property 23: Rate limit**
     - **Validates: Requirement 8.3**
 
-- [ ] 30. Implement `POST /api/import`
+- [x] 30. Implement `POST /api/import`
   - Implement the handler in `worker/handlers.ts` for `{text}` or `{imageBase64, mime}` (png, jpeg, webp, body at most 4 MB); lenient JSON parse of model output; `ImportResponseSchema` in `worker/schemas.ts` drops invalid rows and caps at 50, returning `{contacts, dropped}`
   - Reuse `validatePersonInput` from `personTypes.ts` in the schema
   - Each contact row may carry an optional `lastContacted` date ("yyyy-mm-dd") when the text or screenshot shows one; ask the model for it in `worker/prompts.ts` and validate it like the form does (a real date, not in the future, see `src/features/people/lastContacted.ts`)
   - _Requirements: 8.5, 8.6, 12.2_
-  - [ ]* 30.1 Write property tests for import response validation
+  - [x]* 30.1 Write property tests for import response validation
     - Create `tests/properties/importResponse.test.ts`
     - **Property 16: Import row and AI response validation**
     - **Validates: Requirements 8.5, 8.6, 2.2 to 2.4**
