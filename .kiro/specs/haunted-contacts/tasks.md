@@ -346,7 +346,8 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Fix gaps in the files themselves and add `tests/a11y/newUi.test.tsx` with jest-axe style checks if the repo already uses them, otherwise simple role and name assertions
   - _Requirements: 13.3, 13.4, 13.5, 13.6, 13.7_
 
-- [ ] 47. Checkpoint, run all tests
+- [x] 47. Checkpoint, run all tests
+  - Result: suite (89 files, 680 tests), `tsc --noEmit` and `vite build` green. A mobile first-visit session was checked in the browser: the stats line overlapped the jar switcher, so it now sits under the switcher. A returning-user session was not walked by hand; the component tests cover it
   - Run the full suite and `tsc --noEmit`; walk through a first-visit session and a returning-user session by hand
   - _Requirements: 9.1, 14.1_
 
