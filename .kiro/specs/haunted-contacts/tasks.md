@@ -196,11 +196,11 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Edit `JarPile.tsx` and `jarPileLayout.ts` so the active jar shows its own candies with capacity 40, overflow spilling to the desk; the desk still pulls from all jars; switching jars emits no lid events
   - _Requirements: 6.7, 6.8, 6.9_
 
-- [ ] 24. Implement the pure search index and Shelf sorting
+- [x] 24. Implement the pure search index and Shelf sorting
   - Create `src/features/shelf/searchIndex.ts`: `searchCandies(candies, query)` with case and accent folding across name or title, tags, notes, email, phone
   - Create `src/features/shelf/shelfSort.ts`: sort by most overdue, name, next check-in; filters by jar, tag, kind combined with search
   - _Requirements: 7.2, 7.3, 7.4_
-  - [ ]* 24.1 Write property tests for search, sort, and filter
+  - [x]* 24.1 Write property tests for search, sort, and filter
     - Create `tests/properties/shelf.test.ts`
     - **Property 13: Search completeness**
     - **Property 14: Shelf sort and filter**
