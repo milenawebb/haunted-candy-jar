@@ -11,7 +11,7 @@ import {
 import { recordContact } from '../stats/streak';
 import type { DataV2, Settings, Stats } from '../jars/jarTypes';
 import { createTask } from './createTask';
-import { emptyExtra, splitData, type StateExtra } from './stateData';
+import { emptyExtra, splitData, taskJarIdOf, type StateExtra } from './stateData';
 import type {
   CreateTaskInput,
   DeskPos,
@@ -329,7 +329,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         return updatePerson(state, action.id, (p) => ({ ...p, jarId: action.jarId }));
       }
       if (!state.tasks.some((t) => t.id === action.id)) return state;
-      if (state.extra.taskJarIds[action.id] === action.jarId) return state;
+      if (taskJarIdOf(state.extra, action.id) === action.jarId) return state;
       return {
         ...state,
         extra: {
@@ -377,6 +377,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'SET_DESK_POS': {
       const { x, y } = action.pos;
       if (!Number.isFinite(x) || !Number.isFinite(y)) return state;
+      // Kind-agnostic: a due Person on the desk can be dragged like a Task.
+      if (state.extra.persons.some((p) => p.id === action.taskId)) {
+        return updatePerson(state, action.taskId, (p) => ({ ...p, deskPos: { x, y } }));
+      }
       if (!state.tasks.some((t) => t.id === action.taskId)) return state;
       return {
         ...state,

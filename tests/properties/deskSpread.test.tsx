@@ -10,8 +10,8 @@ import {
   SPILL_RIGHT_MIN_COMPACT,
   deskBandBounds,
   deskSlots,
-  layoutPile,
 } from '../../src/features/jar/jarPileLayout';
+import { layoutPileAt as layoutPile } from './layoutHelper';
 import { TaskStoreProvider } from '../../src/features/tasks/taskStore';
 import type { Task } from '../../src/features/tasks/taskTypes';
 import { TASKS_KEY } from '../../src/utils/persistence';

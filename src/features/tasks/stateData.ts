@@ -22,11 +22,18 @@ export const emptyExtra: StateExtra = {
   taskJarIds: {},
 };
 
+/** The jar of a Task, reading own keys only (an id such as "__proto__" is safe). To-dos when unlisted. */
+export function taskJarIdOf(extra: Pick<StateExtra, 'taskJarIds'>, id: string): string {
+  return Object.prototype.hasOwnProperty.call(extra.taskJarIds, id)
+    ? (extra.taskJarIds[id] as string)
+    : DEFAULT_JAR_IDS.todos;
+}
+
 /** Splits a stored document into the plain Task list and the rest. */
 export function splitData(data: DataV2): { tasks: Task[]; extra: StateExtra } {
   const tasks: Task[] = [];
   const persons: PersonCandy[] = [];
-  const taskJarIds: Record<string, string> = {};
+  const jarEntries: [string, string][] = [];
   for (const c of data.candies) {
     if (c.kind === 'person') {
       persons.push(c);
@@ -36,8 +43,11 @@ export function splitData(data: DataV2): { tasks: Task[]; extra: StateExtra } {
     delete copy.kind;
     delete copy.jarId;
     tasks.push(copy as Task);
-    taskJarIds[c.id] = c.jarId;
+    jarEntries.push([c.id, c.jarId]);
   }
+  // fromEntries defines own keys, so an id such as "__proto__" is stored as
+  // data and never replaces the prototype (plain assignment would).
+  const taskJarIds: Record<string, string> = Object.fromEntries(jarEntries);
   return {
     tasks,
     extra: { jars: data.jars, settings: data.settings, stats: data.stats, persons, taskJarIds },
@@ -49,7 +59,7 @@ export function joinData(tasks: Task[], extra: StateExtra): DataV2 {
   const taskCandies: TaskCandy[] = tasks.map((t) => ({
     ...t,
     kind: 'task' as const,
-    jarId: extra.taskJarIds[t.id] ?? DEFAULT_JAR_IDS.todos,
+    jarId: taskJarIdOf(extra, t.id),
   }));
   return {
     version: 2,

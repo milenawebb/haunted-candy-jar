@@ -18,10 +18,9 @@ import {
   SPILL_Y_MIN,
   deskSlots,
   isNearWall,
-  layoutPile,
-  partitionTasks,
   spillPositions,
 } from '../../src/features/jar/jarPileLayout';
+import { layoutPileAt as layoutPile, partitionAt } from './layoutHelper';
 import type { Task } from '../../src/features/tasks/taskTypes';
 
 function makeTask(i: number, createdAt = i): Task {
@@ -40,27 +39,31 @@ const taskCount = fc.integer({ min: 0, max: 80 });
 const idList = (min: number, max: number) =>
   fc.uniqueArray(fc.uuid(), { minLength: min, maxLength: max });
 
-describe('partitionTasks', () => {
+const spilledId = (s: { candy?: { id: string }; celebration?: { id: string } }) =>
+  (s.candy ?? s.celebration)!.id;
+
+describe('partitionJar', () => {
   it('keeps the oldest 40 in the jar and spills the rest', () => {
     const total = JAR_CAPACITY + 2;
     const tasks = Array.from({ length: total }, (_, i) => makeTask(i, 1000 - i));
-    const { inJar, spilled } = partitionTasks(tasks);
+    const { inJar, spilled } = partitionAt(tasks);
     expect(JAR_CAPACITY).toBe(40);
     expect(inJar).toHaveLength(JAR_CAPACITY);
     expect(spilled).toHaveLength(2);
+    expect(spilled.every((s) => s.reason === 'overflow')).toBe(true);
     // Highest index has the oldest createdAt in this fixture.
     expect(inJar[0]?.id).toBe(`task-${String(total - 1).padStart(4, '0')}`);
-    expect(spilled.map((t) => t.id)).toEqual(['task-0001', 'task-0000']);
+    expect(spilled.map(spilledId)).toEqual(['task-0001', 'task-0000']);
   });
 
   it('Validates: Requirement 13.2 (jar holds min(n, 40), the rest spill)', () => {
     fc.assert(
       fc.property(taskCount, (n) => {
         const tasks = Array.from({ length: n }, (_, i) => makeTask(i));
-        const { inJar, spilled } = partitionTasks(tasks);
+        const { inJar, spilled } = partitionAt(tasks);
         expect(inJar.length).toBe(Math.min(n, JAR_CAPACITY));
         expect(inJar.length + spilled.length).toBe(n);
-        const ids = new Set([...inJar, ...spilled].map((t) => t.id));
+        const ids = new Set([...inJar.map((t) => t.id), ...spilled.map(spilledId)]);
         expect(ids.size).toBe(n);
       }),
       { numRuns: 100 },

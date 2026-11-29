@@ -72,7 +72,13 @@ function advance(ms: number) {
   }
 }
 
-const candy = () => screen.getByRole('button', { name: /^Wanda Witch, Person,/ })
+// By id: a due Person sits on the desk, and after Reached out it waits out of
+// sight (no accessible name yet) for the lid to open before it drops back in.
+const candy = () => {
+  const el = document.querySelector<SVGGElement>('[data-testid="candy-item"][data-task-id="person-wanda"]')
+  if (!el) throw new Error('Wanda candy not found')
+  return el
+}
 
 function hold(el: Element) {
   fireEvent.pointerDown(el, { button: 0, pointerId: 1 })
@@ -117,7 +123,7 @@ describe('Reached out flows', () => {
 
     expect(sheet()).toBeNull()
     expect(candy()).toHaveAttribute('data-decay-stage', 'Fresh')
-    expect(candy()).toHaveAccessibleName('Wanda Witch, Person, Fresh')
+    expect(candy()).toHaveAttribute('aria-label', 'Wanda Witch, Person, Fresh')
     expect(screen.getByTestId('contact-sparkle')).toBeInTheDocument()
     expect(screen.queryByTestId('ghost-cheer')).toBeNull()
     expect(screen.getByTestId('undo-toast')).toHaveTextContent('Reached out. A ghost waves 👻')

@@ -4,7 +4,10 @@
  * Coordinates are jar SVG user units (the JarScene viewBox space).
  */
 import { computePacking } from '../../utils/packingLayout';
-import { stageOf } from '../candy/stageOf';
+import type { Candy } from '../candy/candyTypes';
+import type { Celebration } from '../desk/celebrations';
+import type { DeskReason } from '../desk/fitDesk';
+import { splitByCapacity, type DeskSelection } from '../desk/selectDesk';
 import type { PileCandy } from './pileCandy';
 import {
   JAR_CANDY_RADIUS,
@@ -138,14 +141,20 @@ export interface Placement {
 }
 
 export interface PileEntry<T extends PileCandy = PileCandy> extends Placement {
-  /** The candy (a Task or a Person; the field keeps its original name). */
+  /** The candy (a Task or a Person; the field keeps its original name). For a celebration, the Person it celebrates. */
   task: T;
+  /** Unique per entry: the candy id, or the celebration id (a Person can have both). */
+  key: string;
   zone: 'jar' | 'desk';
+  /** Why a desk entry is on the desk. Null for a candy in the jar. */
+  reason: DeskReason | null;
+  /** The celebration, for an entry whose reason is 'celebration'. */
+  celebration?: Celebration;
   /** True when an in-jar candy sits within NEAR_WALL_DISTANCE of the glass. */
   nearWall: boolean;
   /** Candy size relative to the in-jar size (1 in the jar, SPILL_SIZE_FACTOR on the desk). */
   sizeFactor: number;
-  /** True when the candy is on the desk because it is Cursed (it escaped), not because the jar is full. */
+  /** True when the candy is on the desk because it escaped (a due Person or a Cursed Task), not because the jar is full. */
   escaped: boolean;
 }
 
@@ -157,48 +166,48 @@ export function sortByAge<T extends PileCandy>(tasks: readonly T[]): T[] {
   });
 }
 
-export interface Partition<T extends PileCandy = PileCandy> {
-  /** Non-cursed candies that stay in the jar (oldest first, at most `capacity`). */
-  inJar: T[];
-  /** Cursed candies, which leave the jar whatever its fill level (oldest first). */
-  escaped: T[];
-  /** Non-cursed candies beyond the jar capacity (oldest first). */
-  overflow: T[];
+/** One thing on the desk, before it gets a position. */
+export type SpilledItem =
+  | { reason: 'person' | 'cursed' | 'overflow'; candy: Candy }
+  | { reason: 'celebration'; celebration: Celebration };
+
+export interface JarPartition {
+  /** Candies that stay in the jar (oldest first, at most `capacity`). */
+  inJar: Candy[];
   /**
-   * Everything on the desk, in spill order: escaped first, then overflow.
-   * Spill order drives the scatter index (see spillPositions), so a given
-   * candy's spot depends only on the candies before it in this list.
+   * Everything on the desk, in spill order: celebrations, due Persons,
+   * Cursed Tasks, then overflow. Spill order drives the slot index (see
+   * spillPositions), so an item's spot depends only on the items before it.
    */
-  spilled: T[];
+  spilled: SpilledItem[];
 }
 
 /**
- * Splits tasks between the jar and the desk. Pure.
+ * Splits one jar between the jar and the desk. Pure.
  *
- * - A candy whose decay stage at `logicalNow` is Cursed always goes to the
- *   desk and does not count toward `capacity`.
- * - Of the other candies, the oldest `capacity` stay in the jar and the rest
- *   overflow onto the desk.
- * - Spill order is escaped (by createdAt, then id) followed by overflow (same
- *   order). Escapes are rare and overflow is a long tail, so an escape shifts
- *   the later overflow slots only when it happens, and a new candy (always the
- *   newest) only ever lands at the end of the overflow part.
- *
- * Without `logicalNow` no candy counts as Cursed (age and due date mean nothing
- * without a clock), which keeps callers that only care about capacity simple.
+ * `jarCandies` are the candies of the jar being shown. Desk-bound candies come
+ * from `selection` (selectDesk), which looks at every jar, so a due Person
+ * from any jar is on the desk. A desk-bound candy is not in the jar and does
+ * not count toward `capacity`. Of the rest, the oldest `capacity` stay and
+ * the others overflow onto the desk, after the escapes.
  */
-export function partitionTasks<T extends PileCandy>(
-  tasks: readonly T[],
+export function partitionJar(
+  jarCandies: readonly Candy[],
+  selection: DeskSelection,
   capacity: number = JAR_CAPACITY,
-  logicalNow?: number,
-): Partition<T> {
-  const sorted = sortByAge(tasks);
-  const isCursed = (t: T) => logicalNow !== undefined && stageOf(t, logicalNow) === 'Cursed';
-  const escaped = sorted.filter(isCursed);
-  const rest = sorted.filter((t) => !isCursed(t));
-  const inJar = rest.slice(0, capacity);
-  const overflow = rest.slice(capacity);
-  return { inJar, escaped, overflow, spilled: [...escaped, ...overflow] };
+): JarPartition {
+  const deskIds = new Set<string>([...selection.personDesk, ...selection.cursedTasks].map((c) => c.id));
+  const { inJar, overflow } = splitByCapacity(
+    jarCandies.filter((c) => !deskIds.has(c.id)),
+    capacity,
+  );
+  const spilled: SpilledItem[] = [
+    ...selection.celebrations.map((celebration): SpilledItem => ({ reason: 'celebration', celebration })),
+    ...selection.personDesk.map((candy): SpilledItem => ({ reason: 'person', candy })),
+    ...selection.cursedTasks.map((candy): SpilledItem => ({ reason: 'cursed', candy })),
+    ...overflow.map((candy): SpilledItem => ({ reason: 'overflow', candy })),
+  ];
+  return { inJar, spilled };
 }
 
 /** FNV-1a hash of `salt + id`, mapped to [0, 1). */
@@ -376,20 +385,43 @@ export function isNearWall(
 }
 
 /**
- * Full layout for every task still in the store. In-jar candies are packed
- * from the sorted ids of the in-jar set (so when a candy escapes, the rest may
- * resettle), then offset into jar coordinates. A saved deskPos only applies to
- * desk candies (escaped or overflow); in the jar it is ignored (but stays on
- * the task). `logicalNow` decides which candies are Cursed (see partitionTasks).
- * Persons and Tasks share the same list, so they share the capacity of 40.
+ * Full layout for the jar being shown plus the desk. In-jar candies are
+ * packed from the sorted ids of the in-jar set (so when a candy escapes, the
+ * rest may resettle), then offset into jar coordinates. A saved deskPos only
+ * applies to desk candies; in the jar it is ignored (but stays on the candy).
+ *
+ * `candies` is every candy. `selection` is `selectDesk(candies, ...)`, so the
+ * desk is the same one the badge and stats see. Jar entries come only from
+ * `jarId` (every candy when it is omitted, the single-jar view); desk entries
+ * come from all jars.
  */
-export function layoutPile<T extends PileCandy>(
-  tasks: readonly T[],
+export function layoutPile(
+  candies: readonly Candy[],
+  selection: DeskSelection,
   compact = false,
-  logicalNow?: number,
-): PileEntry<T>[] {
-  const { inJar, escaped, spilled } = partitionTasks(tasks, JAR_CAPACITY, logicalNow);
-  const escapedIds = new Set(escaped.map((t) => t.id));
+  jarId?: string,
+): PileEntry<Candy>[] {
+  const jarCandies = jarId === undefined ? candies : candies.filter((c) => c.jarId === jarId);
+  const { inJar, spilled } = partitionJar(jarCandies, selection);
+  const byId = new Map(candies.map((c) => [c.id, c] as const));
+  // A celebration sits on the desk with the Person it celebrates.
+  interface DeskItem {
+    key: string;
+    candy: Candy;
+    reason: DeskReason;
+    celebration: Celebration | undefined;
+  }
+  const items: DeskItem[] = [];
+  for (const item of spilled) {
+    if (item.reason !== 'celebration') {
+      items.push({ key: item.candy.id, candy: item.candy, reason: item.reason, celebration: undefined });
+      continue;
+    }
+    const person = byId.get(item.celebration.personId);
+    if (person) {
+      items.push({ key: item.celebration.id, candy: person, reason: 'celebration', celebration: item.celebration });
+    }
+  }
   const packed = computePacking(
     inJar.map((t) => t.id),
     JAR_PACK_BOX.width,
@@ -397,11 +429,13 @@ export function layoutPile<T extends PileCandy>(
     JAR_EDGE_INSET,
     JAR_REST_OVERLAP,
   );
-  const entries: PileEntry<T>[] = inJar.map((task, i) => {
+  const entries: PileEntry<Candy>[] = inJar.map((task, i) => {
     const p = packed[i] as Placement;
     return {
       task,
+      key: task.id,
       zone: 'jar',
+      reason: null,
       x: p.x + JAR_PACK_BOX.x,
       y: p.y + JAR_PACK_BOX.y,
       rotation: p.rotation,
@@ -411,19 +445,22 @@ export function layoutPile<T extends PileCandy>(
     };
   });
   const desk = spillPositions(
-    spilled.map((t) => t.id),
+    items.map((t) => t.key),
     compact,
-    spilled.map((t) => t.deskPos),
+    items.map((t) => (t.celebration ? undefined : t.candy.deskPos)),
   );
-  spilled.forEach((task, i) => {
+  items.forEach((item, i) => {
     const p = desk[i] as Placement;
     entries.push({
-      task,
+      task: item.candy,
+      key: item.key,
       zone: 'desk',
+      reason: item.reason,
+      ...(item.celebration ? { celebration: item.celebration } : {}),
       ...p,
       nearWall: false,
       sizeFactor: SPILL_SIZE_FACTOR,
-      escaped: escapedIds.has(task.id),
+      escaped: item.reason === 'person' || item.reason === 'cursed',
     });
   });
   return entries;

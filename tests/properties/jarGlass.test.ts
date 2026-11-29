@@ -16,7 +16,7 @@ import {
   JAR_VISUAL_RADIUS,
   insideGlass,
 } from '../../src/features/jar/jarGeometry';
-import { layoutPile } from '../../src/features/jar/jarPileLayout';
+import { layoutPileAt as layoutPile } from './layoutHelper';
 import type { Task } from '../../src/features/tasks/taskTypes';
 
 const TOLERANCE = 0.75;

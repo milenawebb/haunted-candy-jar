@@ -131,16 +131,22 @@ export function diffLidEvents(prev: readonly PileCandy[], next: readonly PileCan
   ];
 }
 
-/** Where each live candy sits (jar or desk) and whether it is Cursed. Completed candies are left out. */
-export type ZoneSnapshot = ReadonlyMap<string, { zone: 'jar' | 'desk'; cursed: boolean }>;
+/**
+ * Where each live candy sits (jar or desk) and whether it escaped (it is on
+ * the desk as a due Person or a Cursed Task, not as overflow). Completed
+ * candies and celebrations are left out.
+ */
+export type ZoneSnapshot = ReadonlyMap<string, { zone: 'jar' | 'desk'; escaped: boolean }>;
 
 /**
  * Lid events for candies that changed zone between two renders because the
- * clock or an edit changed their Cursed state. Only candies present in both
- * snapshots count, so first renders, imports and demo seeding stay silent.
+ * clock, an edit, a snooze or a contact changed what is on the desk. Only
+ * candies present in both snapshots count, so first renders, imports, demo
+ * seeding and jar switches (the caller skips the diff) stay silent.
  *
- * - jar to desk and now Cursed: an escape (the candy hops out).
- * - desk to jar, was Cursed and is not any more: an add (the candy drops back in).
+ * - jar to desk and now escaped: an escape (the candy hops out).
+ * - desk to jar, was escaped and is not any more: an add (the candy drops
+ *   back in). Reached out, Not today, or a longer Rhythm bring a Person back.
  * A candy that moves zones for any other reason (a bigger import pushing it
  * into the overflow) is not an event.
  */
@@ -149,8 +155,8 @@ export function diffZoneEvents(prev: ZoneSnapshot, next: ZoneSnapshot): LidEvent
   for (const [id, n] of next) {
     const p = prev.get(id);
     if (!p) continue;
-    if (p.zone === 'jar' && n.zone === 'desk' && n.cursed) events.push({ kind: 'escape', id });
-    else if (p.zone === 'desk' && n.zone === 'jar' && p.cursed && !n.cursed) events.push({ kind: 'add', id });
+    if (p.zone === 'jar' && n.zone === 'desk' && n.escaped) events.push({ kind: 'escape', id });
+    else if (p.zone === 'desk' && n.zone === 'jar' && p.escaped && !n.escaped) events.push({ kind: 'add', id });
   }
   return events;
 }

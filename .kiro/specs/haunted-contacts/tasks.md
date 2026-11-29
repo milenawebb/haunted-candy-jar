@@ -134,11 +134,11 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - **Property 12: Crowding keeps priority and counts**
     - **Validates: Requirements 5.1, 5.2, 5.4, 5.5, 5.6, 5.7, 5.13, 5.14, 5.16, 5.17, 5.18, 2.8, 2.9, 6.8, 6.9**
 
-- [ ] 15. Replace `partitionTasks` in `layoutPile` and `JarPile`
+- [x] 15. Replace `partitionTasks` in `layoutPile` and `JarPile`
   - Edit `src/features/jar/jarPileLayout.ts` (or the current layout file): replace `partitionTasks` with `partitionJar(jarCandies, selection)`; `PileEntry` gets `reason: 'person'|'cursed'|'overflow'|'celebration'`; spill order celebrations, persons, cursed tasks (at most 3, from `selectDesk`), overflow; Cursed Tasks beyond the cap stay in the jar
   - Edit `src/features/jar/JarPile.tsx` to call `selectDesk` and pass the selection; keep the escape and return lid events: change `ZoneSnapshot` to `{zone, escaped}` and update `diffZoneEvents` and the lid queue in `src/features/jar/lidQueue.ts`
   - _Requirements: 5.1, 5.2, 5.4, 5.5, 5.16, 5.17, 6.8_
-  - [ ]* 15.1 Write property tests for zone events and the lid queue
+  - [x]* 15.1 Write property tests for zone events and the lid queue
     - Create `tests/properties/zoneEvents.test.ts`
     - **Property 22: Zone events and lid queue**
     - **Validates: Requirements 5.1, 6.7, 4.4**

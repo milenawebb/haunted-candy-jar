@@ -11,9 +11,9 @@ import {
   SPILL_Y_MAX,
   SPILL_Y_MIN,
   clampToDeskBand,
-  layoutPile,
   spillPositions,
 } from '../../src/features/jar/jarPileLayout';
+import { layoutPileAt as layoutPile } from './layoutHelper';
 import { appReducer, initialAppState } from '../../src/features/tasks/taskReducer';
 import { TaskStoreProvider, useTaskStore, type AppState } from '../../src/features/tasks/taskStore';
 import type { Task } from '../../src/features/tasks/taskTypes';

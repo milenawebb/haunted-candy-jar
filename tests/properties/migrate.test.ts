@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import type { Task } from '../../src/features/tasks/taskTypes';
 import type { PersonCandy } from '../../src/features/people/personTypes';
 import type { DataV2 } from '../../src/features/jars/jarTypes';
-import { DEFAULT_JAR_IDS } from '../../src/features/jars/jarTypes';
+import { DEFAULT_JAR_IDS, DEFAULT_JARS, DEFAULT_SETTINGS, DEFAULT_STATS } from '../../src/features/jars/jarTypes';
 import { DataV2Schema } from '../../src/utils/dataSchema';
 import { joinData } from '../../src/features/tasks/stateData';
 import { appReducer, initialAppState } from '../../src/features/tasks/taskReducer';
@@ -187,6 +187,20 @@ describe('migrate', () => {
       }),
       RUNS,
     );
+  });
+  it('a Task whose id is "__proto__" keeps its jar through IMPORT_DATA (Validates: Requirement 12.4)', () => {
+    const data = {
+      version: 2 as const,
+      candies: [
+        { id: '__proto__', title: '!', dueDate: null, monster: 'pumpkin' as const, isSample: false, createdAt: 0, completedAt: null, kind: 'task' as const, jarId: 'jar-leads' },
+        { id: 'toString', title: '?', dueDate: null, monster: 'bat' as const, isSample: false, createdAt: 1, completedAt: null, kind: 'task' as const, jarId: 'jar-todos' },
+      ],
+      jars: DEFAULT_JARS.map((j) => ({ ...j })),
+      settings: { ...DEFAULT_SETTINGS },
+      stats: { ...DEFAULT_STATS },
+    };
+    const s = appReducer(initialAppState, { type: 'IMPORT_DATA', data });
+    expect(joinData(s.tasks, s.extra)).toEqual(data);
   });
   it('Property 8: invalid input throws', () => {
     expect(() => fromImport('not json')).toThrow();

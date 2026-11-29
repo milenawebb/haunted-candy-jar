@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { buildDemoTasks, parseDemoCount } from '../../src/dev/demoSeed'
 import { JAR_CAPACITY } from '../../src/features/jar/jarGeometry'
-import { partitionTasks } from '../../src/features/jar/jarPileLayout'
 import { decayFunction } from '../../src/features/tasks/decayFunction'
-import { DECAY_STAGE_ORDER } from '../../src/features/tasks/taskTypes'
+import { DECAY_STAGE_ORDER, type Task } from '../../src/features/tasks/taskTypes'
+import { partitionAt } from './layoutHelper'
 import { MONSTER_KINDS } from '../../src/utils/monsterKind'
 
 const NOW = 1_700_000_000_000
@@ -40,14 +40,14 @@ describe('demoSeed (temporary dev helper)', () => {
 
   it('?demo=45 gives 3 escaped Cursed candies, a full jar of 40 and 2 overflow on the desk', () => {
     const tasks = buildDemoTasks(parseDemoCount('?demo=45')!, NOW)
-    const { inJar, escaped, overflow, spilled } = partitionTasks(tasks, JAR_CAPACITY, NOW)
-    expect(escaped).toHaveLength(3)
+    const { inJar, spilled } = partitionAt(tasks, NOW)
+    expect(spilled.filter((s) => s.reason === 'cursed')).toHaveLength(3)
     expect(tasks.filter((t) => decayFunction(t, NOW) !== 'Cursed')).toHaveLength(42)
     expect(inJar).toHaveLength(JAR_CAPACITY)
-    expect(overflow).toHaveLength(2)
+    expect(spilled.filter((s) => s.reason === 'overflow')).toHaveLength(2)
     expect(spilled).toHaveLength(5)
-    // Cursed candies never sit in the jar.
-    expect(inJar.every((t) => decayFunction(t, NOW) !== 'Cursed')).toBe(true)
+    // The seed has exactly 3 Cursed candies, so all of them are on the desk, none in the jar.
+    expect(inJar.every((t) => decayFunction(t as Task, NOW) !== 'Cursed')).toBe(true)
   })
 
   it('every size from 8 up keeps all five stages and at least two Cursed candies', () => {

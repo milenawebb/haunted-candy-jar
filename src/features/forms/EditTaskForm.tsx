@@ -1,8 +1,8 @@
 import { useId, useState, type FormEvent } from 'react'
-import { DEFAULT_JAR_IDS } from '../jars/jarTypes'
 import { PersonFields } from '../people/PersonFields'
 import { draftToInput, personToDraft, sortedJars, type PersonDraft } from '../people/personDraft'
 import { validatePersonInput, type PersonCandy, type PersonInputErrors } from '../people/personTypes'
+import { taskJarIdOf } from '../tasks/stateData'
 import { useTaskStore } from '../tasks/taskStore'
 import type { MonsterKind, Task } from '../tasks/taskTypes'
 import { FormFrame, TaskFields, dateTimeInputToTimestamp, timestampToDateInput, timestampToTimeInput } from './taskFormShared'
@@ -74,7 +74,7 @@ function PersonFormBody({ person, onClose, headingId }: BodyProps & { person: Pe
 function TaskFormBody({ task, onClose, headingId }: BodyProps & { task: Task }) {
   const { state, dispatch } = useTaskStore()
   const jars = sortedJars(state.extra.jars)
-  const initialJarId = state.extra.taskJarIds[task.id] ?? DEFAULT_JAR_IDS.todos
+  const initialJarId = taskJarIdOf(state.extra, task.id)
   const [jarId, setJarId] = useState(initialJarId)
   const jarSelectId = useId()
   const initialDue = timestampToDateInput(task.dueDate)

@@ -215,13 +215,14 @@ describe('Cursed escape in JarPile', () => {
     ).toHaveLength(JAR_CAPACITY);
   });
 
-  it('Cursed candies do not count toward the jar capacity', () => {
+  it('Cursed tasks escape up to the cap of 3 and do not count toward the jar capacity', () => {
     const cursed = Array.from({ length: 5 }, (_, i) => crossesIn(-60, { id: `cursed-${i}`, title: `Cursed ${i}` }));
     const others = Array.from({ length: JAR_CAPACITY }, (_, i) => makeTask(i + 1));
     setup([...others, ...cursed], cursed[0]!);
     const all = screen.getAllByTestId('jar-pile-candy');
     expect(all.filter((g) => g.getAttribute('data-zone') === 'jar')).toHaveLength(JAR_CAPACITY);
-    expect(all.filter((g) => g.getAttribute('data-escaped') === 'true')).toHaveLength(5);
+    // Only 3 escape. The other 2 Cursed tasks join the pile, which overflows by 2.
+    expect(all.filter((g) => g.getAttribute('data-escaped') === 'true')).toHaveLength(3);
     expect(all.filter((g) => g.getAttribute('data-zone') === 'desk')).toHaveLength(5);
   });
 });

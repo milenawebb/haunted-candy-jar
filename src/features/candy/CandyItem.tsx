@@ -69,6 +69,12 @@ export interface CandyItemProps {
    * Candies in the jar leave this unset and ignore drags and arrows.
    */
   desk?: { compact: boolean };
+  /**
+   * Start with the contact sparkle playing. A due Person that is Reached out
+   * moves from the desk back into the jar, which remounts it, and the new
+   * candy would otherwise miss the sparkle.
+   */
+  sparkleOnMount?: boolean;
   /** Called once after the completion ghost has finished and the candy is unmounted. */
   onDone?: () => void;
 }
@@ -116,7 +122,17 @@ type Phase = 'idle' | 'completing' | 'gone';
  *
  * Validates: Requirements 3.1, 3.6, 3.7, 3.8, 4.1, 4.2, 4.3, 4.5, 4.6, 4.10, 12.3, 13.3
  */
-export function CandyItem({ task, x, y, rotation, size = DEFAULT_CANDY_SIZE, jarScale, desk, onDone }: CandyItemProps) {
+export function CandyItem({
+  task,
+  x,
+  y,
+  rotation,
+  size = DEFAULT_CANDY_SIZE,
+  jarScale,
+  desk,
+  sparkleOnMount = false,
+  onDone,
+}: CandyItemProps) {
   const { state, dispatch } = useTaskStore();
   const logicalNow = useHauntClock();
   const reduced = useReducedMotion();
@@ -128,7 +144,7 @@ export function CandyItem({ task, x, y, rotation, size = DEFAULT_CANDY_SIZE, jar
   // history edits move it back or leave it alone, so they never sparkle.
   const lastContactAt = personCandy ? personCandy.lastContactAt : null;
   const [seenContactAt, setSeenContactAt] = useState(lastContactAt);
-  const [sparkle, setSparkle] = useState(false);
+  const [sparkle, setSparkle] = useState(sparkleOnMount && isPerson);
   if (seenContactAt !== lastContactAt) {
     setSeenContactAt(lastContactAt);
     setSparkle(lastContactAt !== null && (seenContactAt === null || lastContactAt > seenContactAt));

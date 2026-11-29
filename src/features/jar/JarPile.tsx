@@ -3,6 +3,8 @@ import type { CSSProperties } from 'react';
 import { useHauntClock } from '../../hooks/useHauntClock';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { CandyItem, DEFAULT_CANDY_SIZE } from '../candy/CandyItem';
+import { selectDesk } from '../desk/selectDesk';
+import { joinData } from '../tasks/stateData';
 import { useTaskStore } from '../tasks/taskStore';
 import {
   ADDED_TO_DESK_MESSAGE,
@@ -16,7 +18,7 @@ import { JAR_LID_PIVOT } from './jarGeometry';
 import { LidAnimation, useLidSequence } from './LidAnimation';
 import { layoutPile, type PileEntry } from './jarPileLayout';
 import { diffZoneEvents, type ZoneSnapshot } from './lidQueue';
-import { isLiveCandy, type PileCandy } from './pileCandy';
+import { isLiveCandy } from './pileCandy';
 import './JarPile.css';
 
 /** Matches the mobile breakpoint in DeskBackground.css. */
@@ -24,6 +26,9 @@ const COMPACT_QUERY = '(max-width: 767px)';
 
 /** How long a new candy glows (two 1 s pulses). */
 export const NEW_CANDY_GLOW_MS = 2000;
+
+/** How long after a contact a remounted Person still starts with the sparkle. */
+const SPARKLE_HANDOFF_MS = 1500;
 
 /** How far above the jar mouth (units) the top of an escaping candy's hop arc sits. */
 const HOP_APEX_RISE = 40;
@@ -121,23 +126,30 @@ export function JarPile({ onLidOpen, onLidClose, ...sceneProps }: JarPileProps) 
   const logicalNow = useHauntClock();
   const { announce } = useAnnounce();
 
-  // Phase 1 decision: Persons from every jar share this one jar with the Tasks
-  // (same capacity of 40, same escape and overflow rules). The jar switcher
-  // comes in a later phase.
-  const persons = state.extra.persons;
-  const candies = useMemo<PileCandy[]>(() => [...state.tasks, ...persons], [state.tasks, persons]);
+  // Until the jar switcher exists (a later phase), every jar shows in this one
+  // jar: Persons and Tasks share the capacity of 40. The desk comes from
+  // selectDesk and covers every jar already.
+  const { tasks, extra } = state;
+  const allCandies = useMemo(() => joinData(tasks, extra).candies, [tasks, extra]);
+  // One selection feeds the layout (and later the badge and stats).
+  const selection = useMemo(
+    () => selectDesk(allCandies, extra.jars, extra.settings, logicalNow),
+    [allCandies, extra.jars, extra.settings, logicalNow],
+  );
+  // Celebrations get their own visuals in a later task; until then they only reserve a slot.
   const entries = useMemo(
-    () => layoutPile(candies, compact, logicalNow),
-    [candies, compact, logicalNow],
+    () =>
+      layoutPile(allCandies, selection, compact).filter((e) => e.reason !== 'celebration'),
+    [allCandies, selection, compact],
   );
 
-  // Zone and Cursed state of every live candy, for escape and return events.
+  // Zone and escape state of every live candy, for escape and return events.
   const snapshot = useMemo<ZoneSnapshot>(
     () =>
       new Map(
         entries
           .filter((e) => isLiveCandy(e.task))
-          .map((e) => [e.task.id, { zone: e.zone, cursed: e.escaped }] as const),
+          .map((e) => [e.task.id, { zone: e.zone, escaped: e.escaped }] as const),
       ),
     [entries],
   );
@@ -146,7 +158,7 @@ export function JarPile({ onLidOpen, onLidClose, ...sceneProps }: JarPileProps) 
   // hidden until the lid is open, then its animation starts. Under reduced
   // motion nothing waits: the candy just fades in.
   const generation = state.importGeneration;
-  const lid = useLidSequence({ tasks: candies, snapshot, generation, onLidOpen, onLidClose });
+  const lid = useLidSequence({ tasks: allCandies, snapshot, generation, onLidOpen, onLidClose });
 
   const selectedId = state.selectedTaskId;
 
@@ -168,6 +180,24 @@ export function JarPile({ onLidOpen, onLidClose, ...sceneProps }: JarPileProps) 
   const jarSlots = useRef<Map<string, { x: number; y: number }>>(new Map());
   const hopFrom = useRef<Map<string, { x: number; y: number }>>(new Map());
   const toAnnounceMove = useRef<string | null>(null);
+
+  // A Person whose Last_Contact moved forward just got Reached out. If it also
+  // changes zone it remounts, so remember when, and hand the sparkle to the new
+  // CandyItem for a moment (see `sparkleOnMount`). The first render sets the
+  // baseline, and undo (an older time) never counts.
+  const contactSeen = useRef<Map<string, number | null> | null>(null);
+  const contactStamp = useRef<Map<string, number>>(new Map());
+  if (contactSeen.current === null) {
+    contactSeen.current = new Map(extra.persons.map((p) => [p.id, p.lastContactAt] as const));
+  } else {
+    for (const p of extra.persons) {
+      const before = contactSeen.current.get(p.id);
+      if (before !== undefined && p.lastContactAt !== null && (before === null || p.lastContactAt > before)) {
+        contactStamp.current.set(p.id, Date.now());
+      }
+      contactSeen.current.set(p.id, p.lastContactAt);
+    }
+  }
 
   // True on the render that follows an import: everything is a silent reset.
   const imported = prevGeneration.current !== generation;
@@ -319,6 +349,7 @@ export function JarPile({ onLidOpen, onLidClose, ...sceneProps }: JarPileProps) 
             rotation={entry.rotation}
             size={DEFAULT_CANDY_SIZE * entry.sizeFactor}
             desk={entry.zone === 'desk' ? { compact } : undefined}
+            sparkleOnMount={Date.now() - (contactStamp.current.get(id) ?? -Infinity) < SPARKLE_HANDOFF_MS}
           />
         </g>
       </g>
