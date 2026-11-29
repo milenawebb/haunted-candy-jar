@@ -1,0 +1,34 @@
+/* Under the title, centered. Text only, so it reads without color. */
+.stats-line {
+  position: fixed;
+  top: calc(var(--header-top) + clamp(1.5rem, 7.04vw, 4.4rem) + 6px);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px var(--space-4);
+  box-sizing: border-box;
+  padding-inline: var(--header-reserve);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: var(--color-moon);
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(13, 5, 20, 0.95);
+  pointer-events: none;
+}
+.stats-line__cleared {
+  margin-left: 6px;
+  font-weight: 700;
+  color: var(--color-candle);
+}
+/* Hidden from sight, still read aloud. */
+.stats-line__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

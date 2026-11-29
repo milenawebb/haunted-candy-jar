@@ -21,6 +21,7 @@ import { JarSwitcher } from './features/jars/JarSwitcher'
 import { Shelf } from './features/shelf/Shelf'
 import { ShelfButton } from './features/shelf/ShelfButton'
 import { JarSearch } from './features/shelf/JarSearch'
+import { StatsLine } from './features/stats/StatsLine'
 import { SearchProvider } from './features/shelf/useSearchState'
 import type { ShelfFilter } from './features/shelf/shelfSort'
 import type { LinkContactType, LinkOpenRecord } from './features/desk/logIt'
@@ -90,6 +91,7 @@ function App() {
           <LogItPrompt record={linkRecord} onClear={clearLinkRecord} />
           <StartOwnJar />
           <h1 className="app-title">Haunted Candy Jar</h1>
+          <StatsLine />
           <JarSearch />
           <JarSwitcher onManage={() => setJarsOpen(true)} />
           <ShelfButton onClick={openShelf} />

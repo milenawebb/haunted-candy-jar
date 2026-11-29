@@ -319,7 +319,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - **Property 18: Streak rules** (only `LOG_CONTACT` counts, snooze and notes never count)
     - **Validates: Requirements 10.1, 10.2, 10.3, 10.4, 10.5, 10.7, 10.8**
 
-- [ ] 42. Implement the stats line UI
+- [x] 42. Implement the stats line UI
   - Create `src/features/stats/StatsLine.tsx`: "Your network is 82% fresh" and "Streak 3 days, best 7" as text, with a check mark plus text on a cleared day; hidden when there are no Persons
   - Create `src/hooks/useThrottledAnnouncement.ts` for a polite live region updating at most once per minute
   - Add `RECORD_DESK_COUNT` to `taskReducer.ts`, dispatched from an effect when `personDueCount` changes and only while Haunt Speed is 1

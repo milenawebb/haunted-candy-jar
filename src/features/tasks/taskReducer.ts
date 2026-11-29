@@ -121,6 +121,12 @@ export interface AppState {
    * saved apart from the data like the sound setting.
    */
   activeJarId: string | null;
+  /**
+   * The Person_Desk_Count last recorded at real speed (not saved). Null until
+   * the first record. The stats line announces from it, so a fast Haunt Speed
+   * clock never reads out made-up counts.
+   */
+  deskCount: number | null;
 }
 
 /**
@@ -199,7 +205,9 @@ export type AppAction =
   | { type: 'IMPORT_TASKS'; tasks: Task[] }
   /** Replaces all stored data with an already validated v2 document (a backup). */
   | { type: 'IMPORT_DATA'; data: DataV2 }
-  | { type: 'CLEAR_SAMPLES' };
+  | { type: 'CLEAR_SAMPLES' }
+  /** Notes how many Persons wait on the desk. Ignored while Haunt Speed is above 1. */
+  | { type: 'RECORD_DESK_COUNT'; count: number };
 
 export const initialAppState: AppState = {
   tasks: [],
@@ -211,6 +219,7 @@ export const initialAppState: AppState = {
   hauntSpeed: 1,
   importGeneration: 0,
   activeJarId: null,
+  deskCount: null,
 };
 
 /** Every candy with its kind and jar, for the jar rules. */
@@ -653,6 +662,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         importGeneration: state.importGeneration + 1,
       };
       return { ...next, activeJarId: settleActiveJar(next, state.activeJarId) };
+    }
+    case 'RECORD_DESK_COUNT': {
+      if (state.hauntSpeed !== 1 || state.deskCount === action.count) return state;
+      return { ...state, deskCount: action.count };
     }
     case 'CLEAR_SAMPLES': {
       // "Start my own jar": every sample Task and Person goes, the user's own candies stay.
