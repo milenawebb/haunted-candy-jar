@@ -216,7 +216,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Edit `CandyItem.tsx` and `CandyItem.css`; add `useSearchState` in `src/features/shelf/`
   - _Requirements: 7.7, 7.8, 13.5, 13.6_
 
-- [ ] 27. Checkpoint, run all tests
+- [x] 27. Checkpoint, run all tests
   - Run the full suite and `tsc --noEmit`; check by hand that the Shelf lists hidden desk items and that the crowding chip opens it
   - _Requirements: 6.1, 7.1_
 

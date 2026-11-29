@@ -85,7 +85,7 @@ export function JarSearch() {
           id={`${id}-q`}
           type="search"
           className="jar-search__input"
-          placeholder="Find a candy"
+          placeholder="Search"
           autoComplete="off"
           value={query}
           aria-describedby={active ? `${id}-status` : undefined}

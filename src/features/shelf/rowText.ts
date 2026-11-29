@@ -41,6 +41,6 @@ export function whenText(at: number, now: number): string {
 export function personMeta(c: Extract<Candy, { kind: 'person' }>, now: number): string {
   const last = c.lastContactAt === null ? 'No contact yet' : `Last contact ${agoText(c.lastContactAt, now)}`;
   const next = nextCheckInAt(c);
-  const check = next <= now ? `check-in was due ${agoText(next, now)}` : `check in ${whenText(next, now)}`;
+  const check = next <= now ? `check-in was due ${agoText(next, now)}` : `next check-in ${whenText(next, now)}`;
   return `${last}, ${check}`;
 }

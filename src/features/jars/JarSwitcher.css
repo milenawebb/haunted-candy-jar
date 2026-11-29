@@ -75,7 +75,8 @@
     padding-left: var(--space-3);
     padding-right: var(--header-reserve);
     justify-content: flex-start;
-    --jar-switcher-offset: calc(1.1 * clamp(1.375rem, 6.4vw, 4rem) + var(--space-2));
+    /* Below the 44 px search button at the top left (and the title beside it). */
+    --jar-switcher-offset: calc(var(--header-btn-size) + var(--header-btn-gap));
   }
 
   .jar-switcher__tab {
