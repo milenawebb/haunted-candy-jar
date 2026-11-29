@@ -310,10 +310,10 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Edit `src/features/help/IntroGuide.tsx` so the intro appears once and mentions the sample jar and "Start my own jar"; do not show it twice when samples seed
   - _Requirements: 9.5_
 
-- [ ] 41. Implement freshness score and streak (pure)
+- [x] 41. Implement freshness score and streak (pure)
   - Create `src/features/stats/freshness.ts` (`freshnessScore(persons, now): number | null`) and `src/features/stats/streak.ts` (`recordContact`, `currentStreak`, local-day keys, calendar-day step); a day counts only when a real Reached out (`LOG_CONTACT`) is logged that day, and snoozes, notes, and an empty desk never change the stats
   - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.6, 10.7, 10.8_
-  - [ ]* 41.1 Write property tests for freshness and streak
+  - [x]* 41.1 Write property tests for freshness and streak
     - Create `tests/properties/stats.test.ts`
     - **Property 17: Freshness score bounds**
     - **Property 18: Streak rules** (only `LOG_CONTACT` counts, snooze and notes never count)

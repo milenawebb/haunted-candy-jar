@@ -17,6 +17,24 @@ export function previousDayKey(ms: number): string {
 }
 
 /**
+ * The streak to show at `now` (Req 10.7, 10.8). With no Persons the stored
+ * streak is kept as is (there was nobody to contact). Otherwise it counts while
+ * the last Reached out was today or yesterday, and is 0 once a whole local day
+ * has passed without one. The best streak is never touched. Derived at read
+ * time, so no timer or sweep is needed.
+ */
+export function currentStreak(stats: Stats, now: number, personCount: number): number {
+  if (personCount === 0) return stats.streak;
+  if (stats.lastContactDay === dayKey(now) || stats.lastContactDay === previousDayKey(now)) return stats.streak;
+  return 0;
+}
+
+/** True when a Reached out was logged on the local day of `now` (a cleared day). */
+export function clearedToday(stats: Stats, now: number): boolean {
+  return stats.lastContactDay === dayKey(now);
+}
+
+/**
  * Records a real Reached out. Called by the LOG_CONTACT reducer branch only.
  * Same day: unchanged. Previous day: streak + 1. Otherwise: streak = 1.
  */
