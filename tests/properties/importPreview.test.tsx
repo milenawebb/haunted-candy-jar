@@ -90,7 +90,9 @@ describe('guessContacts (the local fallback)', () => {
     expect(guessContacts('Zoë Crème\nlunch on friday?\nsee you at 8\nthis is a much longer sentence than a name')).toEqual([{ name: 'Zoë Crème' }])
   })
   it('never more than the cap', () => {
-    expect(guessContacts(Array.from({ length: 80 }, (_, i) => `Ghost ${i}`).join('\n'))).toHaveLength(50)
+    // Letters only: a line with digits and no email or phone is skipped as chatter.
+    const names = Array.from({ length: 80 }, (_, i) => `Ghost ${String.fromCharCode(65 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}`)
+    expect(guessContacts(names.join('\n'))).toHaveLength(50)
   })
 })
 
