@@ -14,6 +14,14 @@ export const STAGE_LINES: Record<DecayStage, string> = {
 
 export const ESCAPE_LINE = 'Cursed candies escape the jar and wait on your desk until you deal with them.'
 
+/** Persons, the Desk, Reached out, Jars and the Shelf, in short. */
+export const PEOPLE_LINES = [
+  'People are candies too. Each has a check-in rhythm, like every 2 weeks, and fades when you stay quiet.',
+  'The Desk: Haunted and Cursed people (and up to 3 Cursed tasks) escape onto the desk. Call, text or email from there, or tap Not today.',
+  'Reached out: hold a person, or use the menu, to log it. They turn Fresh again and never shatter.',
+  'Jars: switch between jars at the top, and make your own in Manage jars.',
+  'The Shelf: a list of every candy you can search, sort and filter.',
+]
 export const GESTURES = [
   'Tap a candy for options.',
   'Press and hold a candy to complete it.',
@@ -52,6 +60,14 @@ function PanelBody({ onClose, onShowIntro, headingId }: { onClose: () => void; o
           ))}
         </ul>
         <p className="help-panel__note">{ESCAPE_LINE}</p>
+        <ul className="help-gestures" aria-label="People, the Desk, Jars and the Shelf">
+          {PEOPLE_LINES.map((line) => (
+            <li key={line}>
+              <CandyBullet />
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
         <ul className="help-gestures">
           {GESTURES.map((line) => (
             <li key={line}>

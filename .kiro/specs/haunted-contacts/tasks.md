@@ -333,7 +333,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - Create `tests/badge.test.ts`: supported, unsupported, thrown error, zero clears, no permission call
     - **Validates: Requirements 11.1 to 11.4**
 
-- [ ] 44. Update intro and How it works copy
+- [x] 44. Update intro and How it works copy
   - Edit `src/features/help/IntroGuide.tsx` and `HowItWorks.tsx`: explain Persons, the Desk, Reached out, Jars, the Shelf; short, playful, spooky-cute, no em dashes
   - _Requirements: 13.1, 13.2_
 

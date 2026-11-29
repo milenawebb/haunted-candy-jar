@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from '../../src/App'
 import { INTRO_CARDS, SAMPLE_CARD_TEXT } from '../../src/features/help/IntroGuide'
+import { PEOPLE_LINES } from '../../src/features/help/HowItWorks'
 import { loadSeenIntro, saveSeenIntro } from '../../src/utils/persistence'
 import { startEmpty } from './emptyJar'
 
@@ -199,6 +200,20 @@ describe('How it works panel', () => {
     expect(dialog.textContent).not.toContain(EM_DASH)
   })
 
+  it('Validates: Requirements 13.1, 13.2 (explains Persons, the Desk, Reached out, Jars and the Shelf, with no em dash)', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'How it works' }))
+    const dialog = panel()!
+    for (const line of PEOPLE_LINES) expect(within(dialog).getByText(line)).toBeInTheDocument()
+    for (const word of ['People', 'Desk', 'Reached out', 'Jars', 'Shelf']) {
+      expect(PEOPLE_LINES.join(' ')).toContain(word)
+    }
+    expect(PEOPLE_LINES.join(' ')).not.toContain(EM_DASH)
+    const intro = COPY.join(' ')
+    for (const word of ['person', 'desk', 'reached out', 'jars', 'Shelf']) expect(intro).toContain(word)
+    expect(intro).not.toContain(EM_DASH)
+  })
   it('"Show the intro again" closes the panel and reopens the intro', async () => {
     const user = userEvent.setup()
     render(<App />)

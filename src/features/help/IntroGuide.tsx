@@ -10,11 +10,11 @@ import './Help.css'
 /** The three first-visit cards. The text is the exact copy. */
 export const INTRO_CARDS: readonly { text: string; art: () => ReactNode }[] = [
   {
-    text: 'Every task is a candy in your jar.',
+    text: 'Every task and every person you care about is a candy in your jar.',
     art: () => <MonsterShape kind="pumpkin" decayStage="Fresh" size={72} />,
   },
   {
-    text: 'Leave it too long and it rots: Fresh, Dull, Spooky, Haunted, Cursed.',
+    text: 'Ignore a task or forget to keep in touch and it rots: Fresh, Dull, Spooky, Haunted, Cursed.',
     art: () => (
       <ul className="help-stages help-stages--small" aria-hidden="true">
         {DECAY_STAGE_ORDER.map((stage) => (
@@ -27,8 +27,12 @@ export const INTRO_CARDS: readonly { text: string; art: () => ReactNode }[] = [
     ),
   },
   {
-    text: 'Cursed candies escape onto your desk. Tap a candy for options, or press and hold to crack it open and finish it.',
+    text: 'Haunted people and Cursed tasks escape onto your desk. Tap a candy for options. Hold a task to crack it open, or hold a person to say you reached out.',
     art: () => <MonsterShape kind="pumpkin" decayStage="Cursed" size={72} />,
+  },
+  {
+    text: 'Keep candies in separate jars, and find any of them on the Shelf.',
+    art: () => <MonsterShape kind="bat" decayStage="Fresh" size={72} />,
   },
 ]
 
