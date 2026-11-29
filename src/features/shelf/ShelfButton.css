@@ -1,0 +1,31 @@
+/* Third header button: left of the gear on desktop, under it on narrow screens. */
+.shelf-button {
+  position: fixed;
+  top: var(--header-top);
+  right: calc(var(--header-edge) + 2 * (var(--header-btn-size) + var(--header-btn-gap)));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--header-btn-size);
+  height: var(--header-btn-size);
+  padding: 0;
+  color: var(--color-moon);
+  background: rgba(26, 10, 46, 0.88);
+  border: 1px solid rgba(220, 235, 255, 0.4);
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(13, 5, 20, 0.7), 0 0 14px rgba(150, 100, 220, 0.35);
+  cursor: pointer;
+}
+
+.shelf-button:focus-visible {
+  outline: 3px solid var(--color-moon);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .shelf-button {
+    top: calc(var(--header-top) + 2 * (var(--header-btn-size) + var(--header-btn-gap)));
+    right: var(--header-edge);
+  }
+}

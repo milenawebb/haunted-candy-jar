@@ -1,0 +1,237 @@
+/* Below the undo toast (30), sheets (40) and form modals (50), so those stack on top. */
+.shelf-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(13, 5, 20, 0.55);
+  animation: shelf-fade 150ms linear;
+}
+
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  width: min(580px, 100%);
+  height: 100%;
+  padding: var(--space-5);
+  overflow: hidden;
+  color: var(--color-moon);
+  font-family: var(--font-body);
+  border-radius: 14px 0 0 14px;
+  animation: shelf-slide 220ms ease-out;
+}
+
+.shelf__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.shelf__heading {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 2rem;
+  color: var(--color-candle);
+}
+
+.shelf__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.shelf__search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.shelf__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.shelf__select {
+  display: flex;
+  flex: 1 1 8.5em;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* Pressed: filled and with a check, so the state is not color alone. */
+.shelf__toggle[aria-pressed='true'] {
+  color: var(--color-bg-deep);
+  background: var(--color-moon);
+  border-color: var(--color-moon);
+}
+
+.shelf__toggle[aria-pressed='true']::before {
+  content: '\2713  ';
+}
+
+.shelf__count {
+  margin: 0 0 0 auto;
+  align-self: center;
+  font-size: 0.875rem;
+  opacity: 0.9;
+}
+
+.shelf__empty {
+  margin: var(--space-6) 0;
+  padding: var(--space-4);
+  text-align: center;
+  border: 1px dashed var(--color-moon-deep);
+  border-radius: 12px;
+}
+
+.shelf__list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--space-1) var(--space-6) 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.shelf-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: rgba(13, 5, 20, 0.5);
+  border: 1px solid rgba(220, 235, 255, 0.16);
+  border-radius: 12px;
+}
+
+.shelf-row__monster {
+  flex: 0 0 auto;
+}
+
+.shelf-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.shelf-row__name {
+  overflow: hidden;
+  font-weight: 700;
+  color: var(--color-bandage);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shelf-row__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.shelf-row__fact {
+  padding: 1px 8px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  border: 1px solid rgba(220, 235, 255, 0.25);
+  border-radius: 999px;
+}
+
+/* Stage chips: the word carries the stage, the border style backs it up. */
+.shelf-row__stage--dull {
+  border-style: dotted;
+}
+.shelf-row__stage--spooky {
+  border-color: #b48cff;
+}
+.shelf-row__stage--haunted {
+  border: 2px solid #b48cff;
+}
+.shelf-row__stage--cursed {
+  border: 2px dashed var(--color-cursed-glow);
+  color: var(--color-cursed-glow);
+}
+
+.shelf-row__desk {
+  color: var(--color-bg-deep);
+  background: var(--color-candle);
+  border-color: var(--color-candle-deep);
+}
+
+.shelf-row__meta {
+  font-size: 0.8125rem;
+  opacity: 0.85;
+}
+
+.shelf-row__actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.shelf-row__btn {
+  padding-inline: var(--space-3);
+}
+
+.shelf-backdrop--fade,
+.shelf-backdrop--fade .shelf {
+  animation: shelf-fade 150ms linear;
+}
+
+@keyframes shelf-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shelf-slide {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .shelf {
+    width: 100%;
+    padding: var(--space-4);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-radius: 0;
+  }
+
+  .shelf-row {
+    flex-wrap: wrap;
+  }
+
+  .shelf-row__actions {
+    flex-direction: row;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shelf-backdrop,
+  .shelf {
+    animation: shelf-fade 150ms linear;
+  }
+}

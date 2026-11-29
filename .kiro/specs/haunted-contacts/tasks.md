@@ -206,7 +206,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - **Property 14: Shelf sort and filter**
     - **Validates: Requirements 7.2, 7.3, 7.4**
 
-- [ ] 25. Implement the Shelf view
+- [x] 25. Implement the Shelf view
   - Create `src/features/shelf/Shelf.tsx`: replaces the stand-alone ListView screen and reuses the `ListView.tsx` rows, search box, sort select, filters (jar, tag, kind), friendly empty message when nothing matches, rows expose name, kind, jar, and stage to screen readers; add an App header button "Shelf" with an aria-label
   - This view replaces ListView and satisfies the existing spec's task 45; keep the `ListView.tsx` row components and styles and reuse them
   - _Requirements: 7.1, 7.3, 7.4, 7.5, 7.6, 7.9, 7.10_

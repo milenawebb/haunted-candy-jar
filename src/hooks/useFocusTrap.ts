@@ -8,6 +8,17 @@ function focusables(root: HTMLElement): HTMLElement[] {
 }
 
 /**
+ * True when focus sits in a dialog that is neither `root` nor inside it, that
+ * is, in a dialog stacked over `root`. Exported for Escape handlers too.
+ */
+export function isInOtherDialog(root: HTMLElement): boolean {
+  const current = document.activeElement
+  if (!(current instanceof Element)) return false
+  const dialog = current.closest('[role="dialog"]')
+  return dialog !== null && dialog !== root && !root.contains(dialog)
+}
+
+/**
  * Traps keyboard focus inside `ref` while `active`.
  * On activation it remembers the focused element and moves focus to the first
  * focusable child. Tab and Shift+Tab wrap around. On deactivation focus goes
@@ -41,6 +52,9 @@ export function useFocusTrap(
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return
+      // A dialog opened on top of this one (an Edit form over the Shelf) owns
+      // the keyboard while focus is inside it.
+      if (isInOtherDialog(root)) return
       const list = focusables(root)
       if (list.length === 0) {
         e.preventDefault()

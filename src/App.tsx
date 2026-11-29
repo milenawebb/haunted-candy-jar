@@ -16,6 +16,9 @@ import { ContactSheetHost } from './features/people/ContactSheetHost'
 import { LogItPrompt } from './features/desk/LogItPrompt'
 import { JarManager } from './features/jars/JarManager'
 import { JarSwitcher } from './features/jars/JarSwitcher'
+import { Shelf } from './features/shelf/Shelf'
+import { ShelfButton } from './features/shelf/ShelfButton'
+import type { ShelfFilter } from './features/shelf/shelfSort'
 import type { LinkContactType, LinkOpenRecord } from './features/desk/logIt'
 import type { PersonCandy } from './features/people/personTypes'
 import type { Task } from './features/tasks/taskTypes'
@@ -45,6 +48,14 @@ function App() {
   const clearLinkRecord = useCallback(() => setLinkRecord(null), [])
   const [jarsOpen, setJarsOpen] = useState(false)
   const closeJars = useCallback(() => setJarsOpen(false), [])
+  // The Shelf, with the filters it opens with. The key remounts it for a fresh start.
+  const [shelf, setShelf] = useState<{ key: number; filter: Partial<ShelfFilter> } | null>(null)
+  const openShelf = useCallback(() => setShelf((s) => ({ key: (s?.key ?? 0) + 1, filter: {} })), [])
+  const openShelfOnDesk = useCallback(
+    () => setShelf((s) => ({ key: (s?.key ?? 0) + 1, filter: { onDesk: true } })),
+    [],
+  )
+  const closeShelf = useCallback(() => setShelf(null), [])
   const [helpOpen, setHelpOpen] = useState(false)
   const closeHelp = useCallback(() => setHelpOpen(false), [])
   const showIntroAgain = useCallback(() => {
@@ -57,12 +68,13 @@ function App() {
       <AnnounceProvider>
         <ContactSheetHost>
           <DeskBackground>
-            <JarPile overlay={<EmptyState />} />
+            <JarPile overlay={<EmptyState />} onOpenShelf={openShelfOnDesk} />
           </DeskBackground>
           <ContextMenu onEdit={setEditing} onContactLinkOpen={onContactLinkOpen} />
           <LogItPrompt record={linkRecord} onClear={clearLinkRecord} />
           <h1 className="app-title">Haunted Candy Jar</h1>
           <JarSwitcher onManage={() => setJarsOpen(true)} />
+          <ShelfButton onClick={openShelf} />
           <HelpButton onClick={() => setHelpOpen(true)} />
           <SettingsButton onClick={() => setSettingsOpen(true)} />
           {/* TEMPORARY: task 38's top bar replaces this button. Bottom right; the undo toast goes bottom center. */}
@@ -74,6 +86,9 @@ function App() {
           >
             Add a candy
           </button>
+          {shelf && (
+            <Shelf key={shelf.key} initialFilter={shelf.filter} onClose={closeShelf} onEdit={setEditing} />
+          )}
           {addOpen && <AddTaskForm onClose={closeAdd} />}
           {editing && <EditTaskForm key={editing.id} task={editing} onClose={closeEdit} />}
           {settingsOpen && <SettingsPanel onClose={closeSettings} />}

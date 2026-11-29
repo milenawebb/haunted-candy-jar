@@ -58,7 +58,7 @@ export interface JarPileProps extends Omit<JarSceneProps, 'children' | 'overflow
   onLidOpen?: () => void;
   /** Called when the lid starts to close (for the glass clink sound). */
   onLidClose?: () => void;
-  /** Opens the Shelf from the "+N more on the Shelf" chip. Wired once the Shelf exists (task 25). */
+  /** Opens the Shelf on the "On the desk" filter from the "+N more on the Shelf" chip. Without it the chip is a label. */
   onOpenShelf?: () => void;
 }
 

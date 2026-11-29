@@ -55,8 +55,8 @@
   --header-btn-gap: var(--space-2);
   --header-edge: var(--space-4);
   --header-top: clamp(12px, 3vh, 32px);
-  /* Desktop: gear sits left of "?" (two buttons wide), title stays 8px clear. */
-  --header-reserve: calc(var(--header-edge) + 2 * var(--header-btn-size) + 2 * var(--header-btn-gap));
+  /* Desktop: Shelf and gear sit left of "?" (three buttons wide), title stays 8px clear. */
+  --header-reserve: calc(var(--header-edge) + 3 * var(--header-btn-size) + 3 * var(--header-btn-gap));
 }
 @media (max-width: 767px) {
   :root {
