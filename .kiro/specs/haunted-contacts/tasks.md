@@ -169,7 +169,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Edit `JarPile.tsx` to render both using `fitDesk` with `deskSlots(compact)` of 9 (desktop) and 7 (mobile), already exported by `jarPileLayout.ts`
   - _Requirements: 5.5, 5.6, 5.7, 13.3, 13.5, 13.6_
 
-- [ ] 20. Checkpoint, run all tests
+- [x] 20. Checkpoint, run all tests
   - Run the full suite and `tsc --noEmit`; check by hand that Due and Cursed Persons escape, Not today returns them, and the lid events still play
   - _Requirements: 5.1, 5.13_
 
