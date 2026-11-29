@@ -206,6 +206,8 @@ export type AppAction =
   /** Replaces all stored data with an already validated v2 document (a backup). */
   | { type: 'IMPORT_DATA'; data: DataV2 }
   | { type: 'CLEAR_SAMPLES' }
+  /** Wipes every candy, jar, setting and stat back to an empty app. */
+  | { type: 'RESET_ALL' }
   /** Notes how many Persons wait on the desk. Ignored while Haunt Speed is above 1. */
   | { type: 'RECORD_DESK_COUNT'; count: number };
 
@@ -662,6 +664,11 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         importGeneration: state.importGeneration + 1,
       };
       return { ...next, activeJarId: settleActiveJar(next, state.activeJarId) };
+    }
+    case 'RESET_ALL': {
+      // "Delete all my data": back to an empty app. A silent reset, like an import.
+      const next: AppState = { ...initialAppState, importGeneration: state.importGeneration + 1 };
+      return { ...next, activeJarId: settleActiveJar(next, null) };
     }
     case 'RECORD_DESK_COUNT': {
       if (state.hauntSpeed !== 1 || state.deskCount === action.count) return state;

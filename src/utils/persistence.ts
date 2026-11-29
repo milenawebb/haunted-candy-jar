@@ -119,6 +119,25 @@ export function loadAll(): LoadResult {
   return { data: { ...migrateV1([]), candies: sampleCandies(Date.now()) }, canSave: true, warning: null };
 }
 
+/** Every key the app owns. "Delete all my data" removes each one (Req 12.6). */
+export const ALL_KEYS = [DATA_KEY, TASKS_KEY, SOUND_KEY, SEEN_INTRO_KEY, ACTIVE_JAR_KEY] as const;
+/**
+ * Removes every stored key. Returns false if storage could not be cleared.
+ * After a clean wipe there is nothing left to protect, so writes are allowed
+ * again even if this session started read-only. Never throws.
+ */
+export function deleteAllStoredData(): boolean {
+  try {
+    const storage = getStorage();
+    if (!storage) return false;
+    for (const key of ALL_KEYS) storage.removeItem(key);
+    writesEnabled = true;
+    return true;
+  } catch (err) {
+    console.error('Could not delete saved data.', err);
+    return false;
+  }
+}
 /** Writes `hcj_data`. Does nothing when the session is read-only. Never throws. */
 export function saveAll(data: DataV2): SaveOutcome {
   if (!writesEnabled) return 'disabled';

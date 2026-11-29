@@ -4,6 +4,8 @@ import { DESK_CAP_MAX, DESK_CAP_MIN, isValidDeskCap } from '../desk/selectDesk'
 import { joinData } from '../tasks/stateData'
 import { useTaskStore } from '../tasks/taskStore'
 import type { DataV2 } from '../jars/jarTypes'
+import { updateBadge } from '../desk/badge'
+import { deleteAllStoredData } from '../../utils/persistence'
 import { IMPORT_ERROR, backupFilename, downloadJson, parseBackup, serializeData } from '../../utils/exportImport'
 import '../help/Help.css'
 import './SettingsPanel.css'
@@ -103,6 +105,68 @@ function DeskCapControl() {
   )
 }
 
+export const DELETE_ALL_QUESTION = 'Send every candy, jar and note away for good?'
+export const DELETE_ALL_DONE = 'Poof, all gone.'
+export const DELETE_ALL_FAILED = 'Could not clear this browser. Try again.'
+/**
+ * "Delete all my data" (Req 12.6): a confirm step, then every saved key is
+ * removed, the badge is cleared and the app resets to empty. The confirm step
+ * sits inside the settings panel, so the panel's focus trap holds it. Focus
+ * starts on the safe button.
+ */
+function DeleteAllControl() {
+  const { dispatch } = useTaskStore()
+  const keepRef = useRef<HTMLButtonElement>(null)
+  const [step, setStep] = useState<'idle' | 'confirm' | 'done' | 'failed'>('idle')
+  useEffect(() => {
+    if (step === 'confirm') keepRef.current?.focus()
+  }, [step])
+  const wipe = () => {
+    if (!deleteAllStoredData()) {
+      setStep('failed')
+      return
+    }
+    updateBadge(0)
+    dispatch({ type: 'RESET_ALL' })
+    setStep('done')
+  }
+  return (
+    <section className="settings-panel__section" aria-label="Delete data">
+      {step !== 'confirm' && (
+        <button
+          type="button"
+          className="add-task-form__btn add-task-form__btn--ghost"
+          onClick={() => setStep('confirm')}
+        >
+          Delete all my data
+        </button>
+      )}
+      {step === 'confirm' && (
+        <div className="settings-panel__confirm" role="group" aria-label="Confirm delete">
+          <p className="settings-panel__note">{DELETE_ALL_QUESTION}</p>
+          <div className="settings-panel__row">
+            <button ref={keepRef} type="button" className="add-task-form__btn" onClick={() => setStep('idle')}>
+              Keep my data
+            </button>
+            <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={wipe}>
+              Delete it all
+            </button>
+          </div>
+        </div>
+      )}
+      {step === 'done' && (
+        <p role="status" className="settings-panel__ok">
+          {DELETE_ALL_DONE}
+        </p>
+      )}
+      {step === 'failed' && (
+        <p role="alert" className="settings-panel__error">
+          {DELETE_ALL_FAILED}
+        </p>
+      )}
+    </section>
+  )
+}
 type ImportStep = { kind: 'idle' } | { kind: 'error' } | { kind: 'confirm'; data: DataV2 } | { kind: 'done' }
 
 function Body({ onClose, headingId }: { onClose: () => void; headingId: string }) {
@@ -198,6 +262,7 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
           </p>
         )}
       </section>
+      <DeleteAllControl />
       <div className="help-panel__actions">
         <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={onClose}>
           Close

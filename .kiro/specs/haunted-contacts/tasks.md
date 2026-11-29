@@ -337,7 +337,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
   - Edit `src/features/help/IntroGuide.tsx` and `HowItWorks.tsx`: explain Persons, the Desk, Reached out, Jars, the Shelf; short, playful, spooky-cute, no em dashes
   - _Requirements: 13.1, 13.2_
 
-- [ ] 45. Implement "Delete all my data"
+- [x] 45. Implement "Delete all my data"
   - Add a button in `SettingsPanel.tsx` (create the minimal panel from task 16 if still missing) opening a confirm dialog with a focus trap and two buttons; on confirm remove `hcj_data`, `hcj_tasks`, `hcj_sound`, `hcj_seen_intro`, clear the badge, and reset state with a `RESET_ALL` action; copy stays friendly ("Poof, all gone")
   - _Requirements: 12.6_
 
