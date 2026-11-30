@@ -31,7 +31,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - `Jar.shared`, `addedBy` and `assignedTo` on both candy kinds; zod schemas; export drops `shared`; load clears a marker without credentials; reducer actions `MARK_SHARED`, `ADD_SHARED_JAR`, `APPLY_REMOTE`, `STAMP_SHARED`, `UNSHARE_JAR`, `DROP_SHARED_JAR`, `SET_SHARED_NAME`, `assignedTo` on create and edit
   - Tests: reducer, schema, backup
   - _Requirements: 3.1, 3.3, 6.4, 6.5_
-- [ ] 6. Device identity and shared storage
+- [x] 6. Device identity and shared storage
   - `src/features/shared/sharedTypes.ts`, `sharedStorage.ts` (`hcj_me`, `hcj_shared`), `ALL_KEYS`
   - Tests: storage, colors, initials
   - _Requirements: 2.2, 6.6_

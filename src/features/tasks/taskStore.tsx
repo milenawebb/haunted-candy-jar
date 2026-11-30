@@ -20,7 +20,8 @@ import {
   saveSoundEnabled,
   type LoadResult,
 } from '../../utils/persistence';
-import { resolveActiveJar } from '../jars/jarRules';
+import { resolveActiveJar, sanitizeSharedJars } from '../jars/jarRules';
+import { loadShared } from '../shared/sharedStorage';
 import { ALL_JARS_ID } from '../jars/jarTypes';
 import { joinData, splitData } from './stateData';
 import {
@@ -53,6 +54,9 @@ function initState(load: LoadResult | null): AppState {
   // The jar to show is settled once here and then only changes on purpose
   // (the switcher, a delete, an import), never because candies came or went.
   const saved = isDemoMode ? null : loadActiveJarId();
+  // A jar marked shared without credentials on this device is a personal jar.
+  const room = loadShared();
+  base.extra = { ...base.extra, jars: sanitizeSharedJars(base.extra.jars, (id) => room[id] !== undefined) };
   const candies = joinData(base.tasks, base.extra).candies;
   // No saved choice (a new visitor, or the sample jar) opens on "All jars".
   return { ...base, activeJarId: resolveActiveJar(base.extra.jars, candies, saved ?? ALL_JARS_ID) };

@@ -10,6 +10,10 @@ export const TASKS_KEY = 'hcj_tasks';
 export const SOUND_KEY = 'hcj_sound';
 export const SEEN_INTRO_KEY = 'hcj_seen_intro';
 export const ACTIVE_JAR_KEY = 'hcj_active_jar';
+/** The first name and color this device uses in shared jars. */
+export const ME_KEY = 'hcj_me';
+/** Room ids and member keys of the shared jars on this device. Never exported in backups. */
+export const SHARED_KEY = 'hcj_shared';
 
 function getStorage(): Storage | null {
   try {
@@ -120,7 +124,7 @@ export function loadAll(): LoadResult {
 }
 
 /** Every key the app owns. "Delete all my data" removes each one (Req 12.6). */
-export const ALL_KEYS = [DATA_KEY, TASKS_KEY, SOUND_KEY, SEEN_INTRO_KEY, ACTIVE_JAR_KEY] as const;
+export const ALL_KEYS = [DATA_KEY, TASKS_KEY, SOUND_KEY, SEEN_INTRO_KEY, ACTIVE_JAR_KEY, ME_KEY, SHARED_KEY] as const;
 /**
  * Removes every stored key. Returns false if storage could not be cleared.
  * After a clean wipe there is nothing left to protect, so writes are allowed
