@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../src/App'
 import { defaultChannel, draftRequestFor, firstNameOf } from '../../src/features/ai/draftRequest'
 import { DRAFT_COPY } from '../../src/features/ai/draftText'
-import { TEMPLATE_NOTICE, checkInText } from '../../src/features/ai/templates'
+import { MANUAL_TEMPLATE_NOTICE, TEMPLATE_NOTICE, checkInText } from '../../src/features/ai/templates'
 import { DEFAULT_JARS, DEFAULT_SETTINGS, DEFAULT_STATS } from '../../src/features/jars/jarTypes'
 import type { PersonCandy } from '../../src/features/people/personTypes'
 import { DATA_KEY } from '../../src/utils/persistence'
@@ -173,11 +173,12 @@ describe('DraftSheet', () => {
     }
   })
 
-  it('samples can still use a ready-made draft', () => {
+  it('samples can still use a ready-made draft, and the sheet says so', () => {
     seed(mina({ isSample: true }))
     render(<App />)
     openFromDesk()
     fireEvent.click(sheet().getByRole('button', { name: 'Use a ready-made draft' }))
+    expect(sheet().getByText(MANUAL_TEMPLATE_NOTICE)).toBeInTheDocument()
     expect(sheet().getByLabelText('Message')).toHaveValue(checkInText('Mina', 25, mina().notes))
     expect(fetchMock).not.toHaveBeenCalled()
   })

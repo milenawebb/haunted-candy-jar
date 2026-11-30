@@ -6,7 +6,7 @@ import { groupDraft } from './aiClient'
 import { groupRequestFor } from './draftRequest'
 import { DRAFT_COPY, GROUP_COPY } from './draftText'
 import { mailtoBatch } from './mailtoBatch'
-import { TEMPLATE_NOTICE, groupMessage } from './templates'
+import { MANUAL_TEMPLATE_NOTICE, TEMPLATE_NOTICE, groupMessage } from './templates'
 import '../forms/AddTaskForm.css'
 import '../help/Help.css'
 import './DraftSheet.css'
@@ -130,7 +130,7 @@ function Body({ groupName, people, onClose, headingId }: GroupDraftSheetProps & 
       ) : (
         <>
           <div className="draft-sheet__actions">
-            <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={() => fillTemplate(null)}>
+            <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={() => fillTemplate(MANUAL_TEMPLATE_NOTICE)}>
               Use a ready-made draft
             </button>
             <button type="button" className="add-task-form__btn" onClick={() => void write()}>

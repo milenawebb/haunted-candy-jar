@@ -10,9 +10,12 @@ import type { AiFailure } from './aiClient'
 /** The one sentence shown when a template stood in for the helper. */
 export const TEMPLATE_NOTICE: Readonly<Record<Exclude<AiFailure, 'aborted'>, string>> = {
   offline: 'You are offline, so here is a ready-made draft.',
-  limit: 'The ghosts are resting for today, so here is a ready-made draft.',
-  error: 'The helper could not answer, so here is a ready-made draft.',
+  limit: 'The helper is resting for today, here is a ready-made draft.',
+  error: 'The helper is resting, here is a ready-made draft.',
 }
+
+/** Shown when the user picks a ready-made draft on purpose, so it is never mistaken for an AI draft. */
+export const MANUAL_TEMPLATE_NOTICE = 'This is a ready-made draft. Tap Write a draft to ask the helper.'
 
 /** Small stable hash, so the variant depends only on the inputs. */
 function pick<T>(options: readonly T[], seed: string): T {

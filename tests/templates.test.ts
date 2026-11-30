@@ -1,6 +1,7 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import {
+  MANUAL_TEMPLATE_NOTICE,
   TEMPLATE_NOTICE,
   checkInEmail,
   checkInText,
@@ -52,7 +53,7 @@ describe('templates', () => {
   })
 
   it('every notice is one short sentence without em dashes', () => {
-    for (const n of Object.values(TEMPLATE_NOTICE)) {
+    for (const n of [...Object.values(TEMPLATE_NOTICE), MANUAL_TEMPLATE_NOTICE]) {
       expect(n).not.toMatch(EM_DASH)
       expect(n.split(/[.!?]\s/)).toHaveLength(1)
       expect(n.endsWith('.')).toBe(true)

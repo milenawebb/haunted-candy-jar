@@ -7,7 +7,7 @@ import { TONES, type Tone } from '../../../worker/schemas'
 import { draftMessage } from './aiClient'
 import { defaultChannel, draftRequestFor, type DraftChannel } from './draftRequest'
 import { DRAFT_COPY } from './draftText'
-import { TEMPLATE_NOTICE, checkInEmail, checkInText, daysSince } from './templates'
+import { MANUAL_TEMPLATE_NOTICE, TEMPLATE_NOTICE, checkInEmail, checkInText, daysSince } from './templates'
 import '../forms/AddTaskForm.css'
 import '../help/Help.css'
 import './DraftSheet.css'
@@ -137,7 +137,7 @@ function Body({ person, onClose, onLinkOpen, headingId }: DraftSheetProps & { he
         </div>
       ) : (
         <div className="draft-sheet__actions">
-          <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={() => fillTemplate(null)}>
+          <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={() => fillTemplate(MANUAL_TEMPLATE_NOTICE)}>
             Use a ready-made draft
           </button>
           <button type="button" className="add-task-form__btn" onClick={() => void write()}>
