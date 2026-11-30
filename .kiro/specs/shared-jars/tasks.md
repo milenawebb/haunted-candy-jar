@@ -19,7 +19,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - Create `worker/shared/protocol.ts` (limits, colors, zod schemas for members, payloads, ops, requests) and `worker/shared/merge.ts` (`revNewer`, `clampRev`, `payloadOf`, `hashPayload`)
   - Tests: properties 1, 2, 3, 10, 11
   - _Requirements: 4.6, 5.3, 5.4, 5.5, 7.4_
-- [ ] 3. Room logic (pure, storage injected)
+- [x] 3. Room logic (pure, storage injected)
   - Create `worker/shared/room.ts`: create, join, sync, admin actions, members, limits, budgets, purge
   - Tests: properties 6, 7, 8, 9, plus auth failures giving the same error
   - _Requirements: 1.4, 6.3, 6.4, 6.5, 6.7, 7.3, 7.4, 7.6_
