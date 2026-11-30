@@ -27,7 +27,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - Create `worker/rooms/index.ts` (default export plus `JarRoom` with Hibernation WebSockets), `worker/rooms/wrangler.toml`, `worker/shared/http.ts` (checks, KV limits, routing), `functions/api/shared/[[path]].ts`, the `ROOMS` binding in the root `wrangler.toml`, `Env` types
   - Tests: adapter with a fake namespace (method, origin, type, size, schema, limits, routing)
   - _Requirements: 7.1, 7.2, 7.5_
-- [ ] 5. Data model and reducer
+- [x] 5. Data model and reducer
   - `Jar.shared`, `addedBy` and `assignedTo` on both candy kinds; zod schemas; export drops `shared`; load clears a marker without credentials; reducer actions `MARK_SHARED`, `ADD_SHARED_JAR`, `APPLY_REMOTE`, `STAMP_SHARED`, `UNSHARE_JAR`, `DROP_SHARED_JAR`, `SET_SHARED_NAME`, `assignedTo` on create and edit
   - Tests: reducer, schema, backup
   - _Requirements: 3.1, 3.3, 6.4, 6.5_

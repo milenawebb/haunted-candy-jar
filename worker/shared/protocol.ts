@@ -5,6 +5,7 @@
  */
 import { z } from 'zod'
 import { ContactEntrySchema, PersonFieldsSchema } from '../../src/utils/dataSchema'
+import { MemberColorSchema, MemberNameSchema, MemberRefSchema } from '../../src/utils/memberSchema'
 import { MonsterKindSchema } from '../../src/utils/taskSchema'
 
 /* ------------------------------------------------------------- limits */
@@ -31,10 +32,8 @@ export const JOIN_PER_DAY = 60
 
 /* ------------------------------------------------------------- colors */
 
-/** The 8 member colors. The key is stored, the look is chosen on the device. */
-export const MEMBER_COLOR_KEYS = ['pumpkin', 'grape', 'slime', 'moon', 'berry', 'mist', 'candle', 'ember'] as const
-export type MemberColor = (typeof MEMBER_COLOR_KEYS)[number]
-export const MemberColorSchema = z.enum(MEMBER_COLOR_KEYS)
+export { MEMBER_COLOR_KEYS, MemberColorSchema, MemberNameSchema, MemberRefSchema } from '../../src/utils/memberSchema'
+export type { MemberColor, MemberRef } from '../../src/utils/memberSchema'
 
 /* ---------------------------------------------------------- identities */
 
@@ -44,13 +43,9 @@ const SecretSchema = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/)
 export const RoomIdSchema = z.string().regex(/^[A-Za-z0-9_-]{22}$/)
 export const TokenSchema = z.string().regex(/^[A-Za-z0-9_-]{22}$/)
 
-export const MemberNameSchema = z.string().trim().min(1).max(MEMBER_NAME_MAX)
 /** What a device sends about itself. */
 export const MemberInputSchema = z.object({ name: MemberNameSchema, color: MemberColorSchema })
 export type MemberInput = z.infer<typeof MemberInputSchema>
-/** A member as shown on candies and in lists. */
-export const MemberRefSchema = z.object({ id: IdSchema, name: MemberNameSchema, color: MemberColorSchema })
-export type MemberRef = z.infer<typeof MemberRefSchema>
 
 /* -------------------------------------------------------------- candies */
 

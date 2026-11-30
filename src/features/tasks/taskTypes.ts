@@ -1,4 +1,5 @@
 /** Pure types for tasks. Decay stage is derived, never stored on a Task. */
+import type { MemberRef } from '../../utils/memberSchema';
 
 export type DecayStage = 'Fresh' | 'Dull' | 'Spooky' | 'Haunted' | 'Cursed';
 
@@ -28,6 +29,9 @@ export interface Task {
   completedAt: number | null; // real wall-clock timestamp on completion, or null
   /** Where the user dropped this candy on the desk. Only used while it is spilled. */
   deskPos?: DeskPos;
+  /** Shared jars only: who added this candy, and who it is for. */
+  addedBy?: MemberRef;
+  assignedTo?: MemberRef;
 }
 
 export interface FocusSession {
@@ -40,12 +44,16 @@ export interface CreateTaskInput {
   title: string;
   dueDate: number | null;
   monster: MonsterKind | null; // null means auto-assign via taskIdToMonster(id)
+  /** Shared jars only: who the candy is for. Ignored in a personal jar. */
+  assignedTo?: MemberRef;
 }
 
 export interface EditTaskInput {
   title: string;
   dueDate: number | null;
   monster: MonsterKind;
+  /** Shared jars only: a member sets it, null clears it, undefined leaves it. */
+  assignedTo?: MemberRef | null;
 }
 
 /** Ascending severity order. */

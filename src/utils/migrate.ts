@@ -47,8 +47,20 @@ export function parseStored(raw: unknown): ParsedStored {
 }
 
 /** Serializes the v2 document for export. */
+/** A backup holds shared jars as personal jars: the marker (and so any link to a room) is dropped. */
+function withoutSharedMarkers(data: DataV2): DataV2 {
+  if (!data.jars.some((j) => j.shared)) return data;
+  return {
+    ...data,
+    jars: data.jars.map((j) => {
+      const { shared: _shared, ...personal } = j;
+      void _shared;
+      return personal;
+    }),
+  };
+}
 export function toExport(data: DataV2): string {
-  return JSON.stringify(data);
+  return JSON.stringify(withoutSharedMarkers(data));
 }
 
 /** Parses an imported file. Accepts a v1 array or a v2 object. Throws a descriptive Error. */
@@ -61,5 +73,6 @@ export function fromImport(raw: string): DataV2 {
     throw new Error(`Could not read file as JSON: ${reason}`);
   }
   const stored = parseStored(parsed);
-  return stored.version === 1 ? migrateV1(stored.tasks) : stored.data;
+  // A restored backup never revives a link to a room: its jars come back personal.
+  return stored.version === 1 ? migrateV1(stored.tasks) : withoutSharedMarkers(stored.data);
 }

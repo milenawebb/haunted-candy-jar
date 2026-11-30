@@ -13,12 +13,20 @@ export const DEFAULT_JAR_IDS = {
 /** The "All jars" view: a switcher choice, never a real jar (no candy has this jarId). */
 export const ALL_JARS_ID = 'all-jars';
 
+/** Marks a jar as shared. The secrets (member key, link token) live in `hcj_shared`, never here. */
+export interface SharedRef {
+  roomId: string;
+  role: 'owner' | 'member';
+  /** The sample "Family chores" jar: looks shared, never contacts the server. */
+  sample?: true;
+}
 export interface Jar {
   id: string;
   name: string;
   defaultRhythm: Rhythm | null;
   order: number;
   monster?: MonsterKind;
+  shared?: SharedRef;
 }
 
 export type LastContactType = 'call' | 'text' | 'email' | 'other';

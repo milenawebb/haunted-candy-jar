@@ -12,10 +12,22 @@ import {
 } from '../people/personTypes';
 import { isValidDeskCap, startOfNextLocalDay } from '../desk/selectDesk';
 import { recordContact } from '../stats/streak';
-import { ALL_JARS_ID, type DataV2, type Jar, type Settings, type Stats } from '../jars/jarTypes';
+import { ALL_JARS_ID, DEFAULT_JAR_IDS, type DataV2, type Jar, type Settings, type Stats } from '../jars/jarTypes';
+import type { MemberRef } from '../../utils/memberSchema';
+import type { SharedCandy } from '../../../worker/shared/protocol';
 import { createTask } from './createTask';
+import {
+  addSharedJar,
+  applyRemote,
+  dropSharedJar,
+  markShared,
+  setSharedName,
+  stampShared,
+  stripStamps,
+  unshareJar,
+} from './sharedReducer';
 import { emptyExtra, joinData, splitData, taskJarIdOf, type StateExtra } from './stateData';
-import { createJar, deleteJar, renameJar, reorderJars, resolveActiveJar, setJarRhythm } from '../jars/jarRules';
+import { createJar, deleteJar, densify, renameJar, reorderJars, resolveActiveJar, setJarRhythm } from '../jars/jarRules';
 import type {
   CreateTaskInput,
   DeskPos,
@@ -150,6 +162,8 @@ export type AppAction =
       now: number;
       /** An optional "Last contacted" date: becomes Last_Contact, with one history entry. Ignored when after `now`. */
       lastContact?: BackdatedContact;
+      /** Shared jars only: who the person is for. */
+      assignedTo?: MemberRef;
     }
   /** Imported people (from the AI import or the local fallback), confirmed in one go. */
   | {
@@ -165,6 +179,8 @@ export type AppAction =
       monster?: MonsterKind;
       /** A newer "Last contacted" date from the Edit form. `now` guards against a future date. */
       lastContact?: BackdatedContact & { now: number };
+      /** Shared jars only: a member sets who it is for, null clears it, undefined leaves it. */
+      assignedTo?: MemberRef | null;
     }
   | {
       type: 'LOG_CONTACT';
@@ -209,7 +225,22 @@ export type AppAction =
   /** Wipes every candy, jar, setting and stat back to an empty app. */
   | { type: 'RESET_ALL' }
   /** Notes how many Persons wait on the desk. Ignored while Haunt Speed is above 1. */
-  | { type: 'RECORD_DESK_COUNT'; count: number };
+  | { type: 'RECORD_DESK_COUNT'; count: number }
+  /* Shared jars. The sync engine and the share and join flows dispatch these. */
+  /** The owner's jar is now shared in room `roomId`. Its candies are stamped as added by `by`. */
+  | { type: 'MARK_SHARED'; jarId: string; roomId: string; by: MemberRef }
+  /** A jar joined from a link. Shown right away. */
+  | { type: 'ADD_SHARED_JAR'; id: string; name: string; roomId: string }
+  /** Changes from the server for one shared jar. */
+  | { type: 'APPLY_REMOTE'; jarId: string; upserts: SharedCandy[]; removals: string[] }
+  /** Stamps `addedBy` on candies of a shared jar that have none. */
+  | { type: 'STAMP_SHARED'; jarId: string; by: MemberRef }
+  /** Stop sharing, owner side: the jar becomes personal. */
+  | { type: 'UNSHARE_JAR'; jarId: string }
+  /** The jar leaves this device (left, removed, or stopped by its owner). */
+  | { type: 'DROP_SHARED_JAR'; jarId: string }
+  /** The owner renamed the shared jar. */
+  | { type: 'SET_SHARED_NAME'; jarId: string; name: string };
 
 export const initialAppState: AppState = {
   tasks: [],
@@ -262,6 +293,16 @@ function withPersons(state: AppState, persons: PersonCandy[]): AppState {
   return { ...state, extra: { ...state.extra, persons } };
 }
 
+/** Sets, clears (null) or keeps (undefined) who a candy is for. */
+function applyFor<T extends { assignedTo?: MemberRef }>(candy: T, assignedTo: MemberRef | null | undefined): T {
+  if (assignedTo === undefined) return candy;
+  if (assignedTo === null) {
+    const { assignedTo: _drop, ...rest } = candy;
+    void _drop;
+    return rest as T;
+  }
+  return { ...candy, assignedTo };
+}
 /** Replaces one Person by id, or returns the same state if it is missing. */
 function updatePerson(
   state: AppState,
@@ -346,9 +387,13 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       // A new candy lands in the jar being looked at.
       const wanted = action.jarId ?? state.activeJarId;
       const jarId = wanted && state.extra.jars.some((j) => j.id === wanted) ? wanted : null;
+      // "For" only means something in a shared jar.
+      const targetJar = state.extra.jars.find((j) => j.id === (jarId ?? DEFAULT_JAR_IDS.todos));
+      const created: Task =
+        targetJar?.shared && action.payload.assignedTo ? { ...task, assignedTo: action.payload.assignedTo } : task;
       return {
         ...state,
-        tasks: [...state.tasks, task],
+        tasks: [...state.tasks, created],
         extra: jarId
           ? { ...state.extra, taskJarIds: { ...state.extra.taskJarIds, [task.id]: jarId } }
           : state.extra,
@@ -357,7 +402,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'CREATE_PERSON': {
       if (!state.extra.jars.some((j) => j.id === action.jarId)) return state;
       const person = newPerson(state, action, action.jarId, action.now);
-      return person ? withPersons(state, [...state.extra.persons, person]) : state;
+      if (!person) return state;
+      const inShared = state.extra.jars.some((j) => j.id === action.jarId && j.shared);
+      const created: PersonCandy = inShared && action.assignedTo ? { ...person, assignedTo: action.assignedTo } : person;
+      return withPersons(state, [...state.extra.persons, created]);
     }
     case 'IMPORT_PEOPLE': {
       // One confirm, many people, all into one jar. Invalid or duplicate rows are skipped.
@@ -378,7 +426,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       const contact = action.lastContact;
       const base = contact ? commitPending(state) : state; // a stale contact undo must not overwrite it
       return updatePerson(base, action.id, (p) => {
-        const edited = { ...p, ...v.value, monster: action.monster ?? p.monster };
+        const edited = { ...applyFor(p, action.assignedTo), ...v.value, monster: action.monster ?? p.monster };
         if (!contact || !validBackdate(contact, contact.now)) return edited;
         // Only a newer date can become Last_Contact; an older one is ignored.
         if (p.lastContactAt !== null && contact.at <= p.lastContactAt) return edited;
@@ -506,22 +554,39 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     }
     case 'MOVE_CANDY': {
       // Unknown jar or unknown candy: no change. Only the jar changes, nothing else.
-      if (!state.extra.jars.some((j) => j.id === action.jarId)) return state;
+      const target = state.extra.jars.find((j) => j.id === action.jarId);
+      if (!target) return state;
+      // Leaving a shared jar for a personal one drops the bubbles; a move into a shared jar is stamped by the sync engine.
+      const tidy = (s: AppState) => (target.shared ? s : stripStamps(s, action.id));
       const person = state.extra.persons.find((p) => p.id === action.id);
       if (person) {
         if (person.jarId === action.jarId) return state;
-        return updatePerson(state, action.id, (p) => ({ ...p, jarId: action.jarId }));
+        return tidy(updatePerson(state, action.id, (p) => ({ ...p, jarId: action.jarId })));
       }
       if (!state.tasks.some((t) => t.id === action.id)) return state;
       if (taskJarIdOf(state.extra, action.id) === action.jarId) return state;
-      return {
+      return tidy({
         ...state,
         extra: {
           ...state.extra,
           taskJarIds: { ...state.extra.taskJarIds, [action.id]: action.jarId },
         },
-      };
+      });
     }
+    case 'MARK_SHARED':
+      return markShared(state, action.jarId, action.roomId, action.by);
+    case 'ADD_SHARED_JAR':
+      return addSharedJar(state, action.id, action.name, action.roomId);
+    case 'APPLY_REMOTE':
+      return applyRemote(state, action.jarId, action.upserts, action.removals);
+    case 'STAMP_SHARED':
+      return stampShared(state, action.jarId, action.by);
+    case 'UNSHARE_JAR':
+      return unshareJar(state, action.jarId);
+    case 'DROP_SHARED_JAR':
+      return dropSharedJar(state, action.jarId);
+    case 'SET_SHARED_NAME':
+      return setSharedName(state, action.jarId, action.name);
     case 'COMPLETE_TASK':
       return completeTask(state, action.taskId, action.now ?? Date.now());
     case 'DELETE_TASK': {
@@ -549,7 +614,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         tasks: state.tasks.map((t) =>
           t.id === action.taskId
             ? {
-                ...t,
+                ...applyFor(t, action.payload.assignedTo),
                 title,
                 dueDate: action.payload.dueDate,
                 monster: action.payload.monster,
@@ -683,10 +748,13 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       const taskJarIds = Object.fromEntries(
         Object.entries(state.extra.taskJarIds).filter(([id]) => ids.has(id)),
       );
+      // The sample shared jar ("Family chores") goes with its candies.
+      const sampleJarIds = new Set(state.extra.jars.filter((j) => j.shared?.sample).map((j) => j.id));
+      const jars = sampleJarIds.size > 0 ? densify(state.extra.jars.filter((j) => !sampleJarIds.has(j.id))) : state.extra.jars;
       const next: AppState = {
         ...state,
         tasks,
-        extra: { ...state.extra, persons, taskJarIds },
+        extra: { ...state.extra, jars: jars.length > 0 ? jars : state.extra.jars, persons, taskJarIds },
         selectedTaskId:
           state.selectedTaskId && ids.has(state.selectedTaskId)
             ? state.selectedTaskId

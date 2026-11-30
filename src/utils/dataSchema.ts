@@ -1,5 +1,6 @@
 /** Pure Zod schemas for the version 2 data document (candies, jars, settings, stats). */
 import { z } from 'zod';
+import { MemberRefSchema } from './memberSchema';
 import { MonsterKindSchema, TaskSchema } from './taskSchema';
 import {
   DATE_LABEL_MAX,
@@ -86,6 +87,8 @@ export const PersonCandySchema = PersonFieldsSchema.extend({
   lastContactAt: z.number().finite().nullable(),
   snoozedUntil: z.number().finite().nullable(),
   history: z.array(ContactEntrySchema).max(HISTORY_LIMIT),
+  addedBy: MemberRefSchema.optional(),
+  assignedTo: MemberRefSchema.optional(),
 });
 
 export const CandySchema = z.discriminatedUnion('kind', [TaskCandySchema, PersonCandySchema]);
@@ -96,6 +99,13 @@ export const JarSchema = z.object({
   defaultRhythm: RhythmSchema.nullable(),
   order: z.number().int(),
   monster: MonsterKindSchema.optional(),
+  shared: z
+    .object({
+      roomId: z.string().min(1).max(80),
+      role: z.enum(['owner', 'member']),
+      sample: z.literal(true).optional(),
+    })
+    .optional(),
 });
 
 export const SettingsSchema = z.object({

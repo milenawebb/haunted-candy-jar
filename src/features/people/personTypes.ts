@@ -1,4 +1,5 @@
 /** Pure types and input validation for Persons. No side effects, no clock. */
+import type { MemberRef } from '../../utils/memberSchema';
 import type { DeskPos, MonsterKind } from '../tasks/taskTypes';
 
 export type RhythmUnit = 'day' | 'week' | 'month';
@@ -67,6 +68,9 @@ export interface PersonCandy {
   snoozedUntil: number | null;
   /** Stored oldest first, shown newest first, at most HISTORY_LIMIT. */
   history: ContactEntry[];
+  /** Shared jars only: who added this Person, and who it is for. */
+  addedBy?: MemberRef;
+  assignedTo?: MemberRef;
 }
 
 /** The editable fields of a Person, as entered in the form. */

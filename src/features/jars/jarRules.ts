@@ -44,6 +44,19 @@ function validRhythmOrNull(r: Rhythm | null): boolean {
   return r === null || isValidRhythm(r);
 }
 
+/**
+ * Jars whose shared marker has no credentials on this device (storage cleared, a
+ * restored backup, another browser) are personal jars. The sample jar needs none.
+ */
+export function sanitizeSharedJars(jars: readonly Jar[], hasCredentials: (jarId: string) => boolean): Jar[] {
+  return jars.map((j) => {
+    if (!j.shared || j.shared.sample || hasCredentials(j.id)) return j;
+    const { shared: _shared, ...personal } = j;
+    void _shared;
+    return personal;
+  });
+}
+
 /** True when a candy of jar `jarId` belongs in the view `shown` ("All jars" holds every candy). */
 export function isInShownJar(jarId: string, shown: string | null): boolean {
   return shown === ALL_JARS_ID || jarId === shown;
@@ -100,7 +113,9 @@ export function deleteBlocker(
   id: string,
   moveTo?: string,
 ): string | null {
-  if (!jars.some((j) => j.id === id)) return 'That jar is gone.';
+  const jar = jars.find((j) => j.id === id);
+  if (!jar) return 'That jar is gone.';
+  if (jar.shared) return jar.shared.role === 'owner' ? 'Stop sharing it first.' : 'Leave it first.';
   if (jars.length <= 1) return 'Keep at least one jar.';
   if (moveTo !== undefined) {
     if (moveTo === id || !jars.some((j) => j.id === moveTo)) return 'Pick another jar for its candies.';

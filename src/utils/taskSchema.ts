@@ -1,6 +1,7 @@
 /** Pure Zod schemas for Task validation (used by import and persistence). */
 import { z } from 'zod';
 import type { Task } from '../features/tasks/taskTypes';
+import { MemberRefSchema } from './memberSchema';
 
 export const MonsterKindSchema = z.enum([
   'pumpkin',
@@ -29,6 +30,8 @@ export const TaskSchema = z.object({
   createdAt: z.number().finite(),
   completedAt: z.number().finite().nullable(),
   deskPos: DeskPosSchema.optional(),
+  addedBy: MemberRefSchema.optional(),
+  assignedTo: MemberRefSchema.optional(),
 });
 
 export const PersistedTaskListSchema = z.array(TaskSchema);
