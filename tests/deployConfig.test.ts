@@ -28,6 +28,29 @@ describe('deploy config', () => {
     expect(vite).toMatch(/url\.pathname\.startsWith\('\/api\/'\), handler: 'NetworkOnly'/)
   })
 
+  it('npm run deploy builds, tests, deploys the rooms Worker, then Pages, in that order (Requirements 7.1, 7.7)', () => {
+    const scripts = (JSON.parse(read('package.json')) as { scripts: Record<string, string> }).scripts
+    expect(scripts['deploy:rooms']).toBe('wrangler deploy --config worker/rooms/wrangler.toml')
+    const steps = scripts.deploy!.split(' && ')
+    expect(steps).toEqual([
+      'npm run build',
+      'npm run test:run',
+      'npm run deploy:rooms',
+      'wrangler pages deploy dist --project-name haunted-candy-jar --branch main',
+    ])
+  })
+
+  it('the rooms Worker is SQLite-backed, has no public route, and the Pages binding points at it', () => {
+    const rooms = read('worker/rooms/wrangler.toml')
+    expect(rooms).toContain('name = "haunted-candy-jar-rooms"')
+    expect(rooms).toContain('new_sqlite_classes = ["JarRoom"]')
+    expect(rooms).toContain('workers_dev = false')
+    expect(rooms).not.toMatch(/^\s*routes?\s*=/m)
+    expect(rooms).not.toMatch(/secret\s*=|api[_-]?token|account_id\s*=/i)
+    const pages = read('wrangler.toml')
+    expect(pages).toMatch(/\[\[durable_objects\.bindings\]\]\s*\nname = "ROOMS"\s*\nclass_name = "JarRoom"\s*\nscript_name = "haunted-candy-jar-rooms"/)
+  })
+
   it('wrangler.toml binds AI and the RATE KV and holds no secret', () => {
     const toml = read('wrangler.toml')
     expect(toml).toMatch(/\[ai\]\s*\nbinding = "AI"/)

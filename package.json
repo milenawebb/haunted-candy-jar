@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest --run",
-    "deploy": "npm run build && npm run test:run && npx wrangler pages deploy dist --project-name haunted-candy-jar --branch main",
+    "deploy:rooms": "wrangler deploy --config worker/rooms/wrangler.toml",
+    "deploy": "npm run build && npm run test:run && npm run deploy:rooms && wrangler pages deploy dist --project-name haunted-candy-jar --branch main",
     "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
