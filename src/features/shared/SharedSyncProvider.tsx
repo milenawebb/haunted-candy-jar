@@ -36,6 +36,10 @@ export interface SharedSync {
   setMe(me: MemberInput): void
   /** Starts syncing a jar this device just shared or joined. */
   adopt(jarId: string, entry: SharedEntry, meta: RoomMeta): void
+  /** Changes saved facts of a jar's entry (the invite token after "Make a new link", for example). */
+  patchEntry(jarId: string, patch: Partial<SharedEntry>): void
+  /** Changes the room facts shown (an owner's change shows right away, before the room's next message). */
+  patchMeta(jarId: string, patch: Partial<RoomMeta>): void
   /** Leaves the room (a member) or stops sharing (the owner). */
   leave(jarId: string): Promise<{ ok: true } | { ok: false; reason: ApiFailure }>
   notices: GoneNotice[]
@@ -227,6 +231,18 @@ export function SharedSyncProvider({
     [writeEntries],
   )
 
+  const patchEntry = useCallback<SharedSync['patchEntry']>(
+    (jarId, patch) => {
+      const cur = entriesRef.current[jarId]
+      if (cur) writeEntries({ ...entriesRef.current, [jarId]: { ...cur, ...patch } })
+    },
+    [writeEntries],
+  )
+
+  const patchMeta = useCallback<SharedSync['patchMeta']>((jarId, patch) => {
+    setMeta((all) => (all[jarId] ? { ...all, [jarId]: { ...all[jarId]!, ...patch } } : all))
+  }, [])
+
   const leave = useCallback<SharedSync['leave']>(
     async (jarId) => {
       const entry = entriesRef.current[jarId]
@@ -253,8 +269,8 @@ export function SharedSyncProvider({
   }, [])
 
   const value = useMemo<SharedSync>(
-    () => ({ entries, status, meta, me, setMe, adopt, leave, notices, dismissNotice, subscribe, transport }),
-    [entries, status, meta, me, setMe, adopt, leave, notices, dismissNotice, subscribe, transport],
+    () => ({ entries, status, meta, me, setMe, adopt, patchEntry, patchMeta, leave, notices, dismissNotice, subscribe, transport }),
+    [entries, status, meta, me, setMe, adopt, patchEntry, patchMeta, leave, notices, dismissNotice, subscribe, transport],
   )
   return <SharedSyncContext.Provider value={value}>{children}</SharedSyncContext.Provider>
 }
@@ -266,6 +282,8 @@ const NOOP_SYNC: SharedSync = {
   me: null,
   setMe: () => undefined,
   adopt: () => undefined,
+  patchEntry: () => undefined,
+  patchMeta: () => undefined,
   leave: async () => ({ ok: true }),
   notices: [],
   dismissNotice: () => undefined,

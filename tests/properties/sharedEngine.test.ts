@@ -91,6 +91,12 @@ class FakeTransport implements Transport {
   /** When set, every sync answers with this failure. */
   forced: ApiResult<never> | null = null
   constructor(private room: RoomLogic) {}
+  async create(): Promise<never> {
+    throw new Error('not used')
+  }
+  async join(): Promise<never> {
+    throw new Error('not used')
+  }
   async sync(req: SyncRequest): Promise<ApiResult<SharedState>> {
     this.syncCalls++
     if (this.forced) return this.forced

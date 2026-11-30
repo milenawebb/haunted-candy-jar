@@ -43,7 +43,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - `sharedApi.ts`, `SharedSyncProvider.tsx` (connections, WebSocket, polling, backoff, presence, status, push on change, apply, leave and drop handling)
   - Tests: engine with a fake transport (push, receive, offline, reconnect, removed, stopped)
   - _Requirements: 4.1, 4.2, 4.3, 5.1, 5.2_
-- [ ] 9. Share UI
+- [x] 9. Share UI
   - `SharedJarPanel.tsx` (Share, link, QR, Copy, new link, members, rename, remove, stop, leave), Jar options button, Manage jars button, `qr.ts`
   - Tests: UI states and owner-only controls
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.6, 1.7, 6.1, 6.2, 6.5, 6.7_

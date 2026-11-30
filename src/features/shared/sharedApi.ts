@@ -39,6 +39,8 @@ export interface SocketLike {
 
 /** What the sync engine needs from the network. */
 export interface Transport {
+  create(req: CreateRequest): Promise<ApiResult<CreateAnswer>>
+  join(req: JoinRequest): Promise<ApiResult<JoinAnswer>>
   sync(req: SyncRequest): Promise<ApiResult<SharedState>>
   admin(req: AdminRequest): Promise<ApiResult<AdminAnswer>>
   /** Opens the live socket for a room, or null when WebSockets are not available. */
@@ -101,6 +103,8 @@ export function socketUrl(location: { protocol: string; host: string }, roomId: 
 
 /** The real network. */
 export const browserTransport: Transport = {
+  create: createRoom,
+  join: joinRoom,
   sync: syncRoom,
   admin: adminRoom,
   openSocket(roomId) {

@@ -11,6 +11,7 @@ import { ContextMenu } from './features/contextMenu/ContextMenu'
 import { UndoToast } from './features/undo/UndoToast'
 import { AnnounceProvider } from './features/undo/announce'
 import { SharedSyncProvider } from './features/shared/SharedSyncProvider'
+import { SharedJarPanel } from './features/shared/SharedJarPanel'
 import { AddTaskForm } from './features/forms/AddTaskForm'
 import { EditTaskForm } from './features/forms/EditTaskForm'
 import { HelpButton } from './features/help/HelpButton'
@@ -89,6 +90,13 @@ function App() {
     setJarsOpen(false)
     setImportOpen(true)
   }, [])
+  // Share and member controls of one jar. Opening it from Manage jars closes that dialog.
+  const [optionsJar, setOptionsJar] = useState<string | null>(null)
+  const closeOptions = useCallback(() => setOptionsJar(null), [])
+  const openOptionsFromJars = useCallback((jarId: string) => {
+    setJarsOpen(false)
+    setOptionsJar(jarId)
+  }, [])
   // The Shelf, with the filters it opens with. The key remounts it for a fresh start.
   const [shelf, setShelf] = useState<{ key: number; filter: Partial<ShelfFilter> } | null>(null)
   const openShelf = useCallback(() => setShelf((s) => ({ key: (s?.key ?? 0) + 1, filter: {} })), [])
@@ -120,7 +128,7 @@ function App() {
           <StatsLine />
           <BadgeSync />
           <JarSearch />
-          <JarSwitcher onManage={() => setJarsOpen(true)} />
+          <JarSwitcher onManage={() => setJarsOpen(true)} onOptions={setOptionsJar} />
           {mobile ? (
             <MobileMenu
               onShelf={openShelf}
@@ -150,7 +158,8 @@ function App() {
           {addOpen && <AddTaskForm onClose={closeAdd} onImport={openImportFromAdd} />}
           {editing && <EditTaskForm key={editing.id} task={editing} onClose={closeEdit} />}
           {settingsOpen && <SettingsPanel onClose={closeSettings} />}
-          {jarsOpen && <JarManager onClose={closeJars} onImport={openImportFromJars} />}
+          {jarsOpen && <JarManager onClose={closeJars} onImport={openImportFromJars} onShare={openOptionsFromJars} />}
+          {optionsJar && <SharedJarPanel jarId={optionsJar} onClose={closeOptions} />}
           {importOpen && <ImportPreview onClose={closeImport} />}
           {helpOpen && <HowItWorks onClose={closeHelp} onShowIntro={showIntroAgain} />}
           {introOpen && <IntroGuide onClose={closeIntro} />}

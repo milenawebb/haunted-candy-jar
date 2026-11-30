@@ -24,6 +24,7 @@ function JarRow({
   jars,
   count,
   onMove,
+  onShare,
   dragHandlers,
 }: {
   jar: Jar
@@ -32,6 +33,7 @@ function JarRow({
   jars: Jar[]
   count: number
   onMove: (delta: -1 | 1) => void
+  onShare?: () => void
   dragHandlers: {
     draggable: boolean
     onDragStart: (e: DragEvent<HTMLLIElement>) => void
@@ -178,6 +180,17 @@ function JarRow({
           >
             Down
           </button>
+          {onShare && (
+            <button
+              type="button"
+              className="add-task-form__btn add-task-form__btn--ghost jar-manager__small"
+              aria-label={jar.shared ? `Sharing options for ${jar.name}` : `Share ${jar.name}`}
+              aria-haspopup="dialog"
+              onClick={onShare}
+            >
+              {jar.shared ? 'Sharing' : 'Share this jar'}
+            </button>
+          )}
           {count > 0 && others.length > 0 && (
             <select
               className="add-task-form__input add-task-form__select jar-manager__move"
@@ -215,7 +228,17 @@ function JarRow({
   )
 }
 
-function Body({ onClose, headingId, onImport }: { onClose: () => void; headingId: string; onImport?: () => void }) {
+function Body({
+  onClose,
+  headingId,
+  onImport,
+  onShare,
+}: {
+  onClose: () => void
+  headingId: string
+  onImport?: () => void
+  onShare?: (jarId: string) => void
+}) {
   const { state, dispatch } = useTaskStore()
   const id = useId()
   const jars = jarsInOrder(state.extra.jars)
@@ -273,6 +296,7 @@ function Body({ onClose, headingId, onImport }: { onClose: () => void; headingId
             jars={jars}
             count={countInJar(candies, jar.id)}
             onMove={(d) => move(jar.id, d)}
+            onShare={onShare ? () => onShare(jar.id) : undefined}
             dragHandlers={{
               draggable: true,
               onDragStart: (e) => {
@@ -341,10 +365,18 @@ function Body({ onClose, headingId, onImport }: { onClose: () => void; headingId
  *
  * Validates: Requirements 6.3, 6.4, 6.5, 6.6, 13.3, 13.4
  */
-export function JarManager({ onClose, onImport }: { onClose: () => void; onImport?: () => void }) {
+export function JarManager({
+  onClose,
+  onImport,
+  onShare,
+}: {
+  onClose: () => void
+  onImport?: () => void
+  onShare?: (jarId: string) => void
+}) {
   return (
     <FormFrame onClose={onClose}>
-      {(headingId) => <Body onClose={onClose} headingId={headingId} onImport={onImport} />}
+      {(headingId) => <Body onClose={onClose} headingId={headingId} onImport={onImport} onShare={onShare} />}
     </FormFrame>
   )
 }

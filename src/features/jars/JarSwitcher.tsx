@@ -22,9 +22,9 @@ export const ALL_JARS_LABEL = 'All jars'
  *
  * Validates: Requirements 6.7, 13.3
  */
-export function JarSwitcher({ onManage }: { onManage: () => void }) {
+export function JarSwitcher({ onManage, onOptions }: { onManage: () => void; onOptions?: (jarId: string) => void }) {
   const mobile = useIsMobile()
-  return mobile ? <JarDropdown /> : <JarTabs onManage={onManage} />
+  return mobile ? <JarDropdown onOptions={onOptions} /> : <JarTabs onManage={onManage} onOptions={onOptions} />
 }
 
 function useChoices() {
@@ -35,7 +35,7 @@ function useChoices() {
   return { active, choices, select }
 }
 
-function JarTabs({ onManage }: { onManage: () => void }) {
+function JarTabs({ onManage, onOptions }: { onManage: () => void; onOptions?: (jarId: string) => void }) {
   const { active, choices, select } = useChoices()
   return (
     <nav className="jar-switcher" aria-label="Jars">
@@ -51,6 +51,16 @@ function JarTabs({ onManage }: { onManage: () => void }) {
             {j.name}
           </button>
         ))}
+        {onOptions && active && active !== ALL_JARS_ID && (
+          <button
+            type="button"
+            className="jar-switcher__tab jar-switcher__manage"
+            aria-haspopup="dialog"
+            onClick={() => onOptions(active)}
+          >
+            Jar options
+          </button>
+        )}
         <button
           type="button"
           className="jar-switcher__tab jar-switcher__manage"
@@ -64,7 +74,7 @@ function JarTabs({ onManage }: { onManage: () => void }) {
   )
 }
 
-function JarDropdown() {
+function JarDropdown({ onOptions }: { onOptions?: (jarId: string) => void }) {
   const { active, choices, select } = useChoices()
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -123,6 +133,20 @@ function JarDropdown() {
                 {j.name}
               </button>
             ))}
+            {onOptions && active && active !== ALL_JARS_ID && (
+              <button
+                type="button"
+                className="jar-dropdown__option"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setOpen(false)
+                  onOptions(active)
+                }}
+              >
+                <span className="jar-dropdown__tick" aria-hidden="true" />
+                Jar options
+              </button>
+            )}
           </div>
         )}
       </div>
