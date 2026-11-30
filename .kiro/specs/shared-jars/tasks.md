@@ -74,6 +74,6 @@ Order: steering docs, then pure protocol and room logic with property tests, the
 - [x] 16. Deploy scripts and the Cloudflare rollout
   - `deploy:rooms`, updated `deploy`, deploy the Worker and Pages
   - _Requirements: 7.1, 7.7_
-- [ ] 17. Two tab check on the live site, final report
+- [x] 17. Two tab check on the live site, final report
   - Chrome DevTools, two isolated tabs: create, join, add, reach out, appears on the other tab
   - _Requirements: 4.1, 4.4_
