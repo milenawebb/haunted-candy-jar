@@ -66,3 +66,7 @@ The app makes no calls to any external API, CDN, or backend service after the in
 ## File writing
 
 Never create or edit files with shell commands (heredocs, echo, printf, cat >). Always use the built-in file editing tools. Shell writes have corrupted files in this project twice.
+
+## Commits
+
+Never commit changes you did not make in this session. At the start of a session, check `git status`. If the working tree has uncommitted changes, stop and ask the user what to do with them before editing, committing or deploying anything. (Uncommitted changes from outside the session were once committed and pushed by mistake, which silently removed two fixes from `main`.)

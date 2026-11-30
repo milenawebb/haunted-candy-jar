@@ -172,6 +172,20 @@ describe('Focus mode', () => {
     expect(candy('t1').getAttribute('transform')).toBe(before)
   })
 
+  it('with the desk following the shown jar, the focused candy stays on the focus spot in any view', () => {
+    seed([chore('t1', 'Write the essay'), chore('t2', 'Sweep'), chore('c1', 'Client chore', { jarId: 'jar-clients' })])
+    render(<App />)
+    startFocus('t1')
+    const tabs = within(screen.getByRole('group', { name: 'Show jar' }))
+    for (const name of ['Clients', 'All jars', 'Friends']) {
+      // The header is dimmed for the eye; the switch itself still works from the keyboard and tests.
+      act(() => tabs.getByRole('button', { name }).click())
+      expect(candyGroup('t1').getAttribute('data-zone')).toBe('desk')
+      expect(candy('t1').getAttribute('transform')).toBe(`translate(${FOCUS_SPOT.x} ${FOCUS_SPOT.y})`)
+      expect(screen.getByTestId('candle-timer')).toBeInTheDocument()
+    }
+  })
+
   it('one focus at a time: no other candy can be opened while focusing', () => {
     seed()
     render(<App />)
