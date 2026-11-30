@@ -1,0 +1,98 @@
+/* Top right, the one header button on mobile. The sheet opens below it, away from the jar. */
+.mobile-menu__button {
+  position: fixed;
+  top: var(--header-top);
+  right: var(--header-edge);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--header-btn-size);
+  height: var(--header-btn-size);
+  padding: 0;
+  color: var(--color-moon);
+  background: rgba(26, 10, 46, 0.88);
+  border: 1px solid rgba(220, 235, 255, 0.4);
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(13, 5, 20, 0.7), 0 0 14px rgba(150, 100, 220, 0.35);
+  cursor: pointer;
+}
+.mobile-menu__button[aria-expanded='true'] {
+  border-color: var(--color-candle);
+  box-shadow: 0 4px 14px rgba(13, 5, 20, 0.7), 0 0 14px rgba(255, 170, 68, 0.45);
+}
+.mobile-menu__button:focus-visible,
+.mobile-menu__item:focus-visible {
+  outline: 3px solid var(--color-moon);
+  outline-offset: 2px;
+}
+.mobile-menu__sheet {
+  position: fixed;
+  top: calc(var(--header-top) + var(--header-btn-size) + var(--header-btn-gap));
+  right: var(--header-edge);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  width: min(220px, calc(100vw - 2 * var(--header-edge)));
+  padding: var(--space-2);
+  color: var(--color-moon);
+  font-family: var(--font-body);
+  background: rgba(26, 10, 46, 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(220, 235, 255, 0.35);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(13, 5, 20, 0.75), 0 0 20px rgba(150, 100, 220, 0.3);
+  animation: mobile-menu-pop 150ms ease-out;
+}
+.mobile-menu__title {
+  margin: 0;
+  padding: var(--space-1) var(--space-3) 0;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--color-candle);
+}
+.mobile-menu__item {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-moon);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.mobile-menu__item:hover,
+.mobile-menu__item:active {
+  background: rgba(96, 144, 204, 0.22);
+}
+@keyframes mobile-menu-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu__sheet {
+    animation: mobile-menu-fade 150ms linear;
+  }
+  @keyframes mobile-menu-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

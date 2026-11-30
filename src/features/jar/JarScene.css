@@ -26,8 +26,13 @@
   pointer-events: none;
 }
 
-@media (max-width: 600px) {
+/*
+ * Mobile: the jar base rests at 80% of the height (the desk slot is 20% from the
+ * bottom), so its top is 80vh minus its height. Cap the height so that top stays
+ * 16px below the header block (top bar plus jar pill), which keeps the lid knob clear.
+ */
+@media (max-width: 767px) {
   .jar-scene {
-    width: min(90vw, calc((76vh - 140px) * 400 / 748));
+    width: min(90vw, max(120px, calc((80vh - var(--header-block-h) - 16px) * 400 / 748)));
   }
 }

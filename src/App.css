@@ -20,6 +20,13 @@
   pointer-events: none;
 }
 
+/* Mobile: the title is vertically centred on the 44px top bar (search left, menu right). */
+@media (max-width: 767px) {
+  .app-title {
+    line-height: var(--header-btn-size);
+  }
+}
+
 /* TEMPORARY: task 38's top bar replaces this button. */
 .add-candy-fab {
   position: fixed;

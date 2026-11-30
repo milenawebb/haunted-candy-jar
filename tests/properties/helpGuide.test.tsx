@@ -239,6 +239,8 @@ describe('How it works panel', () => {
     mockMedia(true)
     const user = userEvent.setup()
     render(<App />)
+    // On mobile the help button lives in the menu.
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
     await user.click(screen.getByRole('button', { name: 'How it works' }))
     expect(within(screen.getByTestId('bottom-sheet')).getByRole('heading', { name: 'How it works' })).toBeInTheDocument()
   })

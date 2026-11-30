@@ -5,7 +5,7 @@
  */
 import type { Candy } from '../candy/candyTypes';
 import { isValidRhythm, type Rhythm } from '../people/personTypes';
-import type { Jar } from './jarTypes';
+import { ALL_JARS_ID, type Jar } from './jarTypes';
 
 export const JAR_NAME_MAX = 30;
 
@@ -42,6 +42,11 @@ export function validateJarName(
 
 function validRhythmOrNull(r: Rhythm | null): boolean {
   return r === null || isValidRhythm(r);
+}
+
+/** True when a candy of jar `jarId` belongs in the view `shown` ("All jars" holds every candy). */
+export function isInShownJar(jarId: string, shown: string | null): boolean {
+  return shown === ALL_JARS_ID || jarId === shown;
 }
 
 /** Adds a jar at the end. */
@@ -147,6 +152,7 @@ export function resolveActiveJar(
   candies: readonly Pick<Candy, 'jarId'>[],
   preferred: string | null,
 ): string | null {
+  if (preferred === ALL_JARS_ID && jars.length > 0) return ALL_JARS_ID;
   if (preferred !== null && jars.some((j) => j.id === preferred)) return preferred;
   const ordered = jarsInOrder(jars);
   const withCandy = ordered.find((j) => countInJar(candies, j.id) > 0);

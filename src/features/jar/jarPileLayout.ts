@@ -7,6 +7,7 @@ import { computePacking } from '../../utils/packingLayout';
 import type { Candy } from '../candy/candyTypes';
 import type { Celebration } from '../desk/celebrations';
 import { fitDesk, type DeskReason } from '../desk/fitDesk';
+import { ALL_JARS_ID } from '../jars/jarTypes';
 import { splitByCapacity, type DeskSelection } from '../desk/selectDesk';
 import type { PileCandy } from './pileCandy';
 import {
@@ -436,7 +437,8 @@ function layoutWithFit(
   jarId: string | undefined,
   slots: number,
 ): { entries: PileEntry<Candy>[]; chip: DeskChip | null } {
-  const jarCandies = jarId === undefined ? candies : candies.filter((c) => c.jarId === jarId);
+  // "All jars" packs every candy together, so the 40 capacity applies to that view.
+  const jarCandies = jarId === undefined || jarId === ALL_JARS_ID ? candies : candies.filter((c) => c.jarId === jarId);
   const { inJar, spilled } = partitionJar(jarCandies, selection);
   const byId = new Map(candies.map((c) => [c.id, c] as const));
   // A celebration sits on the desk with the Person it celebrates.

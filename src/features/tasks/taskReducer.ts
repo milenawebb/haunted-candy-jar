@@ -12,7 +12,7 @@ import {
 } from '../people/personTypes';
 import { isValidDeskCap, startOfNextLocalDay } from '../desk/selectDesk';
 import { recordContact } from '../stats/streak';
-import type { DataV2, Jar, Settings, Stats } from '../jars/jarTypes';
+import { ALL_JARS_ID, type DataV2, type Jar, type Settings, type Stats } from '../jars/jarTypes';
 import { createTask } from './createTask';
 import { emptyExtra, joinData, splitData, taskJarIdOf, type StateExtra } from './stateData';
 import { createJar, deleteJar, renameJar, reorderJars, resolveActiveJar, setJarRhythm } from '../jars/jarRules';
@@ -236,6 +236,7 @@ function allCandies(state: AppState) {
  */
 export function settleActiveJar(state: AppState, preferred: string | null): string | null {
   const candies = allCandies(state);
+  if (preferred === ALL_JARS_ID) return resolveActiveJar(state.extra.jars, candies, preferred);
   const keep = preferred !== null && candies.some((c) => c.jarId === preferred) ? preferred : null;
   return resolveActiveJar(state.extra.jars, candies, keep);
 }
@@ -485,7 +486,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...next, activeJarId: to ?? resolveActiveJar(r.jars, allCandies(next), null) };
     }
     case 'SET_ACTIVE_JAR': {
-      if (!state.extra.jars.some((j) => j.id === action.id)) return state;
+      if (action.id !== ALL_JARS_ID && !state.extra.jars.some((j) => j.id === action.id)) return state;
       if (state.activeJarId === action.id) return state;
       // The selected candy may not be shown in the new jar, so the menu closes.
       return { ...state, activeJarId: action.id, selectedTaskId: null };
@@ -668,7 +669,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'RESET_ALL': {
       // "Delete all my data": back to an empty app. A silent reset, like an import.
       const next: AppState = { ...initialAppState, importGeneration: state.importGeneration + 1 };
-      return { ...next, activeJarId: settleActiveJar(next, null) };
+      return { ...next, activeJarId: settleActiveJar(next, ALL_JARS_ID) };
     }
     case 'RECORD_DESK_COUNT': {
       if (state.hauntSpeed !== 1 || state.deskCount === action.count) return state;

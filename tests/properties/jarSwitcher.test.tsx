@@ -35,11 +35,11 @@ describe('JarSwitcher', () => {
 
   it('Validates: Requirement 6.7 (one button per jar, the jar name as its name, exactly one pressed)', () => {
     render(<App />)
-    const names = ['Clients', 'Leads', 'Friends', 'To-dos']
+    const names = ['All jars', 'Clients', 'Leads', 'Friends', 'To-dos']
     for (const n of names) expect(switcher().getByRole('button', { name: n })).toBeInTheDocument()
     const pressed = names.filter((n) => switcher().getByRole('button', { name: n }).getAttribute('aria-pressed') === 'true')
-    // With no saved choice, the first jar that has candies is shown.
-    expect(pressed).toEqual(['Leads'])
+    // With no saved choice (a new visitor), "All jars" is shown.
+    expect(pressed).toEqual(['All jars'])
   })
 
   it('Validates: Requirement 6.7 (pressing a jar shows it and remembers it on this device)', () => {
@@ -100,7 +100,7 @@ describe('JarManager', () => {
     expect(storedJars().map((j) => j.name)).toEqual(['Clients', 'Leads', 'To-dos', 'Friends'])
     expect(manager().getByRole('button', { name: 'Move Clients up' })).toBeDisabled()
     const tabs = switcher().getAllByRole('button').map((b) => b.textContent)
-    expect(tabs).toEqual(['Clients', 'Leads', 'To-dos', 'Friends', 'Manage jars'])
+    expect(tabs).toEqual(['All jars', 'Clients', 'Leads', 'To-dos', 'Friends', 'Manage jars'])
   })
 
   it('Validates: Requirement 6.6 (drag a jar onto another to reorder)', () => {

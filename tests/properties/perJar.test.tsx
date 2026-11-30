@@ -111,6 +111,19 @@ describe('per-jar view', () => {
     expect(shown()).toEqual([{ id: 't-jar-leads-1', zone: 'jar' }])
   })
 
+  it('Validates: All jars view (every jar together, with one capacity of 40 for the view)', () => {
+    const half = JAR_CAPACITY / 2 + 1
+    seed([
+      ...Array.from({ length: half }, (_, i) => task(i, 'jar-todos')),
+      ...Array.from({ length: half }, (_, i) => task(i, 'jar-leads')),
+    ])
+    setup()
+    expect(tab('All jars')).toHaveAttribute('aria-pressed', 'true')
+    expect(shown().filter((c) => c.zone === 'jar')).toHaveLength(JAR_CAPACITY)
+    expect(shown().filter((c) => c.zone === 'desk')).toHaveLength(2)
+    fireEvent.click(tab('Leads'))
+    expect(shown().filter((c) => c.zone === 'jar')).toHaveLength(half)
+  })
   it('a new task lands in the shown jar and drops in with the lid', () => {
     seed([task(1, 'jar-friends')])
     const { onLidOpen } = setup()
@@ -123,6 +136,7 @@ describe('per-jar view', () => {
 
   it('adding to another jar opens no lid and says where it went', () => {
     seed([task(1, 'jar-todos')])
+    window.localStorage.setItem('hcj_active_jar', 'jar-todos')
     const { onLidOpen } = setup()
     act(() =>
       store.dispatch({

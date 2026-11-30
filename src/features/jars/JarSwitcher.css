@@ -70,18 +70,122 @@
 }
 
 @media (max-width: 767px) {
-  .jar-switcher {
-    /* The title sits at the top centre; the switcher goes under it, left of the stacked header buttons. */
-    padding-left: var(--space-3);
-    padding-right: var(--header-reserve);
-    justify-content: flex-start;
-    /* Below the 44 px search button at the top left (and the title beside it). */
-    --jar-switcher-offset: calc(var(--header-btn-size) + var(--header-btn-gap));
+  /* The dropdown pill sits centred under the top bar (search, title, menu). */
+  .jar-switcher--dropdown {
+    top: calc(var(--header-top) + var(--header-btn-size) + var(--header-btn-gap));
+    padding-inline: var(--header-edge);
   }
+}
 
-  .jar-switcher__tab {
-    padding: 0 var(--space-3);
-    font-size: 0.85rem;
+.jar-dropdown {
+  position: relative;
+  pointer-events: auto;
+}
+
+.jar-dropdown__pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 44px;
+  min-height: 44px;
+  max-width: calc(100vw - 2 * var(--header-edge));
+  padding: 0 var(--space-4);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-bg-deep);
+  background: var(--color-candle);
+  border: 2px solid var(--color-candle-deep);
+  border-radius: 999px;
+  box-shadow: inset 0 -3px 0 var(--color-candle-deep), 0 4px 14px rgba(13, 5, 20, 0.7), 0 0 12px rgba(255, 170, 68, 0.45);
+  cursor: pointer;
+}
+
+.jar-dropdown__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jar-dropdown__caret {
+  flex: 0 0 auto;
+}
+
+.jar-dropdown__pill:focus-visible,
+.jar-dropdown__option:focus-visible {
+  outline: 3px solid var(--color-moon);
+  outline-offset: 2px;
+}
+
+.jar-dropdown__list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 180px;
+  max-width: calc(100vw - 2 * var(--header-edge));
+  max-height: 60vh;
+  padding: var(--space-2);
+  overflow-y: auto;
+  color: var(--color-moon);
+  font-family: var(--font-body);
+  background: rgba(26, 10, 46, 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(220, 235, 255, 0.35);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(13, 5, 20, 0.75), 0 0 20px rgba(150, 100, 220, 0.3);
+  transform: translateX(-50%);
+  animation: jar-dropdown-fade 150ms linear;
+}
+
+.jar-dropdown__label {
+  padding: var(--space-1) var(--space-3) 0;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  color: var(--color-candle);
+}
+
+.jar-dropdown__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-moon);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.jar-dropdown__option[aria-pressed='true'] {
+  color: var(--color-candle);
+  background: rgba(255, 170, 68, 0.14);
+}
+
+.jar-dropdown__tick {
+  flex: 0 0 1em;
+  width: 1em;
+}
+
+@keyframes jar-dropdown-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 

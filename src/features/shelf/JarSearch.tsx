@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import { useActiveJar } from '../../hooks/useActiveJar'
+import { isInShownJar } from '../jars/jarRules'
 import { useDeskSelection } from '../../hooks/useDeskSelection'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { searchCandies } from './searchIndex'
@@ -42,7 +43,7 @@ export function JarSearch() {
     for (const list of Object.values(selection.overflow)) for (const c of list) desk.add(c.id)
     for (const c of selection.celebrations) desk.add(c.personId)
     return candies.filter(
-      (c) => (c.kind === 'person' || c.completedAt === null) && (c.jarId === activeJar || desk.has(c.id)),
+      (c) => (c.kind === 'person' || c.completedAt === null) && (isInShownJar(c.jarId, activeJar) || desk.has(c.id)),
     )
   }, [candies, selection, activeJar])
   const matches = active ? searchCandies(visible, query).length : 0

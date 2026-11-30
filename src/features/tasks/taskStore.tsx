@@ -21,6 +21,7 @@ import {
   type LoadResult,
 } from '../../utils/persistence';
 import { resolveActiveJar } from '../jars/jarRules';
+import { ALL_JARS_ID } from '../jars/jarTypes';
 import { joinData, splitData } from './stateData';
 import {
   appReducer,
@@ -53,7 +54,8 @@ function initState(load: LoadResult | null): AppState {
   // (the switcher, a delete, an import), never because candies came or went.
   const saved = isDemoMode ? null : loadActiveJarId();
   const candies = joinData(base.tasks, base.extra).candies;
-  return { ...base, activeJarId: resolveActiveJar(base.extra.jars, candies, saved) };
+  // No saved choice (a new visitor, or the sample jar) opens on "All jars".
+  return { ...base, activeJarId: resolveActiveJar(base.extra.jars, candies, saved ?? ALL_JARS_ID) };
 }
 export function TaskStoreProvider({ children }: { children: ReactNode }) {
   // Demo mode never reads or writes real data.

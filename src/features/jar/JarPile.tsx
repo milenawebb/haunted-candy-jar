@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useActiveJar } from '../../hooks/useActiveJar';
+import { isInShownJar } from '../jars/jarRules';
 import { useDeskSelection } from '../../hooks/useDeskSelection';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { CandyItem, DEFAULT_CANDY_SIZE } from '../candy/CandyItem';
@@ -147,7 +148,7 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
   // ones. Adding or removing a candy in another jar never opens this lid.
   const visibleCandies = useMemo(() => {
     const desk = new Set([...selection.personDesk, ...selection.cursedTasks].map((c) => c.id));
-    return allCandies.filter((c) => c.jarId === activeJar || desk.has(c.id));
+    return allCandies.filter((c) => isInShownJar(c.jarId, activeJar) || desk.has(c.id));
   }, [allCandies, selection, activeJar]);
   const entries = useMemo(() => scene.entries.filter((e) => e.reason !== 'celebration'), [scene]);
   const celebrations = useMemo(() => scene.entries.filter((e) => e.reason === 'celebration'), [scene]);
@@ -231,7 +232,7 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
       seen.current.add(c.id);
       const entry = entryById.get(c.id);
       if (entry) dropping.current.add(c.id);
-      const otherJar = !entry && c.jarId !== activeJar ? extra.jars.find((j) => j.id === c.jarId) : undefined;
+      const otherJar = !entry && !isInShownJar(c.jarId, activeJar) ? extra.jars.find((j) => j.id === c.jarId) : undefined;
       added.push({
         id: c.id,
         message: otherJar

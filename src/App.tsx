@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useDeskSelection } from './hooks/useDeskSelection'
+import { useIsMobile } from './hooks/useIsMobile'
+import { MobileMenu } from './features/menu/MobileMenu'
 import { updateBadge } from './features/desk/badge'
 import { TaskStoreProvider, useTaskStore } from './features/tasks/taskStore'
 import { DeskBackground } from './features/scene/DeskBackground'
@@ -53,6 +55,7 @@ function BadgeSync() {
 }
 
 function App() {
+  const mobile = useIsMobile()
   const [addOpen, setAddOpen] = useState(false)
   const closeAdd = useCallback(() => setAddOpen(false), [])
   // The context menu deselects the task when Edit is chosen, so keep it here.
@@ -116,9 +119,20 @@ function App() {
           <BadgeSync />
           <JarSearch />
           <JarSwitcher onManage={() => setJarsOpen(true)} />
-          <ShelfButton onClick={openShelf} />
-          <HelpButton onClick={() => setHelpOpen(true)} />
-          <SettingsButton onClick={() => setSettingsOpen(true)} />
+          {mobile ? (
+            <MobileMenu
+              onShelf={openShelf}
+              onSettings={() => setSettingsOpen(true)}
+              onHelp={() => setHelpOpen(true)}
+              onManageJars={() => setJarsOpen(true)}
+            />
+          ) : (
+            <>
+              <ShelfButton onClick={openShelf} />
+              <HelpButton onClick={() => setHelpOpen(true)} />
+              <SettingsButton onClick={() => setSettingsOpen(true)} />
+            </>
+          )}
           {/* TEMPORARY: task 38's top bar replaces this button. Bottom right; the undo toast goes bottom center. */}
           <button
             type="button"

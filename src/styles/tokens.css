@@ -62,6 +62,9 @@
   :root {
     /* Mobile: gear stacks under "?" (one button wide). */
     --header-reserve: calc(var(--header-edge) + var(--header-btn-size) + var(--header-btn-gap));
+    /* Mobile header: a 44px top bar (search, title, menu), then the 44px jar pill, then a small gap.
+       The jar is sized so its lid knob stays below this. */
+    --header-block-h: calc(var(--header-top) + 2 * var(--header-btn-size) + 2 * var(--header-btn-gap));
   }
 }
 @media (max-width: 640px) {

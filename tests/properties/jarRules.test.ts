@@ -9,11 +9,12 @@ import {
   moveJar,
   renameJar,
   reorderJars,
+  isInShownJar,
   resolveActiveJar,
   setJarRhythm,
   validateJarName,
 } from '../../src/features/jars/jarRules'
-import { DEFAULT_JARS, type Jar } from '../../src/features/jars/jarTypes'
+import { ALL_JARS_ID, DEFAULT_JARS, type Jar } from '../../src/features/jars/jarTypes'
 import { appReducer, initialAppState, type AppState } from '../../src/features/tasks/taskReducer'
 import { joinData } from '../../src/features/tasks/stateData'
 import type { PersonCandy } from '../../src/features/people/personTypes'
@@ -149,6 +150,25 @@ describe('Property 19: Jar rules', () => {
     expect(resolveActiveJar(fresh(), [{ jarId: 'jar-todos' }], 'gone')).toBe('jar-todos')
     expect(resolveActiveJar(fresh(), [], null)).toBe('jar-clients')
     expect(resolveActiveJar([], [], null)).toBeNull()
+  })
+  it('Validates: All jars view (it is kept as a choice and every candy is in it)', () => {
+    expect(resolveActiveJar(fresh(), candies, ALL_JARS_ID)).toBe(ALL_JARS_ID)
+    expect(resolveActiveJar([], [], ALL_JARS_ID)).toBeNull()
+    fc.assert(
+      fc.property(fc.string(), fc.option(fc.string(), { nil: null }), (jarId, shown) => {
+        expect(isInShownJar(jarId, ALL_JARS_ID)).toBe(true)
+        expect(isInShownJar(jarId, shown)).toBe(shown === ALL_JARS_ID || jarId === shown)
+      }),
+      { numRuns: 100 },
+    )
+  })
+  it('Validates: All jars view (the reducer accepts it and keeps it through a delete of another jar)', () => {
+    const s: AppState = { ...initialAppState, activeJarId: 'jar-leads' }
+    const all = appReducer(s, { type: 'SET_ACTIVE_JAR', id: ALL_JARS_ID })
+    expect(all.activeJarId).toBe(ALL_JARS_ID)
+    expect(appReducer(all, { type: 'SET_ACTIVE_JAR', id: 'nope' })).toBe(all)
+    const after = appReducer(all, { type: 'DELETE_JAR', id: 'jar-friends' })
+    expect(after.activeJarId).toBe(ALL_JARS_ID)
   })
 })
 

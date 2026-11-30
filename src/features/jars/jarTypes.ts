@@ -10,6 +10,9 @@ export const DEFAULT_JAR_IDS = {
   todos: 'jar-todos',
 } as const;
 
+/** The "All jars" view: a switcher choice, never a real jar (no candy has this jarId). */
+export const ALL_JARS_ID = 'all-jars';
+
 export interface Jar {
   id: string;
   name: string;
