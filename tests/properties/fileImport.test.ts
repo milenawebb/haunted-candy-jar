@@ -105,6 +105,20 @@ describe('column mapping', () => {
     }
   })
 
+  it('Validates: 500 row limit (the contacts that reach the preview are capped at 500, with a note)', () => {
+    const csv = ['Name,Email', ...Array.from({ length: 700 }, (_, i) => `Ghost ${i},g${i}@example.com`)].join('\n')
+    const table = readCsvTable(csv)!
+    const contacts = contactsFromCsv(table, guessMapping(table.headers))
+    expect(contacts).toHaveLength(500)
+    expect(contacts[499]!.name).toBe('Ghost 499')
+    expect(rowLimitNote(table.total, table.rows.length)).toContain('That file has 700 rows. Only the first 500 are shown')
+    // A lower cap works the same way.
+    const small = readCsvTable(csv, 25)!
+    expect(small.rows).toHaveLength(25)
+    expect(small.truncated).toBe(true)
+    expect(rowLimitNote(700, 25)).toBe('That file has 700 rows. Only the first 25 are shown, so import the rest in another round.')
+  })
+
   it('Validates: 500 row limit (reads the first 500 and says how many there were)', () => {
     const lines = ['Name,Email', ...Array.from({ length: 612 }, (_, i) => `Ghost ${i},g${i}@example.com`)]
     const table = readCsvTable(lines.join('\n'))!

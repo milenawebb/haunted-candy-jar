@@ -235,7 +235,7 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
     }
     if (kind === 'vcf') {
       const result = parseVcf(content)
-      showRows(result.contacts, result.truncated ? rowLimitNote(result.total) : null)
+      showRows(result.contacts, result.truncated ? rowLimitNote(result.total, result.contacts.length) : null)
       return
     }
     const table = readCsvTable(content)
@@ -248,7 +248,7 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
   }
   const continueFromMapping = () => {
     if (!csv) return
-    showRows(contactsFromCsv(csv.table, csv.mapping), csv.table.truncated ? rowLimitNote(csv.table.total) : null)
+    showRows(contactsFromCsv(csv.table, csv.mapping), csv.table.truncated ? rowLimitNote(csv.table.total, csv.table.rows.length) : null)
   }
   const find = async (e: FormEvent) => {
     e.preventDefault()

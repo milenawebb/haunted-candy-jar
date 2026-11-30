@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../src/App'
 import type { PersonCandy } from '../../src/features/people/personTypes'
@@ -6,6 +6,13 @@ import { DATA_KEY } from '../../src/utils/persistence'
 import { startEmpty } from './emptyJar'
 
 /** The File option in the Import dialog: CSV mapping step, vCard, limit, local only. */
+const TEST_CAP = 15
+vi.mock('../../src/features/ai/fileImport', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../../src/features/ai/fileImport')>()
+  // Same code, a smaller cap: 500 rendered rows would make this test slow for no extra coverage.
+  return { ...real, readCsvTable: (text: string, max?: number) => real.readCsvTable(text, max ?? TEST_CAP) }
+})
+
 const fetchMock = vi.fn<typeof fetch>()
 const dialog = () => within(screen.getByRole('dialog', { name: 'Import people' }))
 const storedPersons = () =>
@@ -120,14 +127,16 @@ describe('Import dialog: File', () => {
     expect(dialog().getByRole('button', { name: 'Continue' })).toBeEnabled()
   })
 
-  it('CSV: more than 500 rows reads 500 and says so', async () => {
+  // The real cap (500) is tested on the parser in fileImport.test.ts. Here the cap is lowered to
+  // TEST_CAP, so the dialog wiring (cut, note, Add count) is checked without rendering 500 rows.
+  it('CSV: a file over the cap shows only the capped rows and says so', async () => {
     render(<App />)
-    const lines = ['Name,Email', ...Array.from({ length: 520 }, (_, i) => `Ghost ${i},g${i}@example.com`)]
+    const lines = ['Name,Email', ...Array.from({ length: 20 }, (_, i) => `Ghost ${i},g${i}@example.com`)]
     await openFileImport('big.csv', lines.join('\n'))
     fireEvent.click(dialog().getByRole('button', { name: 'Continue' }))
-    await waitFor(() => expect(dialog().getAllByTestId('import-row')).toHaveLength(500))
-    expect(dialog().getByText('That file has 520 rows. Only the first 500 are shown, so import the rest in another round.')).toBeInTheDocument()
-    expect(dialog().getByRole('button', { name: 'Add 500 people' })).toBeEnabled()
+    expect(dialog().getAllByTestId('import-row')).toHaveLength(TEST_CAP)
+    expect(dialog().getByText(`That file has 20 rows. Only the first ${TEST_CAP} are shown, so import the rest in another round.`)).toBeInTheDocument()
+    expect(dialog().getByRole('button', { name: `Add ${TEST_CAP} people` })).toBeEnabled()
   })
 
   it('vCard: goes straight to the preview with every contact', async () => {

@@ -15,8 +15,8 @@ export const FILE_MAX_BYTES = 5 * 1024 * 1024
 const EMAIL = /[^\s@,;|<>()]+@[^\s@,;|<>()]+\.[^\s@,;|<>()]+/
 
 /** One sentence when a file has more than the limit. */
-export function rowLimitNote(total: number): string {
-  return `That file has ${total} rows. Only the first ${FILE_ROWS_MAX} are shown, so import the rest in another round.`
+export function rowLimitNote(total: number, shown: number = FILE_ROWS_MAX): string {
+  return `That file has ${total} rows. Only the first ${shown} are shown, so import the rest in another round.`
 }
 
 /* ------------------------------------------------------------------ CSV */
@@ -162,7 +162,7 @@ export interface CsvTable {
  * email address is data, not a header, and gets "Column 1", "Column 2"...
  * Null when the file has no rows at all.
  */
-export function readCsvTable(text: string): CsvTable | null {
+export function readCsvTable(text: string, max: number = FILE_ROWS_MAX): CsvTable | null {
   const all = parseCsv(text)
   if (all.length === 0) return null
   const first = all[0]!
@@ -174,9 +174,9 @@ export function readCsvTable(text: string): CsvTable | null {
   const data = headerless ? all : all.slice(1)
   return {
     headers,
-    rows: data.slice(0, FILE_ROWS_MAX),
+    rows: data.slice(0, max),
     total: data.length,
-    truncated: data.length > FILE_ROWS_MAX,
+    truncated: data.length > max,
   }
 }
 
@@ -353,7 +353,7 @@ function primaryAndRest(props: Prop[], clean: (v: string) => string): { first: s
  * email (the preferred one when marked), notes and categories (as tags).
  * Extra phones and emails are kept in the notes so nothing is lost.
  */
-export function parseVcf(text: string): FileResult {
+export function parseVcf(text: string, max: number = FILE_ROWS_MAX): FileResult {
   const cards: Prop[][] = []
   let current: Prop[] | null = null
   for (const line of unfoldLines(text)) {
@@ -399,7 +399,7 @@ export function parseVcf(text: string): FileResult {
       ...(notes ? { notes } : {}),
     })
   }
-  return { contacts: contacts.slice(0, FILE_ROWS_MAX), total: contacts.length, truncated: contacts.length > FILE_ROWS_MAX }
+  return { contacts: contacts.slice(0, max), total: contacts.length, truncated: contacts.length > max }
 }
 
 /** The kind of file by its name, or null when it is neither CSV nor vCard. */
