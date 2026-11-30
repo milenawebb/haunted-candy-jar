@@ -55,7 +55,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - `Bubble.tsx`, `CandyItem` label and bubble, `ContextMenu` lines, `ForPicker.tsx` in Add and Edit
   - Tests: bubble initial and color, label, menu, forms
   - _Requirements: 3.2 to 3.6_
-- [ ] 12. Toasts, Reconnecting badge, presence
+- [x] 12. Toasts, Reconnecting badge, presence
   - `ActivityToast.tsx`, `ReconnectBadge.tsx`, online marks in the members list, reduced-motion fallbacks
   - Tests: toast text, no repeats for old changes, badge
   - _Requirements: 4.4, 4.5, 5.1, 6.1_

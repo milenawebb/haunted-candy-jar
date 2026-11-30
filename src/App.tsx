@@ -13,6 +13,8 @@ import { AnnounceProvider } from './features/undo/announce'
 import { SharedSyncProvider } from './features/shared/SharedSyncProvider'
 import { SharedJarPanel } from './features/shared/SharedJarPanel'
 import { JoinHost } from './features/shared/JoinDialog'
+import { ActivityToast } from './features/shared/ActivityToast'
+import { ReconnectBadge } from './features/shared/ReconnectBadge'
 import { AddTaskForm } from './features/forms/AddTaskForm'
 import { EditTaskForm } from './features/forms/EditTaskForm'
 import { HelpButton } from './features/help/HelpButton'
@@ -168,6 +170,8 @@ function App() {
           </SearchProvider>
         </ContactSheetHost>
         <UndoToast />
+        <ActivityToast />
+        <ReconnectBadge />
       </AnnounceProvider>
       </SharedSyncProvider>
     </TaskStoreProvider>

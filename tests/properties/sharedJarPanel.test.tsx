@@ -129,6 +129,18 @@ describe('SharedJarPanel: sharing a personal jar', () => {
     expect(dialog().getByRole('button', { name: 'Share this jar' })).toBeEnabled()
   })
 
+  it('Validates: Requirement 6.1 (who is online is written as text, not only shown by color)', async () => {
+    const t = fakeTransport({ create: vi.fn(async () => ({ ok: true as const, data: { ...createdAnswer, members: [mia, leo], online: [mia.id] } })) })
+    open(t)
+    fireEvent.change(dialog().getByLabelText('Your first name'), { target: { value: 'Mia' } })
+    fireEvent.click(dialog().getByRole('button', { name: 'Share this jar' }))
+    const items = await dialog().findAllByRole('listitem')
+    expect(items[0]).toHaveTextContent('Mia')
+    expect(items[0]).toHaveTextContent('online')
+    expect(items[1]).toHaveTextContent('Leo')
+    expect(items[1]).not.toHaveTextContent('online')
+  })
+
   it('skips the Identity fields when the device already has one', () => {
     window.localStorage.setItem('hcj_me', JSON.stringify({ name: 'Mia', color: 'grape' }))
     open(fakeTransport())

@@ -49,7 +49,8 @@ export interface SharedSync {
   transport: Transport
 }
 
-const SharedSyncContext = createContext<SharedSync | null>(null)
+/** Exported so tests can stand in for the whole sync layer. */
+export const SharedSyncContext = createContext<SharedSync | null>(null)
 
 /** This device's member card in a room. */
 export function myRef(entry: SharedEntry, me: MemberInput | null): MemberRef | null {
