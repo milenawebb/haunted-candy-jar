@@ -22,6 +22,10 @@ export default defineConfig({
               navigateFallbackDenylist: [/^\/api\//],
               runtimeCaching: [{ urlPattern: ({ url }) => url.pathname.startsWith('/api/'), handler: 'NetworkOnly' }],
               cleanupOutdatedCaches: true,
+              // A new build takes over at once instead of waiting for every tab to close,
+              // so visitors never stay on an old version (see src/utils/serviceWorkerUpdate.ts).
+              skipWaiting: true,
+              clientsClaim: true,
             },
             manifest: {
               name: 'Haunted Candy Jar',
