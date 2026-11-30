@@ -5,6 +5,7 @@ import { SAMPLES_CLEARED } from '../people/StartOwnJar'
 import { useTaskStore } from '../tasks/taskStore'
 import { DECAY_STAGE_ORDER } from '../tasks/taskTypes'
 import { useAnnounce } from '../undo/announce'
+import { INTRO_SHARE_TEXT } from '../shared/sharedCopy'
 import './Help.css'
 
 /** The three first-visit cards. The text is the exact copy. */
@@ -33,6 +34,10 @@ export const INTRO_CARDS: readonly { text: string; art: () => ReactNode }[] = [
   {
     text: 'Keep candies in separate jars, and find any of them on the Shelf.',
     art: () => <MonsterShape kind="bat" decayStage="Fresh" size={72} />,
+  },
+  {
+    text: INTRO_SHARE_TEXT,
+    art: () => <MonsterShape kind="frankenstein" decayStage="Fresh" size={72} />,
   },
 ]
 

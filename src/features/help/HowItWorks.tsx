@@ -1,6 +1,7 @@
 import { MonsterShape } from '../candy/MonsterShape'
 import { FormFrame } from '../forms/taskFormShared'
 import { DECAY_STAGE_ORDER, type DecayStage } from '../tasks/taskTypes'
+import { SHARING_LINES } from '../shared/sharedCopy'
 import './Help.css'
 
 /** When each stage happens (matches decayFunction.ts: due date path, then age path). */
@@ -62,6 +63,14 @@ function PanelBody({ onClose, onShowIntro, headingId }: { onClose: () => void; o
         <p className="help-panel__note">{ESCAPE_LINE}</p>
         <ul className="help-gestures" aria-label="People, the Desk, Jars and the Shelf">
           {PEOPLE_LINES.map((line) => (
+            <li key={line}>
+              <CandyBullet />
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
+        <ul className="help-gestures" aria-label="Sharing and privacy">
+          {SHARING_LINES.map((line) => (
             <li key={line}>
               <CandyBullet />
               <span>{line}</span>

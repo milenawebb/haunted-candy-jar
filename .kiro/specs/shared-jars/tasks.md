@@ -67,7 +67,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - "Family chores" with 3 fake Members, never contacts the server, cleared by "Start my own jar"
   - Tests: sample rules
   - _Requirements: 8.2, 8.3_
-- [ ] 15. Copy and docs
+- [x] 15. Copy and docs
   - Privacy copy, intro, How it works, README, deploy docs
   - Tests: no em dashes, copy present
   - _Requirements: 8.1, 7.7_

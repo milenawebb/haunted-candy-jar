@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { FormFrame } from '../forms/taskFormShared'
+import { PRIVACY_PERSONAL, PRIVACY_SHARED } from '../shared/sharedCopy'
 import { useSharedSync } from '../shared/SharedSyncProvider'
 import { DESK_CAP_MAX, DESK_CAP_MIN, isValidDeskCap } from '../desk/selectDesk'
 import { joinData } from '../tasks/stateData'
@@ -286,6 +287,11 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
             {IMPORT_SUCCESS}
           </p>
         )}
+      </section>
+      <section className="settings-panel__section" aria-label="Privacy">
+        <h3 className="settings-panel__subheading">Privacy</h3>
+        <p className="settings-panel__note">{PRIVACY_PERSONAL}</p>
+        <p className="settings-panel__note">{PRIVACY_SHARED}</p>
       </section>
       <DeleteAllControl />
       <div className="help-panel__actions">

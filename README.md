@@ -20,10 +20,16 @@ Contacts that never go stale. A spooky to-do and relationship jar where tasks an
 - Add and edit forms with a date and time picker, a monster picker, undo, and drag-able desk candies.
 - An intro guide and a How it works panel.
 - Settings: daily reach-outs, backups (save and load), and "Delete all my data".
+- Shared jars: share any jar with a few people through a private link and QR code. Members pick a first name and a color (no account, no email). Each candy shows who added it and who it is for, changes arrive live, and the jar keeps working offline and catches up when the connection returns. The owner can rename the jar, remove a member, make a new link, or stop sharing.
+- A sample shared jar, "Family chores", with three pretend members, so you can see sharing without a second device. It never contacts the server.
 - Works offline once loaded, and installs as an app.
 
 ## Privacy
-Everything stays in your browser (localStorage). There is no account and no sign-in. The only network use is the optional AI helpers, which run when you tap them. The `/api` endpoints store and log no contact content. The rate counter keeps only a salted hash as its key and a number as its value.
+Personal jars stay on your device. They live in your browser (localStorage), and there is no account and no sign-in. Shared jars are stored on Cloudflare so members can see them. Only a jar you choose to share leaves your device, and only that jar.
+
+The network is used for two things only:
+- The optional AI helpers, which run when you tap them. The `/api` endpoints store and log no contact content. The rate counter keeps only a salted hash as its key and a number as its value.
+- Shared jars (`/api/shared`). A shared jar's name, candies, and the members' first names and colors live in one Durable Object per jar. The server stores no account, no email, and no IP address, and it logs no candy content. Member keys and invite tokens are stored only as hashes. "Stop sharing" deletes everything the room holds, and "Delete all my data" leaves or stops every shared jar first. No request is made while no jar is shared.
 
 ## Local development
 ```bash
@@ -72,12 +78,24 @@ openssl rand -base64 48 | npx wrangler pages secret put RATE_SALT --project-name
 ```
 The KV namespace id in `wrangler.toml` is not a secret.
 
+## Shared jars: the rooms Worker
+A Cloudflare Pages project cannot define a Durable Object class, so the `JarRoom` class lives in its own Worker, `haunted-candy-jar-rooms` (`worker/rooms/`, with its own `wrangler.toml`). The Pages project reaches it through a Durable Object binding.
+
+| Piece | Where | Notes |
+|---|---|---|
+| Worker `haunted-candy-jar-rooms` | `worker/rooms/` | Exports the SQLite-backed `JarRoom` class. No public route, no secrets. Deployed with `npm run deploy:rooms`. |
+| Binding `ROOMS` | root `wrangler.toml` | `class_name = "JarRoom"`, `script_name = "haunted-candy-jar-rooms"`. |
+| Pages Function | `functions/api/shared/[[path]].ts` | Thin adapter over `worker/shared/http.ts`: checks method, Origin, content type, size and schema, then forwards to the room. |
+| KV `RATE` | existing binding | Extra keys `rs:<action>:<hash>` for the daily create and join limits (10 rooms and 60 joins per client per day). |
+
+If the Pages deploy does not pick up the `ROOMS` binding from `wrangler.toml`, add it in the dashboard (Settings, Bindings, Durable Object namespace) for Production and Preview: Worker `haunted-candy-jar-rooms`, class `JarRoom`.
+
 ## Deploy
+Always deploy with:
 ```bash
-npm run build
-npx wrangler pages deploy dist --project-name haunted-candy-jar --branch main
+npm run deploy
 ```
-Use another `--branch` name for a preview deploy, which gets its own `*.pages.dev` URL. Before going live, follow `docs/deploy-checklist.md`.
+It builds, runs the full test suite, deploys the rooms Worker (`npm run deploy:rooms`), and only then deploys Pages. It stops at the first failure. Do not run `wrangler pages deploy` by hand. To redeploy only the rooms Worker, run `npm run deploy:rooms`. Before going live, follow `docs/deploy-checklist.md`.
 
 ## License
 MIT. See [LICENSE](./LICENSE).

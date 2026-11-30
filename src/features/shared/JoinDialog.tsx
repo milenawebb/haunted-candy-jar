@@ -7,6 +7,7 @@ import { IdentityFields } from './IdentityFields'
 import { FAILURE_COPY, type ApiFailure } from './sharedApi'
 import { useSharedSync } from './SharedSyncProvider'
 import { newEntry } from './sharedStorage'
+import { PRIVACY_BOTH } from './sharedCopy'
 import { MEMBER_COLORS, parseInviteHash, type MemberColor } from './sharedTypes'
 import '../forms/AddTaskForm.css'
 import '../help/Help.css'
@@ -69,7 +70,7 @@ function Body({ invite, headingId, onClose }: { invite: Invite; headingId: strin
       </h2>
       {invite !== 'bad' && (
         <p className="shared-panel__text">
-          A friend shared a jar with you. It is stored on Cloudflare so you can all see it. Your own jars stay on this device.
+          A friend shared a jar with you. {PRIVACY_BOTH}
         </p>
       )}
       {invite !== 'bad' && !sync.me && <IdentityFields name={name} color={color} onName={setName} onColor={setColor} />}

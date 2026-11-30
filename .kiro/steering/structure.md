@@ -42,7 +42,7 @@ Top-level directories:
 
 **jar/** contains JarScene.tsx, JarBackGlass.tsx, JarFrontGlass.tsx, JarLid.tsx, DeskGlow.tsx, LidAnimation.tsx, JarPile.tsx, jarPileLayout.ts, lidQueue.ts, EmptyState.tsx
 
-**shared/** contains sharedTypes.ts, sharedStorage.ts, sharedApi.ts, sharedDiff.ts, qr.ts, SharedSyncProvider.tsx, SharedJarPanel.tsx, JoinDialog.tsx, Bubble.tsx, ForPicker.tsx, ReconnectBadge.tsx, ActivityToast.tsx
+**shared/** contains sharedTypes.ts, sharedStorage.ts, sharedApi.ts, sharedDiff.ts, sharedEngine.ts, sharedLabels.ts, sharedToasts.ts, sharedCopy.ts, qr.ts, QrCode.tsx, SharedSyncProvider.tsx, SharedJarPanel.tsx, JoinDialog.tsx, GoneNotice.tsx, IdentityFields.tsx, SharedMark.tsx, Bubble.tsx, ForPicker.tsx, useJarMembers.ts, ReconnectBadge.tsx, ActivityToast.tsx. `sharedDiff.ts`, `sharedLabels.ts`, `sharedToasts.ts` and `sharedCopy.ts` are pure. `sharedEngine.ts` has no React (its network and clock are injected). The sample shared jar lives in `people/sampleShared.ts` (pure).
 **contextMenu/** contains ContextMenu.tsx
 
 **forms/** contains MonsterPicker.tsx, AddTaskForm.tsx, EditTaskForm.tsx

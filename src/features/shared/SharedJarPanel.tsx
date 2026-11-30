@@ -8,6 +8,7 @@ import { Bubble } from './Bubble'
 import { IdentityFields } from './IdentityFields'
 import { QrCode } from './QrCode'
 import { FAILURE_COPY, type ApiFailure } from './sharedApi'
+import { PRIVACY_BOTH } from './sharedCopy'
 import { useSharedSync } from './SharedSyncProvider'
 import { newEntry } from './sharedStorage'
 import { MEMBER_COLORS, inviteLink, type MemberColor } from './sharedTypes'
@@ -97,7 +98,7 @@ function Body({ jarId, headingId, onClose }: { jarId: string; headingId: string;
           Share {jar.name}
         </h2>
         <p className="shared-panel__text">
-          Friends who open your link can see and add candies. A shared jar is stored on Cloudflare so everyone sees it. Your other jars stay on this device.
+          Friends who open your link can see and add candies. {PRIVACY_BOTH}
         </p>
         {!sync.me && <IdentityFields name={name} color={color} onName={setName} onColor={setColor} />}
         {sync.me && (

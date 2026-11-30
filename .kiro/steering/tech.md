@@ -36,7 +36,7 @@ Both are declared with `@font-face` in `src/styles/fonts.css` and served from `p
 
 ## Persistence
 
-All data lives in `localStorage`. No IndexedDB, no external service. The only server-side storage is the Durable Object of a jar the user chose to share (see Shared jars below). Personal jars never leave the device.
+All data lives in `localStorage`. No IndexedDB, no external service. The only server-side storage is the Durable Object of a jar the user chose to share (see Shared jars below). Personal jars stay on your device and never leave it. Shared jars are stored on Cloudflare so members can see them.
 
 - `hcj_data` (version 2) holds candies (Tasks and Persons), jars, settings, and stats.
 - `hcj_tasks` is read only for migration to `hcj_data` and is never rewritten.
