@@ -71,7 +71,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - Privacy copy, intro, How it works, README, deploy docs
   - Tests: no em dashes, copy present
   - _Requirements: 8.1, 7.7_
-- [ ] 16. Deploy scripts and the Cloudflare rollout
+- [x] 16. Deploy scripts and the Cloudflare rollout
   - `deploy:rooms`, updated `deploy`, deploy the Worker and Pages
   - _Requirements: 7.1, 7.7_
 - [ ] 17. Two tab check on the live site, final report
