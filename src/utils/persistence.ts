@@ -126,6 +126,9 @@ export function loadAll(): LoadResult {
   writesEnabled = true;
   const now = Date.now();
   const base = migrateV1([]);
+  // Someone who arrives through an invite link starts with the four empty default jars and
+  // gets the shared jar when they join. No sample candies, no sample shared jar.
+  if (openedWithInviteLink()) return { data: base, canSave: true, warning: null };
   return {
     data: {
       ...base,
@@ -138,6 +141,14 @@ export function loadAll(): LoadResult {
   };
 }
 
+/** True when the page was opened with `#join=...` (read before the join host strips the fragment). */
+function openedWithInviteLink(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.location.hash.startsWith('#join=');
+  } catch {
+    return false;
+  }
+}
 /** Every key the app owns. "Delete all my data" removes each one (Req 12.6). */
 export const ALL_KEYS = [DATA_KEY, TASKS_KEY, SOUND_KEY, SEEN_INTRO_KEY, ACTIVE_JAR_KEY, ME_KEY, SHARED_KEY, FOCUS_KEY] as const;
 /**

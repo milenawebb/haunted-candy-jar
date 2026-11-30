@@ -138,7 +138,8 @@ function ShelfRow({
  */
 export function Shelf({ onClose, initialFilter, onEdit }: ShelfProps) {
   const { state } = useTaskStore()
-  const { candies, selection, now } = useDeskSelection()
+  // The Shelf lists every jar, so it reads the whole desk, not the shown jar's.
+  const { candies, allSelection: selection, now } = useDeskSelection()
   const reduced = useReducedMotion()
   const ids = useId()
   const panelRef = useRef<HTMLDivElement>(null)

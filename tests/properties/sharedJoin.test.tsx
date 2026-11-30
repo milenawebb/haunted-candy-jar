@@ -178,6 +178,24 @@ describe('JoinDialog', () => {
     expect(Object.keys(loadShared())).toEqual(['jar-fam'])
   })
 
+  it('Validates: a new device that opens an invite link ends with the four default jars plus the shared one, and no samples', async () => {
+    open(`#join=${ROOM}.${TOKEN}`)
+    const { default: App } = await import('../../src/App')
+    render(<App />)
+    await screen.findByRole('dialog', { name: 'Join a jar' })
+    // Nothing to clear: no sample banner, no sample candies, no sample shared jar yet.
+    expect(screen.queryByRole('button', { name: 'Start my own jar' })).toBeNull()
+    expect(screen.queryAllByTestId('candy-item')).toHaveLength(0)
+    expect(jarsSaved().map((j) => j.name)).toEqual(['Clients', 'Leads', 'Friends', 'To-dos'])
+  })
+
+  it('a normal first visit (no link) still gets the sample jars', async () => {
+    const { default: App } = await import('../../src/App')
+    render(<App />)
+    expect(screen.getByRole('button', { name: 'Start my own jar' })).toBeInTheDocument()
+    expect(jarsSaved().map((j) => j.name)).toContain('Family chores')
+  })
+
   it('opens the join dialog alone: no intro on top of it, and the intro is not marked as seen', async () => {
     const { default: App } = await import('../../src/App')
     window.localStorage.removeItem('hcj_seen_intro')

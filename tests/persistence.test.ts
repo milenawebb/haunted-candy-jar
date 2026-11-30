@@ -112,6 +112,33 @@ describe('persistence.loadAll', () => {
     expect(saveAll(res.data)).toBe('disabled');
   });
 
+  it('step 4: opened with an invite link, a new device gets the four empty default jars and no samples', () => {
+    window.history.replaceState(null, '', `/#join=${'R'.repeat(22)}.${'T'.repeat(22)}`);
+    try {
+      const res = loadAll();
+      expect(res.data).toEqual(migrateV1([]));
+      expect(res.data.candies).toEqual([]);
+      expect(res.data.jars).toHaveLength(4);
+      expect(res.data.jars.some((j) => j.shared)).toBe(false);
+      expect(res.canSave).toBe(true);
+      expect(res.warning).toBeNull();
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+    // The same device without the link is a normal first visit again.
+    expect(loadAll().data.candies.length).toBeGreaterThan(0);
+  });
+
+  it('step 4: existing data is never touched by an invite link', () => {
+    localStorage.setItem(DATA_KEY, JSON.stringify({ ...migrateV1([]), candies: [] }));
+    window.history.replaceState(null, '', `/#join=${'R'.repeat(22)}.${'T'.repeat(22)}`);
+    try {
+      expect(loadAll().data.candies).toEqual([]);
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
   it('step 4: neither key seeds the sample jar on the default jars, and saving works', () => {
     const res = loadAll();
     const empty = migrateV1([]);
