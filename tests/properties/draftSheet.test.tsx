@@ -130,13 +130,22 @@ describe('DraftSheet', () => {
     expect(sheet().getByRole('button', { name: 'Write a draft' })).toBeInTheDocument()
   })
 
-  it('Validates: Requirement 9.6 (samples never call the helper)', () => {
+  it('Validates: Requirement 9.6 (sample people can use the helper, and the limit still falls back to a template)', async () => {
     seed(mina({ isSample: true }))
     render(<App />)
     openFromDesk()
-    expect(sheet().queryByRole('button', { name: 'Write a draft' })).toBeNull()
-    expect(sheet().getByText(DRAFT_COPY.sample)).toBeInTheDocument()
-    expect(fetchMock).not.toHaveBeenCalled()
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ body: 'Hi Mina, thinking of you!' }), { status: 200 }))
+    await act(async () => {
+      fireEvent.click(sheet().getByRole('button', { name: 'Write a draft' }))
+    })
+    await waitFor(() => expect(sheet().getByLabelText('Message')).toHaveValue('Hi Mina, thinking of you!'))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    fetchMock.mockResolvedValueOnce(new Response('{}', { status: 429 }))
+    await act(async () => {
+      fireEvent.click(sheet().getByRole('button', { name: 'Write another' }))
+    })
+    await waitFor(() => expect(sheet().getByText(TEMPLATE_NOTICE.limit)).toBeInTheDocument())
+    expect(sheet().getByLabelText('Message')).toHaveValue(checkInText('Mina', 25, mina().notes))
   })
 
   it('Validates: Requirement 8.4 (limit, error or offline: a ready-made draft and one sentence)', async () => {

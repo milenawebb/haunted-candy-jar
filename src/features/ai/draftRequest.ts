@@ -41,7 +41,7 @@ export function draftRequestFor(person: PersonCandy, channel: DraftChannel, tone
 
 /**
  * What a group draft sends (Req 12.2): the group name, the user's context,
- * the tone and, only when the user allows it, first names (never of samples).
+ * the tone and, only when the user allows it, first names.
  */
 export function groupRequestFor(
   groupName: string,
@@ -50,7 +50,7 @@ export function groupRequestFor(
   people: readonly PersonCandy[],
   shareNames: boolean,
 ): GroupDraftRequest {
-  const names = people.filter((p) => !p.isSample).map((p) => firstNameOf(p.name)).slice(0, GROUP_NAMES_MAX)
+  const names = people.map((p) => firstNameOf(p.name)).slice(0, GROUP_NAMES_MAX)
   return {
     groupName: groupName.slice(0, 40),
     context: context.slice(0, GROUP_CONTEXT_MAX),

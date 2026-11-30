@@ -11,7 +11,8 @@
  * Several people carry a short history (calls, texts, emails, notes) for the
  * History timeline. All are `isSample: true`, so "Start my own jar"
  * (CLEAR_SAMPLES) removes exactly these and the AI helpers never run for
- * them (Req 9.6).
+ * them. They are fictional, so the AI draft helpers work on them too (same
+ * daily limit, template fallback when AI is unavailable).
  *
  * Stages come from r = time since the last contact / the Rhythm period
  * (Fresh under 0.5, Dull under 0.8, Spooky under 1, Haunted up to 1.5, Cursed

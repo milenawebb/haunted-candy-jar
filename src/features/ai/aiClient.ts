@@ -3,7 +3,8 @@
  * a user tap, takes an AbortSignal (the Cancel button, Req 8.11), validates
  * the answer with the same zod schemas as the server, and never throws:
  * failures come back as a reason so the caller can use a template instead
- * (Req 8.4). Samples are never sent (Req 9.6).
+ * (Req 8.4). Sample people are fictional, so they use the helpers like anyone
+ * else, under the same daily limit.
  */
 import type { z } from 'zod'
 import {
@@ -15,7 +16,6 @@ import {
   type ImportRequest,
   type ImportResponse,
 } from '../../../worker/schemas'
-import type { PersonCandy } from '../people/personTypes'
 
 export type AiFailure = 'offline' | 'limit' | 'error' | 'aborted'
 export type AiResult<T> = { ok: true; data: T } | { ok: false; reason: AiFailure }
@@ -23,10 +23,6 @@ export type AiResult<T> = { ok: true; data: T } | { ok: false; reason: AiFailure
 /** The longest side of an uploaded screenshot, in px. */
 export const IMAGE_MAX_SIDE = 1600
 
-/** AI helpers are for the user's own people only, never for samples (Req 9.6). */
-export function canUseAi(person: Pick<PersonCandy, 'isSample'>): boolean {
-  return !person.isSample
-}
 
 function isOffline(): boolean {
   return typeof navigator !== 'undefined' && navigator.onLine === false

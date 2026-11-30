@@ -1,7 +1,6 @@
 /** Copy for the message drafts. Short, friendly, no em dashes. */
 export const DRAFT_COPY = {
   loading: 'Brewing a draft...',
-  sample: 'Samples are just for show, so the helper stays quiet. Add your own people to use it.',
   review: 'Edit it as you like. You send it yourself from your phone or mail app.',
   noPhone: 'No phone saved. Copy the text instead.',
   noEmail: 'No email saved. Copy the text instead.',

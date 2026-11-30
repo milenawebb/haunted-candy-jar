@@ -24,8 +24,9 @@ describe('groupRequestFor', () => {
     const without = groupRequestFor('#coven', 'Party Friday', 'playful', people, false)
     expect(GroupDraftRequestSchema.safeParse(without).success).toBe(true)
     expect(without.firstNames).toBeUndefined()
+    // Sample people are fictional, so their first names may be sent like anyone else's.
     const withNames = groupRequestFor('#coven', 'Party Friday', 'playful', people, true)
-    expect(withNames.firstNames).toEqual(['Ghost1'])
+    expect(withNames.firstNames).toEqual(['Ghost1', 'Ghost2'])
     const sent = JSON.stringify(withNames)
     for (const s of ['secret note', 'example.com', 'Spooky']) expect(sent).not.toContain(s)
   })

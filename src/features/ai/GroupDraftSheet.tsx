@@ -34,8 +34,6 @@ function Body({ groupName, people, onClose, headingId }: GroupDraftSheetProps & 
   const [copied, setCopied] = useState<'none' | 'addresses' | 'message'>('none')
   const abort = useRef<AbortController | null>(null)
   useEffect(() => () => abort.current?.abort(), [])
-  // Samples never go to the helper (Req 9.6); a group of only samples gets no AI button.
-  const aiAllowed = people.some((p) => !p.isSample)
   const emails = people.map((p) => p.email).filter((e) => e.trim().length > 0)
   const batches = mailtoBatch(emails, subject, body)
 
@@ -131,16 +129,13 @@ function Body({ groupName, people, onClose, headingId }: GroupDraftSheetProps & 
         </div>
       ) : (
         <>
-          {!aiAllowed && <p className="draft-sheet__note">{DRAFT_COPY.sample}</p>}
           <div className="draft-sheet__actions">
             <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={() => fillTemplate(null)}>
               Use a ready-made draft
             </button>
-            {aiAllowed && (
-              <button type="button" className="add-task-form__btn" onClick={() => void write()}>
-                {body ? 'Write another' : 'Write a draft'}
-              </button>
-            )}
+            <button type="button" className="add-task-form__btn" onClick={() => void write()}>
+              {body ? 'Write another' : 'Write a draft'}
+            </button>
           </div>
         </>
       )}

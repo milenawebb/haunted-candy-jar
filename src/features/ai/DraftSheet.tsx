@@ -4,7 +4,7 @@ import { mailtoLink, smsLink } from '../desk/contactLinks'
 import type { LinkContactType } from '../desk/logIt'
 import type { PersonCandy } from '../people/personTypes'
 import { TONES, type Tone } from '../../../worker/schemas'
-import { canUseAi, draftMessage } from './aiClient'
+import { draftMessage } from './aiClient'
 import { defaultChannel, draftRequestFor, type DraftChannel } from './draftRequest'
 import { DRAFT_COPY } from './draftText'
 import { TEMPLATE_NOTICE, checkInEmail, checkInText, daysSince } from './templates'
@@ -33,11 +33,9 @@ function Body({ person, onClose, onLinkOpen, headingId }: DraftSheetProps & { he
   const [copied, setCopied] = useState(false)
   const abort = useRef<AbortController | null>(null)
   useEffect(() => () => abort.current?.abort(), [])
-  const aiAllowed = canUseAi(person)
   const request = draftRequestFor(person, channel, tone)
 
   const write = async () => {
-    if (!aiAllowed) return
     const controller = new AbortController()
     abort.current = controller
     setStatus({ kind: 'loading' })
@@ -124,14 +122,10 @@ function Body({ person, onClose, onLinkOpen, headingId }: DraftSheetProps & { he
           </select>
         </div>
       </div>
-      {aiAllowed ? (
-        <details className="draft-sheet__sees">
-          <summary>What the helper sees</summary>
-          <pre>{sees}</pre>
-        </details>
-      ) : (
-        <p className="draft-sheet__note">{DRAFT_COPY.sample}</p>
-      )}
+      <details className="draft-sheet__sees">
+        <summary>What the helper sees</summary>
+        <pre>{sees}</pre>
+      </details>
       {status.kind === 'loading' ? (
         <div className="draft-sheet__actions">
           <p role="status" className="draft-sheet__note">
@@ -146,11 +140,9 @@ function Body({ person, onClose, onLinkOpen, headingId }: DraftSheetProps & { he
           <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={() => fillTemplate(null)}>
             Use a ready-made draft
           </button>
-          {aiAllowed && (
-            <button type="button" className="add-task-form__btn" onClick={() => void write()}>
-              {body ? 'Write another' : 'Write a draft'}
-            </button>
-          )}
+          <button type="button" className="add-task-form__btn" onClick={() => void write()}>
+            {body ? 'Write another' : 'Write a draft'}
+          </button>
         </div>
       )}
       {status.kind === 'note' && (

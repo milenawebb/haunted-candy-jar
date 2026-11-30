@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import fc from 'fast-check'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../src/App'
-import { canUseAi, fitSize, importContacts } from '../../src/features/ai/aiClient'
+import { fitSize, importContacts } from '../../src/features/ai/aiClient'
 import { IMPORT_FALLBACK, IMPORT_IMAGE_NEEDS_AI } from '../../src/features/ai/importText'
 import { guessContacts } from '../../src/features/ai/localImport'
 import { LAST_CONTACT_NOTE, toDateValue } from '../../src/features/people/lastContacted'
@@ -62,10 +62,7 @@ describe('aiClient', () => {
     expect(await importContacts({ text: 'x' }, c.signal)).toEqual({ ok: false, reason: 'aborted' })
   })
 
-  it('samples never use AI; images fit in 1600 px without upscaling', () => {
-    expect(canUseAi({ isSample: true })).toBe(false)
-    expect(canUseAi({ isSample: false })).toBe(true)
-    fc.assert(
+  it('images fit in 1600 px without upscaling', () => {    fc.assert(
       fc.property(fc.integer({ min: 1, max: 9000 }), fc.integer({ min: 1, max: 9000 }), (w, h) => {
         const s = fitSize(w, h)
         expect(Math.max(s.width, s.height)).toBeLessThanOrEqual(Math.max(1600, 1))
