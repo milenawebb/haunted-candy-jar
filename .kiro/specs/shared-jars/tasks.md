@@ -51,7 +51,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - `#join=` parsing, `JoinDialog.tsx` (first name, 8 colors, remembered), shared icon in the switcher
   - Tests: link parsing, dialog, errors, already joined
   - _Requirements: 2.1 to 2.6_
-- [ ] 11. Bubbles, menu lines, For picker
+- [x] 11. Bubbles, menu lines, For picker
   - `Bubble.tsx`, `CandyItem` label and bubble, `ContextMenu` lines, `ForPicker.tsx` in Add and Edit
   - Tests: bubble initial and color, label, menu, forms
   - _Requirements: 3.2 to 3.6_

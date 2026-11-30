@@ -7,6 +7,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { formatDueLabel } from '../forms/taskFormShared'
 import { stageOf } from '../candy/stageOf'
 import { useTaskStore } from '../tasks/taskStore'
+import { menuLines } from '../shared/sharedLabels'
 import { useContactSheet } from '../people/ContactSheetHost'
 import type { PersonCandy } from '../people/personTypes'
 import type { Task } from '../tasks/taskTypes'
@@ -267,6 +268,11 @@ function OpenMenu({
           {person ? person.name : plainTask?.title}
         </h2>
         <p className="context-menu__stage">Stage: {stage}</p>
+        {menuLines(task).map((line) => (
+          <p key={line} className="context-menu__stage context-menu__who">
+            {line}
+          </p>
+        ))}
         {task.isSample && <p className="context-menu__stage context-menu__sample">Sample candy</p>}
         {dueLabel && <p className="context-menu__stage context-menu__due">{dueLabel}</p>}
       </div>

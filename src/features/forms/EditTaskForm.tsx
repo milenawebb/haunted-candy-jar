@@ -5,6 +5,9 @@ import { lastContactedEdit, toDateValue } from '../people/lastContacted'
 import { PersonFields } from '../people/PersonFields'
 import { draftToInput, personToDraft, sortedJars, type PersonDraft } from '../people/personDraft'
 import { validatePersonInput, type PersonCandy, type PersonInputErrors } from '../people/personTypes'
+import { ForPicker } from '../shared/ForPicker'
+import type { MemberRef } from '../shared/sharedTypes'
+import { useJarMembers } from '../shared/useJarMembers'
 import { taskJarIdOf } from '../tasks/stateData'
 import { useTaskStore } from '../tasks/taskStore'
 import type { MonsterKind, Task } from '../tasks/taskTypes'
@@ -48,6 +51,10 @@ function PersonFormBody({ person, onClose, headingId }: BodyProps & { person: Pe
     person.lastContactAt === null ? '' : toDateValue(person.lastContactAt),
   )
   const lastContact = lastContactedEdit(lastContacted, person.lastContactAt, Date.now())
+  const [assignee, setAssignee] = useState<MemberRef | null>(person.assignedTo ?? null)
+  const members = useJarMembers(draft.jarId)
+  // A person who left stays as the choice until it is changed (see ForPicker).
+  const forValue = assignee && members && (members.some((m) => m.id === assignee.id) || assignee.id === person.assignedTo?.id) ? assignee : null
   // Errors show after the first Save tap and then follow the fields live.
   const [attempted, setAttempted] = useState(false)
   const validation = validatePersonInput(draftToInput(draft))
@@ -64,6 +71,7 @@ function PersonFormBody({ person, onClose, headingId }: BodyProps & { person: Pe
       id: person.id,
       input: validation.value,
       ...(draft.monster ? { monster: draft.monster } : {}),
+      ...(members ? { assignedTo: forValue } : {}),
       ...(lastContact.kind === 'set' ? { lastContact: { at: lastContact.at, entryId: generateId(), now } } : {}),
     })
     if (draft.jarId !== person.jarId) dispatch({ type: 'MOVE_CANDY', id: person.id, jarId: draft.jarId })
@@ -89,6 +97,7 @@ function PersonFormBody({ person, onClose, headingId }: BodyProps & { person: Pe
           />
         }
       />
+      <ForPicker jarId={draft.jarId} value={forValue} onChange={setAssignee} />
       <FormActions onClose={onClose} />
     </form>
   )
@@ -107,6 +116,9 @@ function TaskFormBody({ task, onClose, headingId }: BodyProps & { task: Task }) 
   const [time, setTime] = useState(initialTime)
   const [monster, setMonster] = useState<MonsterKind>(task.monster)
   const [error, setError] = useState<string | null>(null)
+  const [assignee, setAssignee] = useState<MemberRef | null>(task.assignedTo ?? null)
+  const members = useJarMembers(jarId)
+  const forValue = assignee && members && (members.some((m) => m.id === assignee.id) || assignee.id === task.assignedTo?.id) ? assignee : null
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -120,7 +132,7 @@ function TaskFormBody({ task, onClose, headingId }: BodyProps & { task: Task }) 
     dispatch({
       type: 'EDIT_TASK',
       taskId: task.id,
-      payload: { title: title.trim(), dueDate, monster },
+      payload: { title: title.trim(), dueDate, monster, ...(members ? { assignedTo: forValue } : {}) },
     })
     if (jarId !== initialJarId) dispatch({ type: 'MOVE_CANDY', id: task.id, jarId })
     onClose()
@@ -165,6 +177,7 @@ function TaskFormBody({ task, onClose, headingId }: BodyProps & { task: Task }) 
           ))}
         </select>
       </div>
+      <ForPicker jarId={jarId} value={forValue} onChange={setAssignee} />
       <FormActions onClose={onClose} />
     </form>
   )

@@ -8,6 +8,9 @@ import { validatePersonInput, type PersonInputErrors } from '../people/personTyp
 import { useTaskStore } from '../tasks/taskStore'
 import type { MonsterKind } from '../tasks/taskTypes'
 import { generateId } from '../../utils/idGen'
+import { ForPicker } from '../shared/ForPicker'
+import { useJarMembers } from '../shared/useJarMembers'
+import type { MemberRef } from '../shared/sharedTypes'
 import { SegmentedControl } from './SegmentedControl'
 import { FormFrame, TaskFields, dateTimeInputToTimestamp } from './taskFormShared'
 import './AddTaskForm.css'
@@ -40,6 +43,11 @@ function FormBody({ onClose, headingId, onImport }: { onClose: () => void; headi
   const [draft, setDraft] = useState<PersonDraft>(() => newPersonDraft(jars, activeJar))
   const [lastContacted, setLastContacted] = useState('')
   const lastContact = lastContactedFromDate(lastContacted, Date.now())
+  // "For" (shared jars only): the jar the candy is going into decides whether it is offered.
+  const [assignee, setAssignee] = useState<MemberRef | null>(null)
+  const targetJar = kind === 'person' ? draft.jarId : activeJar
+  const members = useJarMembers(targetJar)
+  const forValue = assignee && members?.some((m) => m.id === assignee.id) ? assignee : null
   // Person errors show after the first Add tap and then follow the fields live.
   const [attempted, setAttempted] = useState(false)
   const validation = validatePersonInput(draftToInput(draft))
@@ -57,6 +65,7 @@ function FormBody({ onClose, headingId, onImport }: { onClose: () => void; headi
         jarId: draft.jarId,
         ...(draft.monster ? { monster: draft.monster } : {}),
         now: Date.now(),
+        ...(forValue ? { assignedTo: forValue } : {}),
         ...(lastContact.kind === 'set' ? { lastContact: { at: lastContact.at, entryId: generateId() } } : {}),
       })
       onClose()
@@ -68,7 +77,12 @@ function FormBody({ onClose, headingId, onImport }: { onClose: () => void; headi
     }
     dispatch({
       type: 'CREATE_TASK',
-      payload: { title: title.trim(), dueDate: dateTimeInputToTimestamp(due, time), monster },
+      payload: {
+        title: title.trim(),
+        dueDate: dateTimeInputToTimestamp(due, time),
+        monster,
+        ...(forValue ? { assignedTo: forValue } : {}),
+      },
       now: Date.now(),
       // A new task lands in the jar being looked at.
       ...(activeJar ? { jarId: activeJar } : {}),
@@ -117,6 +131,7 @@ function FormBody({ onClose, headingId, onImport }: { onClose: () => void; headi
           error={error}
         />
       )}
+      <ForPicker jarId={targetJar} value={forValue} onChange={setAssignee} />
       <div className="add-task-form__actions">
         <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={onClose}>
           Cancel

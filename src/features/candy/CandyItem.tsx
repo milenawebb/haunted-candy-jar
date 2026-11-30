@@ -17,6 +17,8 @@ import { handOffFocus } from './focusHandoff';
 import { ContactSparkle } from './ContactSparkle';
 import { GhostCheer } from './GhostCheer';
 import { CANDY_ART_FILL, MonsterShape } from './MonsterShape';
+import { BubbleBadge } from '../shared/Bubble';
+import { bubbleOf, whoWords } from '../shared/sharedLabels';
 import { noteOffset, noteRestY } from './notePlacement';
 import { stageOf } from './stageOf';
 import './CandyItem.css';
@@ -304,6 +306,7 @@ export function CandyItem({
     .filter(Boolean)
     .join(' ');
   const hintId = `candy-hint-${task.id}`;
+  const bubble = bubbleOf(task);
   return (
     <g
       ref={rootRef}
@@ -318,7 +321,7 @@ export function CandyItem({
       role="button"
       tabIndex={completing ? -1 : 0}
       aria-hidden={completing ? true : undefined}
-      aria-label={`${isPerson ? `${label}, Person, ${stage}` : `${label}, ${stage}`}${task.isSample ? ', sample' : ''}${searchLook === 'match' ? ', matches the search' : ''}`}
+      aria-label={`${isPerson ? `${label}, Person, ${stage}` : `${label}, ${stage}`}${task.isSample ? ', sample' : ''}${whoWords(task)}${searchLook === 'match' ? ', matches the search' : ''}`}
       aria-describedby={desk ? hintId : undefined}
       aria-pressed={selected}
       onPointerDown={onPointerDown}
@@ -388,6 +391,9 @@ export function CandyItem({
             <circle r={size * 0.6} stroke="#12061c" strokeWidth="5" />
             <circle r={size * 0.6} stroke="#fff8ee" strokeWidth="2.5" strokeDasharray="6 4" />
           </g>
+        )}
+        {bubble && !completing && (
+          <BubbleBadge member={bubble} cx={size * 0.3} cy={size * 0.3} size={size} minFont={12 / scale} />
         )}
         {sparkle && (
           <g transform={`translate(${-half} ${-half}) scale(${boxScale})`} pointerEvents="none">
