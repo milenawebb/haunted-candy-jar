@@ -15,7 +15,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - `tech.md`: Durable Objects, the rooms Worker, `/api/shared`, `hcj_me` and `hcj_shared`, and the deploy scripts; replace "no server-side storage" with the exact scope
   - `structure.md`: `features/shared/`, `worker/shared/`, `worker/rooms/`
   - _Requirements: 8.1_
-- [ ] 2. Shared protocol and merge logic (pure)
+- [x] 2. Shared protocol and merge logic (pure)
   - Create `worker/shared/protocol.ts` (limits, colors, zod schemas for members, payloads, ops, requests) and `worker/shared/merge.ts` (`revNewer`, `clampRev`, `payloadOf`, `hashPayload`)
   - Tests: properties 1, 2, 3, 10, 11
   - _Requirements: 4.6, 5.3, 5.4, 5.5, 7.4_
