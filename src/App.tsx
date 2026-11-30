@@ -43,9 +43,10 @@ import './App.css'
 const isDemoMode = () => import.meta.env.DEV && new URLSearchParams(window.location.search).has('demo')
 /** Keeps the app icon badge equal to the desk count, on a change and when the tab returns. */
 function BadgeSync() {
-  const { selection } = useDeskSelection()
+  // The badge counts everything due in every jar, whichever jar is shown.
+  const { allSelection } = useDeskSelection()
   const { state } = useTaskStore()
-  const count = selection.personDueCount
+  const count = allSelection.personDueCount
   // A fast Haunt Speed clock would show made-up counts, so the badge waits for real speed.
   const realSpeed = state.hauntSpeed === 1
   useEffect(() => {
