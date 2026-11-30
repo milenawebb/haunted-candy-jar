@@ -2,6 +2,7 @@
 import type { Task } from '../features/tasks/taskTypes';
 import type { DataV2 } from '../features/jars/jarTypes';
 import { sampleCandies } from '../features/people/sampleCandies';
+import { sampleSharedCandies, sampleSharedJar } from '../features/people/sampleShared';
 import { migrateV1, parseStored } from './migrate';
 import { validateTaskList } from './taskSchema';
 
@@ -120,7 +121,18 @@ export function loadAll(): LoadResult {
 
   // Step 4: first visit. Seed the sample jar (Req 9.1); "Start my own jar" clears it.
   writesEnabled = true;
-  return { data: { ...migrateV1([]), candies: sampleCandies(Date.now()) }, canSave: true, warning: null };
+  const now = Date.now();
+  const base = migrateV1([]);
+  return {
+    data: {
+      ...base,
+      // The sample shared jar sits after the four default jars and never contacts the server (Req 8.2).
+      jars: [...base.jars, sampleSharedJar(base.jars.length)],
+      candies: [...sampleCandies(now), ...sampleSharedCandies(now)],
+    },
+    canSave: true,
+    warning: null,
+  };
 }
 
 /** Every key the app owns. "Delete all my data" removes each one (Req 12.6). */

@@ -185,6 +185,31 @@ export function setSharedName(state: AppState, jarId: string, name: string): App
   return { ...state, extra: { ...state.extra, jars: state.extra.jars.map((j) => (j.id === jarId ? { ...j, name: clean } : j)) } }
 }
 
+/**
+ * Before the sample jars go: candies the user added to one (not samples) move to the first jar that
+ * stays, without bubbles, so "Start my own jar" never throws the user's own candies away.
+ */
+export function rescueFromSampleJars(state: AppState): AppState {
+  const sampleIds = new Set(state.extra.jars.filter((j) => j.shared?.sample).map((j) => j.id))
+  if (sampleIds.size === 0) return state
+  const target = state.extra.jars.find((j) => !sampleIds.has(j.id))?.id
+  if (!target) return state
+  const ownTasks = state.tasks.filter((t) => !t.isSample && sampleIds.has(taskJarIdOf(state.extra, t.id)))
+  const ownPersons = state.extra.persons.filter((p) => !p.isSample && sampleIds.has(p.jarId))
+  if (ownTasks.length === 0 && ownPersons.length === 0) return state
+  const movedTasks = new Set(ownTasks.map((t) => t.id))
+  const movedPersons = new Set(ownPersons.map((p) => p.id))
+  return {
+    ...state,
+    tasks: state.tasks.map((t) => (movedTasks.has(t.id) ? (withoutStamps(t) as Task) : t)),
+    extra: {
+      ...state.extra,
+      persons: state.extra.persons.map((p) => (movedPersons.has(p.id) ? ({ ...(withoutStamps(p) as PersonCandy), jarId: target }) : p)),
+      taskJarIds: Object.fromEntries(Object.entries(state.extra.taskJarIds).map(([id, jar]) => [id, movedTasks.has(id) ? target : jar])),
+    },
+  }
+}
+
 /** Removes the bubbles of one candy (it moved out of a shared jar). */
 export function stripStamps(state: AppState, id: string): AppState {
   const person = state.extra.persons.find((p) => p.id === id)

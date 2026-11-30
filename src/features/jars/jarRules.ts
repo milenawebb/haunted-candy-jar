@@ -115,6 +115,7 @@ export function deleteBlocker(
 ): string | null {
   const jar = jars.find((j) => j.id === id);
   if (!jar) return 'That jar is gone.';
+  if (jar.shared?.sample) return 'Use "Start my own jar" to clear it.';
   if (jar.shared) return jar.shared.role === 'owner' ? 'Stop sharing it first.' : 'Leave it first.';
   if (jars.length <= 1) return 'Keep at least one jar.';
   if (moveTo !== undefined) {

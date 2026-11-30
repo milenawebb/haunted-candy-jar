@@ -115,10 +115,12 @@ describe('persistence.loadAll', () => {
   it('step 4: neither key seeds the sample jar on the default jars, and saving works', () => {
     const res = loadAll();
     const empty = migrateV1([]);
-    expect({ ...res.data, candies: [] }).toEqual(empty);
+    // The four default jars, then the sample shared jar "Family chores" (Req 8.2 of shared jars).
+    expect({ ...res.data, candies: [], jars: res.data.jars.slice(0, 4) }).toEqual(empty);
     expect(res.data.candies.length).toBeGreaterThan(0);
     expect(res.data.candies.every((c) => c.isSample)).toBe(true);
-    expect(res.data.jars).toHaveLength(4);
+    expect(res.data.jars).toHaveLength(5);
+    expect(res.data.jars[4]).toMatchObject({ name: 'Family chores', shared: { sample: true } });
     expect(res.canSave).toBe(true);
     expect(res.warning).toBeNull();
     expect(saveAll(res.data)).toBe('saved');

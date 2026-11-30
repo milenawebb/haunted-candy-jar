@@ -63,7 +63,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - "Delete all my data" leaves or stops every room first; removed and stopped notices
   - Tests: delete all, removed, stopped
   - _Requirements: 6.3, 6.4, 6.6_
-- [ ] 14. Sample shared jar
+- [x] 14. Sample shared jar
   - "Family chores" with 3 fake Members, never contacts the server, cleared by "Start my own jar"
   - Tests: sample rules
   - _Requirements: 8.2, 8.3_

@@ -17,7 +17,7 @@ const ROOM = 'R'.repeat(22)
 const TOKEN = 'T'.repeat(22)
 const mia = { id: 'm-mia', name: 'Mia', color: 'grape' as const }
 const leo = { id: 'm-leo', name: 'Leo', color: 'slime' as const }
-const answer = { memberId: leo.id, key: 'k'.repeat(16), name: 'Family chores', ownerId: mia.id, members: [mia, leo], online: [], seq: 0, records: [], rejected: [] }
+const answer = { memberId: leo.id, key: 'k'.repeat(16), name: 'Ghost crew', ownerId: mia.id, members: [mia, leo], online: [], seq: 0, records: [], rejected: [] }
 
 function fakeTransport(over: Partial<Transport> = {}) {
   const t = {
@@ -107,11 +107,11 @@ describe('JoinDialog', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(t.join).toHaveBeenCalledWith({ roomId: ROOM, token: TOKEN, member: { name: 'Leo', color: 'slime' } })
     expect(loadMe()).toEqual({ name: 'Leo', color: 'slime' })
-    const saved = jarsSaved().find((j) => j.name === 'Family chores')
+    const saved = jarsSaved().find((j) => j.name === 'Ghost crew')
     expect(saved?.shared).toEqual({ roomId: ROOM, role: 'member' })
     expect(Object.values(loadShared())[0]).toMatchObject({ roomId: ROOM, memberId: leo.id, ownerId: mia.id })
     // Shown right away, with the shared icon and a spoken "(shared)".
-    const tab = screen.getByRole('button', { name: /Family chores/ })
+    const tab = screen.getByRole('button', { name: /Ghost crew/ })
     expect(tab).toHaveAttribute('aria-pressed', 'true')
     expect(within(tab).getByTestId('shared-mark')).toBeInTheDocument()
     expect(tab).toHaveTextContent('(shared)')
@@ -143,7 +143,8 @@ describe('JoinDialog', () => {
     expect(await dialog().findByRole('alert')).toHaveTextContent(sentence)
     expect(loadShared()).toEqual({})
     expect(window.localStorage.getItem(SHARED_KEY)).toBeNull()
-    expect(jarsSaved().some((j) => j.shared)).toBe(false)
+    // Only the sample jar is marked shared, and it has no room.
+    expect(jarsSaved().filter((j) => j.shared && !j.shared.sample)).toEqual([])
     expect(loadMe()).toBeNull()
   })
 

@@ -3,6 +3,7 @@ import { CANDIES_MAX, JAR_NAME_MAX, MemberInputSchema } from '../../../worker/sh
 import { FormFrame } from '../forms/taskFormShared'
 import { joinData } from '../tasks/stateData'
 import { useTaskStore } from '../tasks/taskStore'
+import { SAMPLE_MEMBERS } from '../people/sampleShared'
 import { Bubble } from './Bubble'
 import { IdentityFields } from './IdentityFields'
 import { QrCode } from './QrCode'
@@ -31,6 +32,32 @@ function Body({ jarId, headingId, onClose }: { jarId: string; headingId: string;
   const [newName, setNewName] = useState(meta?.name ?? jar?.name ?? '')
 
   if (!jar) return null
+  // The sample jar looks shared but has no room: nothing to share, leave or stop.
+  if (jar.shared?.sample) {
+    return (
+      <div className="help-panel shared-panel">
+        <h2 id={headingId} className="help-panel__heading">
+          {jar.name}
+        </h2>
+        <p className="shared-panel__text">This is a sample shared jar. It never leaves your device. Start your own jar to share a real one.</p>
+        <ul className="shared-panel__members">
+          {SAMPLE_MEMBERS.map((m) => (
+            <li key={m.id} className="shared-panel__member">
+              <Bubble member={m} />
+              <span className="shared-panel__member-name">
+                {m.name} <span className="shared-panel__tag">({MEMBER_COLORS[m.color].label})</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="help-panel__actions">
+          <button type="button" className="add-task-form__btn" onClick={onClose}>
+            Done
+          </button>
+        </div>
+      </div>
+    )
+  }
   const shared = !!jar.shared && !!entry
   const fail = (reason: ApiFailure) => setError(FAILURE_COPY[reason])
 
