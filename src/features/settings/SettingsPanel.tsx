@@ -46,7 +46,9 @@ export function SettingsButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-/** Inline message for a Desk cap outside 1 to 20 (Req 5.3). */
+export const DAILY_REACH_OUTS_HELP = 'The most people to show on your desk each day. The most overdue come first.'
+
+/** Inline message for a Daily reach-outs value outside 1 to 20 (Req 5.3). */
 export const DESK_CAP_ERROR = `Pick a whole number from ${DESK_CAP_MIN} to ${DESK_CAP_MAX}.`
 
 /**
@@ -70,10 +72,10 @@ function DeskCapControl() {
   return (
     <section className="settings-panel__section" aria-label="Desk">
       <label htmlFor={`${id}-cap`} className="add-task-form__label">
-        Desk cap
+        Daily reach-outs
       </label>
       <p id={`${id}-hint`} className="settings-panel__note">
-        How many due people can wait on your desk at once.
+        {DAILY_REACH_OUTS_HELP}
       </p>
       <input
         id={`${id}-cap`}
@@ -116,6 +118,7 @@ export const DELETE_ALL_FAILED = 'Could not clear this browser. Try again.'
  */
 function DeleteAllControl() {
   const { dispatch } = useTaskStore()
+  const headingId = useId()
   const keepRef = useRef<HTMLButtonElement>(null)
   const [step, setStep] = useState<'idle' | 'confirm' | 'done' | 'failed'>('idle')
   useEffect(() => {
@@ -131,11 +134,14 @@ function DeleteAllControl() {
     setStep('done')
   }
   return (
-    <section className="settings-panel__section" aria-label="Delete data">
+    <section className="settings-panel__section" aria-labelledby={headingId}>
+      <h3 id={headingId} className="settings-panel__subheading">
+        Danger zone
+      </h3>
       {step !== 'confirm' && (
         <button
           type="button"
-          className="add-task-form__btn add-task-form__btn--ghost"
+          className="add-task-form__btn settings-panel__danger"
           onClick={() => setStep('confirm')}
         >
           Delete all my data
@@ -148,7 +154,7 @@ function DeleteAllControl() {
             <button ref={keepRef} type="button" className="add-task-form__btn" onClick={() => setStep('idle')}>
               Keep my data
             </button>
-            <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={wipe}>
+            <button type="button" className="add-task-form__btn settings-panel__danger" onClick={wipe}>
               Delete it all
             </button>
           </div>
@@ -208,7 +214,10 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
         Settings
       </h2>
       <DeskCapControl />
-      <section className="settings-panel__section" aria-label="Backup">
+      <section className="settings-panel__section" aria-labelledby={`${fileId}-backup`}>
+        <h3 id={`${fileId}-backup`} className="settings-panel__subheading">
+          Backup
+        </h3>
         <p className="settings-panel__note">{BACKUP_WARNING}</p>
         <button type="button" className="add-task-form__btn" onClick={saveBackup}>
           Save a backup
@@ -272,7 +281,7 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
   )
 }
 
-/** Settings panel: modal on desktop, BottomSheet on mobile. Holds the Desk cap and the backup controls. */
+/** Settings panel: modal on desktop, BottomSheet on mobile. Holds Daily reach-outs and the backup controls. */
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
   return <FormFrame onClose={onClose}>{(headingId) => <Body onClose={onClose} headingId={headingId} />}</FormFrame>
 }

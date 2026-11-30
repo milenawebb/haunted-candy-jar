@@ -37,6 +37,27 @@
   gap: var(--space-3);
 }
 
+.settings-panel__subheading {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-moon);
+}
+
+/* Same look as the dashed Delete button in the candy menu: told apart by shape, not color alone. */
+.add-task-form__btn.settings-panel__danger {
+  color: var(--color-bandage);
+  background: transparent;
+  border: 1px dashed var(--color-bandage);
+}
+
+.add-task-form__btn.settings-panel__danger:hover {
+  background: rgba(239, 230, 210, 0.12);
+}
+
 .settings-panel__note,
 .settings-panel__error,
 .settings-panel__ok {

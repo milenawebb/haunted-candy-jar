@@ -19,7 +19,7 @@ Contacts that never go stale. A spooky to-do and relationship jar where tasks an
 - A sample jar with pretend people on a first visit, and "Start my own jar" to clear it.
 - Add and edit forms with a date and time picker, a monster picker, undo, and drag-able desk candies.
 - An intro guide and a How it works panel.
-- Settings: desk cap, backups (save and load), and "Delete all my data".
+- Settings: daily reach-outs, backups (save and load), and "Delete all my data".
 - Works offline once loaded, and installs as an app.
 
 ## Privacy

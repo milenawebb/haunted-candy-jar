@@ -40,10 +40,17 @@ describe('Desk cap control', () => {
   const savedCap = () =>
     (JSON.parse(window.localStorage.getItem(DATA_KEY) ?? '{}') as { settings?: { deskCap: number } }).settings?.deskCap
 
+  it('Validates: Requirement 5.3 (help text, Backup and Danger zone headings)', () => {
+    render(<App />)
+    open()
+    expect(screen.getByText('The most people to show on your desk each day. The most overdue come first.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Backup' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Danger zone' })).toBeInTheDocument()
+  })
   it('Validates: Requirement 5.3 (labelled field, saves a valid value)', () => {
     render(<App />)
     open()
-    const field = screen.getByLabelText('Desk cap')
+    const field = screen.getByLabelText('Daily reach-outs')
     expect(field).toHaveValue(5)
     fireEvent.change(field, { target: { value: '8' } })
     expect(savedCap()).toBe(8)
@@ -53,7 +60,7 @@ describe('Desk cap control', () => {
   it('Validates: Requirement 5.3 (rejects 0, 21 and 2.5 with an inline message, keeps the saved cap)', () => {
     render(<App />)
     open()
-    const field = screen.getByLabelText('Desk cap')
+    const field = screen.getByLabelText('Daily reach-outs')
     for (const bad of ['0', '21', '2.5', '']) {
       fireEvent.change(field, { target: { value: bad } })
       expect(screen.getByRole('alert')).toHaveTextContent(DESK_CAP_ERROR)
