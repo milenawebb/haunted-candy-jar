@@ -39,7 +39,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - `src/features/shared/sharedDiff.ts`: projection, outgoing ops, events, incoming apply
   - Tests: properties 2, 3, 4, 5, 11
   - _Requirements: 4.1, 4.4, 4.6, 5.2, 5.3, 5.4_
-- [ ] 8. Sync engine
+- [x] 8. Sync engine
   - `sharedApi.ts`, `SharedSyncProvider.tsx` (connections, WebSocket, polling, backoff, presence, status, push on change, apply, leave and drop handling)
   - Tests: engine with a fake transport (push, receive, offline, reconnect, removed, stopped)
   - _Requirements: 4.1, 4.2, 4.3, 5.1, 5.2_

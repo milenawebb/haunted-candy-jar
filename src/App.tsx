@@ -10,6 +10,7 @@ import { EmptyState } from './features/jar/EmptyState'
 import { ContextMenu } from './features/contextMenu/ContextMenu'
 import { UndoToast } from './features/undo/UndoToast'
 import { AnnounceProvider } from './features/undo/announce'
+import { SharedSyncProvider } from './features/shared/SharedSyncProvider'
 import { AddTaskForm } from './features/forms/AddTaskForm'
 import { EditTaskForm } from './features/forms/EditTaskForm'
 import { HelpButton } from './features/help/HelpButton'
@@ -105,6 +106,7 @@ function App() {
 
   return (
     <TaskStoreProvider>
+      <SharedSyncProvider>
       <AnnounceProvider>
         <ContactSheetHost onContactLinkOpen={onContactLinkOpen}>
           <SearchProvider>
@@ -156,6 +158,7 @@ function App() {
         </ContactSheetHost>
         <UndoToast />
       </AnnounceProvider>
+      </SharedSyncProvider>
     </TaskStoreProvider>
   )
 }

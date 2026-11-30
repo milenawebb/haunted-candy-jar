@@ -269,6 +269,16 @@ describe('acknowledge', () => {
     expect(acked.pending[id]).toBe(100)
   })
 
+  it('never overwrites a newer stamp that arrived while the push was on its way', () => {
+    const s = addTask(sharedBase(), 'One', 10)
+    const first = diffJar({ local: local(s), removed: new Map(), events: new Map(), synced: {}, pending: {}, me: 'me', now: 100 })
+    const id = first.ops[0]!.id
+    const newer = { rev: { at: 500, by: 'other' }, hash: 'theirs' }
+    const acked = acknowledge({ [id]: newer }, first.pending, first.ops, [], 'me')
+    expect(acked.synced[id]).toEqual(newer)
+    expect(acked.pending[id]).toBeUndefined()
+  })
+
   it('chunk splits into rounds', () => {
     expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]])
     expect(chunk([], 3)).toEqual([])

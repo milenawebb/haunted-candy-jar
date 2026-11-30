@@ -194,6 +194,12 @@ export function acknowledge(
   const refused = new Set(rejected)
   for (const op of ops) {
     if (refused.has(op.id)) continue
+    const known = nextSynced[op.id]
+    // A newer record arrived (on the socket) while this push was on its way: keep it.
+    if (known && revNewer(known.rev, { at: op.rev.at, by: me })) {
+      delete nextPending[op.id]
+      continue
+    }
     nextSynced[op.id] = { rev: { at: op.rev.at, by: me }, hash: 'candy' in op ? fingerprint(op.candy) : GONE_HASH }
     delete nextPending[op.id]
   }
