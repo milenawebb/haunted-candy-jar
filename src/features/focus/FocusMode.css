@@ -1,0 +1,142 @@
+/* While focusing, everything but the desk scene (dimmed inside the jar SVG) and the focus controls fades back. */
+html.hcj-focusing #root > :not(.desk-bg):not([data-focus-ui]) {
+  opacity: 0.22;
+  pointer-events: none;
+  transition: opacity 300ms ease-out;
+}
+html.hcj-focusing .jar-scene > :not(svg) {
+  opacity: 0.22;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.hcj-focusing #root > :not(.desk-bg):not([data-focus-ui]) {
+    transition-duration: 150ms;
+  }
+}
+
+.focus-ui-host {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--space-4);
+  pointer-events: none;
+}
+.focus-ui-host .bottom-sheet {
+  pointer-events: auto;
+}
+.focus-ui {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: min(420px, 100%);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-body);
+  color: var(--color-bandage);
+  background: rgba(26, 10, 46, 0.92);
+  border: 2px solid var(--color-candle-deep);
+  border-radius: 18px;
+  box-shadow: 0 6px 22px rgba(13, 5, 20, 0.8), 0 0 18px rgba(255, 170, 68, 0.25);
+  pointer-events: auto;
+  animation: focus-ui-in 220ms ease-out both;
+}
+.focus-ui--fade {
+  animation: focus-ui-fade 150ms linear both;
+}
+.focus-ui--sheet {
+  max-width: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  animation: none;
+}
+.focus-ui__heading {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 1.6rem;
+  color: var(--color-candle);
+}
+.focus-ui__task {
+  max-width: 100%;
+  margin: 0;
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.9;
+}
+/* Small text, as asked: the candle shows the time, the words confirm it. */
+.focus-ui__time {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-moon);
+}
+.focus-ui__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.focus-ui__btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-moon);
+  background: rgba(13, 5, 20, 0.6);
+  border: 1px solid var(--color-moon-deep);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.focus-ui__btn--primary {
+  color: var(--color-bg-deep);
+  background: var(--color-candle);
+  border: 2px solid var(--color-candle-deep);
+}
+.focus-ui__btn:focus-visible {
+  outline: 3px solid var(--color-moon);
+  outline-offset: 2px;
+}
+.focus-ui__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+@keyframes focus-ui-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes focus-ui-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-ui {
+    animation: focus-ui-fade 150ms linear both;
+  }
+}

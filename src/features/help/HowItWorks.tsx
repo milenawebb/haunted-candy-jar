@@ -23,7 +23,11 @@ export const PEOPLE_LINES = [
   'Jars: switch between jars at the top, and make your own in Manage jars.',
   'The Shelf: a list of every candy you can search, sort and filter.',
 ]
+/** One line about Focus mode. */
+export const FOCUS_LINE =
+  'Focus: tap a task and pick Focus. It sits by a candle that burns for 25 minutes. Pause, stop, or crack it when the time is up.'
 export const GESTURES = [
+  FOCUS_LINE,
   'Tap a candy for options.',
   'Press and hold a candy to complete it.',
   'Drag desk candies to move them.',

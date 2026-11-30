@@ -22,6 +22,8 @@ import { CelebrationCandy } from '../desk/CelebrationCandy';
 import { DeskMoreChip } from '../desk/DeskMoreChip';
 import { diffZoneEvents, type ZoneSnapshot } from './lidQueue';
 import { isLiveCandy } from './pileCandy';
+import { CandleTimer } from '../focus/CandleTimer';
+import { FOCUS_SIZE_FACTOR, FOCUS_SPOT } from '../focus/focusSpot';
 import './JarPile.css';
 
 /** Matches the mobile breakpoint in DeskBackground.css. */
@@ -150,7 +152,39 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
     const desk = new Set([...selection.personDesk, ...selection.cursedTasks].map((c) => c.id));
     return allCandies.filter((c) => isInShownJar(c.jarId, activeJar) || desk.has(c.id));
   }, [allCandies, selection, activeJar]);
-  const entries = useMemo(() => scene.entries.filter((e) => e.reason !== 'celebration'), [scene]);
+  // Focus: the focused task leaves its slot for the focus spot on the desk. It counts as
+  // escaped there, so the lid opens and it hops out (and drops back in when focus ends).
+  // While its ghost cheers after "Yes, crack it", it stays on the spot.
+  const session = state.focusSession;
+  const liveFocusId =
+    session && state.tasks.some((t) => t.id === session.taskId && t.completedAt === null) ? session.taskId : null;
+  const heldFocus = useRef<string | null>(null);
+  if (liveFocusId) heldFocus.current = liveFocusId;
+  else if (heldFocus.current) {
+    const held = state.tasks.find((t) => t.id === heldFocus.current);
+    if (!held || held.completedAt === null) heldFocus.current = null;
+  }
+  const spotId = liveFocusId ?? heldFocus.current;
+  const entries = useMemo(() => {
+    const list = scene.entries.filter((e) => e.reason !== 'celebration');
+    if (!spotId) return list;
+    const onSpot = (e: PileEntry): PileEntry => ({
+      ...e,
+      zone: 'desk',
+      escaped: true,
+      nearWall: false,
+      x: FOCUS_SPOT.x,
+      y: FOCUS_SPOT.y,
+      rotation: 0,
+      sizeFactor: FOCUS_SIZE_FACTOR,
+    });
+    const found = list.find((e) => e.task.id === spotId);
+    if (found) return list.map((e) => (e === found ? onSpot(e) : e));
+    // Not in this view's layout (another jar is shown, or a crowded desk hides it): add it.
+    const task = allCandies.find((c) => c.id === spotId);
+    if (!task) return list;
+    return [...list, onSpot({ task, key: task.id, zone: 'desk', reason: null, nearWall: false, sizeFactor: 1, escaped: true, x: 0, y: 0, rotation: 0 })];
+  }, [scene, spotId, allCandies]);
   const celebrations = useMemo(() => scene.entries.filter((e) => e.reason === 'celebration'), [scene]);
 
   // Zone and escape state of every live candy, for escape and return events.
@@ -280,6 +314,13 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
       entries.filter((e) => e.zone === 'jar').map((e) => [e.task.id, { x: e.x, y: e.y }] as const),
     );
   }
+  // A candy that goes to or leaves the focus spot without a lid event (it was already on the
+  // desk) fades in at its new place instead of jumping there.
+  const prevSpot = useRef(spotId);
+  if (prevSpot.current !== spotId) {
+    if (!imported) for (const id of [prevSpot.current, spotId]) if (id) dropping.current.add(id);
+    prevSpot.current = spotId;
+  }
 
   // Announce at add time; start each glow once its candy is visible.
   useEffect(() => {
@@ -386,9 +427,10 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
   const inJar = entries.filter((e) => e.zone === 'jar' && e.task.id !== selectedId);
   // Lower (closer) desk candies draw on top of higher ones.
   const desk = entries
-    .filter((e) => e.zone === 'desk' && e.task.id !== selectedId)
+    .filter((e) => e.zone === 'desk' && e.task.id !== selectedId && e.task.id !== spotId)
     .sort((a, b) => a.y - b.y);
-  const selected = entries.find((e) => e.task.id === selectedId);
+  const selected = entries.find((e) => e.task.id === selectedId && e.task.id !== spotId);
+  const focused = spotId ? entries.find((e) => e.task.id === spotId) : undefined;
 
   const { overlay, ...restScene } = sceneProps;
   const chip = scene.chip;
@@ -429,6 +471,23 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
           )}
           {desk.map(renderEntry)}
           {selected && renderEntry(selected)}
+          {session && liveFocusId && (
+            <>
+              {/* Dims the jar, the desk and the room behind the focused candy (and takes their taps). */}
+              <rect
+                className="focus-dim"
+                data-testid="focus-dim"
+                x={-4000}
+                y={-4000}
+                width={8400}
+                height={8800}
+                fill="#07020f"
+                fillOpacity={0.72}
+              />
+              <CandleTimer session={session} />
+            </>
+          )}
+          {focused && renderEntry(focused)}
         </g>
       }
     >

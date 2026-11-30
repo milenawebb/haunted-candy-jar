@@ -1,0 +1,46 @@
+.candle-timer__flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: candle-flicker 1.8s ease-in-out infinite;
+}
+.candle-timer__flame--still {
+  animation: none;
+}
+@keyframes candle-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+  30% {
+    transform: scale(0.94, 1.06);
+    opacity: 0.92;
+  }
+  60% {
+    transform: scale(1.05, 0.96);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .candle-timer__flame {
+    animation: none;
+  }
+}
+
+/* The dim layer behind the focused candy (inside the jar SVG). */
+.focus-dim {
+  animation: focus-dim-in 300ms ease-out both;
+}
+@keyframes focus-dim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-dim {
+    animation-duration: 150ms;
+  }
+}
