@@ -89,6 +89,8 @@ WebSocket messages: client sends `{t:'hello', m, k, since}` first (the server cl
 
 Inputs: the local candies of one shared jar (projected to the payload), `synced` (id to `{rev, hash}`), `pending` (id to change time), `me`, `now`. For each local candy: hash the payload; if it differs from `synced[id].hash` it is a change; record `pending[id] = max(now, previous rev.at + 1)`. A task with `completedAt` set is still inside its undo window, so it is skipped until it is gone for real. For each synced id missing locally: a Tombstone, `completed` when the last seen copy had `completedAt` set, else `deleted`. Events: a person whose `lastContactAt` grew gives `{k:'reached'}`, a completed task gives `{k:'done'}`.
 
+Events and the completed or deleted choice are captured at each local change, not at push time, by a small tracker (`trackChanges`): it keeps the last seen copy of every candy, the copies of candies that went away, and the events, until the server takes the op (`settleTracked`). Several local changes can happen between two pushes (debounce, offline), so comparing only at push time would lose a completion or a reach out. Changes that came from the server are passed as `ignore` and never produce an event or a removal.
+
 ### Incoming apply (`applyRecords`)
 
 For each record: ignore it when `rev` is not newer than `synced[id].rev`; if the candy has a pending local change newer than the record, keep the local one (it will be pushed and the server decides); else replace or add the local candy (keeping `jarId`, `deskPos`, `snoozedUntil`) or remove it for a Tombstone, and set `synced[id]`. Applying never creates an outgoing change, because `synced.hash` is set to the applied payload.

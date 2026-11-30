@@ -2,7 +2,7 @@ import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { fingerprint } from '../../worker/shared/merge'
 import { RoomLogic, type RoomStorage } from '../../worker/shared/room'
-import type { SharedRecord } from '../../worker/shared/protocol'
+import type { SharedEvent, SharedRecord } from '../../worker/shared/protocol'
 import type { Candy } from '../../src/features/candy/candyTypes'
 import {
   GONE_HASH,
@@ -11,8 +11,11 @@ import {
   candiesOfJar,
   chunk,
   diffJar,
+  emptyTracked,
   hashOf,
   payloadOf,
+  settleTracked,
+  trackChanges,
   type PendingMap,
   type SyncedMap,
 } from '../../src/features/shared/sharedDiff'
@@ -54,7 +57,7 @@ describe('payload', () => {
 
 describe('diffJar', () => {
   const base = (over: Partial<Parameters<typeof diffJar>[0]> = {}) => ({
-    local: [] as Candy[], previous: new Map<string, Candy>(), synced: {} as SyncedMap, pending: {} as PendingMap, me: 'me', now: 1000, ...over,
+    local: [] as Candy[], removed: new Map<string, Candy>(), events: new Map<string, SharedEvent>(), synced: {} as SyncedMap, pending: {} as PendingMap, me: 'me', now: 1000, ...over,
   })
 
   it('pushes a new candy, once, with the time it was first seen', () => {
@@ -91,11 +94,14 @@ describe('diffJar', () => {
     }
     s = run(s, { type: 'COMPLETE_TASK', taskId: done!.id, now: 50 })
     // Inside the undo window: not pushed, not counted as gone.
-    const during = diffJar(base({ local: local(s), previous: new Map(local(s).map((c) => [c.id, c])), synced }))
+    let tracked = trackChanges(trackChanges(emptyTracked(), [done!, tossed!]), local(s))
+    const during = diffJar(base({ local: local(s), removed: tracked.removed, events: tracked.events, synced }))
     expect(during.ops).toEqual([])
-    const previous = new Map(local(s).map((c) => [c.id, c]))
-    s = run(s, { type: 'UNDO_EXPIRED' }, { type: 'DELETE_TASK', taskId: tossed!.id })
-    const result = diffJar(base({ local: local(s), previous, synced }))
+    s = run(s, { type: 'UNDO_EXPIRED' })
+    tracked = trackChanges(tracked, local(s))
+    s = run(s, { type: 'DELETE_TASK', taskId: tossed!.id })
+    tracked = trackChanges(tracked, local(s))
+    const result = diffJar(base({ local: local(s), removed: tracked.removed, events: tracked.events, synced }))
     expect(result.ops.map((o) => [o.id === done!.id ? 'done' : 'tossed', 'gone' in o ? o.gone : null])).toEqual([
       ['done', 'completed'],
       ['tossed', 'deleted'],
@@ -121,8 +127,60 @@ describe('diffJar', () => {
     const before = local(s)
     const synced: SyncedMap = { p1: { rev: { at: 5, by: 'me' }, hash: hashOf(before[0]!) } }
     s = run(s, { type: 'LOG_CONTACT', id: 'p1', entryId: 'e1', contactType: 'call', now: 99 })
-    const ops = diffJar(base({ local: local(s), previous: new Map(before.map((c) => [c.id, c])), synced })).ops
+    const tracked = trackChanges(trackChanges(emptyTracked(), before), local(s))
+    const ops = diffJar(base({ local: local(s), removed: tracked.removed, events: tracked.events, synced })).ops
     expect(ops[0]).toMatchObject({ id: 'p1', event: { k: 'reached', name: 'Wanda' } })
+  })
+})
+
+describe('trackChanges', () => {
+  it('keeps a reach out event through later edits until the server takes it', () => {
+    let s = run(sharedBase(), { type: 'CREATE_PERSON', id: 'p1', jarId: JAR, now: 10, input: personInput })
+    let t = trackChanges(emptyTracked(), local(s))
+    s = run(s, { type: 'LOG_CONTACT', id: 'p1', entryId: 'e1', contactType: 'call', now: 99 })
+    t = trackChanges(t, local(s))
+    s = run(s, { type: 'SET_DESK_POS', taskId: 'p1', pos: { x: 1, y: 1 } })
+    t = trackChanges(t, local(s))
+    expect(t.events.get('p1')).toEqual({ k: 'reached', name: 'Wanda' })
+    expect(settleTracked(t, ['p1']).events.size).toBe(0)
+  })
+
+  it('remembers a completed task that left the jar before the push, so it is sent as completed', () => {
+    let s = addTask(sharedBase(), 'Trash', 10)
+    const c = local(s)[0]!
+    const synced: SyncedMap = { [c.id]: { rev: { at: 5, by: 'me' }, hash: hashOf(c) } }
+    let t = trackChanges(emptyTracked(), local(s))
+    s = run(s, { type: 'COMPLETE_TASK', taskId: c.id, now: 50 })
+    t = trackChanges(t, local(s))
+    s = run(s, { type: 'UNDO_EXPIRED' })
+    t = trackChanges(t, local(s))
+    // Another unrelated change before the push does not lose the copy.
+    s = addTask(s, 'Other', 60)
+    t = trackChanges(t, local(s))
+    const op = diffJar({ local: local(s), removed: t.removed, events: t.events, synced, pending: {}, me: 'me', now: 70 }).ops.find((o) => o.id === c.id)
+    expect(op).toMatchObject({ gone: 'completed', event: { k: 'done', title: 'Trash' } })
+  })
+
+  it('records nothing for changes that came from the server', () => {
+    let s = run(sharedBase(), { type: 'CREATE_PERSON', id: 'p1', jarId: JAR, now: 10, input: personInput })
+    let t = trackChanges(emptyTracked(), local(s))
+    s = run(s, { type: 'LOG_CONTACT', id: 'p1', entryId: 'e1', contactType: 'call', now: 99 })
+    t = trackChanges(t, local(s), new Set(['p1']))
+    expect(t.events.size).toBe(0)
+    s = run(s, { type: 'APPLY_REMOTE', jarId: JAR, upserts: [], removals: ['p1'] })
+    t = trackChanges(t, local(s), new Set(['p1']))
+    expect(t.removed.size).toBe(0)
+  })
+
+  it('forgets a removal when Undo brings the candy back', () => {
+    let s = addTask(sharedBase(), 'Trash', 10)
+    let t = trackChanges(emptyTracked(), local(s))
+    s = run(s, { type: 'DELETE_TASK', taskId: s.tasks[0]!.id })
+    t = trackChanges(t, local(s))
+    expect(t.removed.size).toBe(1)
+    s = run(s, { type: 'UNDO' })
+    t = trackChanges(t, local(s))
+    expect(t.removed.size).toBe(0)
   })
 })
 
@@ -186,7 +244,7 @@ describe('applyRecords', () => {
     const applied = applyRecords({ records, local: [], synced: {}, pending: {}, me: 'me' })
     const s = run(sharedBase(), { type: 'APPLY_REMOTE', jarId: JAR, upserts: applied.upserts, removals: applied.removals })
     expect(local(s)).toHaveLength(2)
-    const out = diffJar({ local: local(s), previous: new Map(), synced: applied.synced, pending: applied.pending, me: 'me', now: 500 })
+    const out = diffJar({ local: local(s), removed: new Map(), events: new Map(), synced: applied.synced, pending: applied.pending, me: 'me', now: 500 })
     expect(out.ops).toEqual([])
   })
 })
@@ -194,17 +252,17 @@ describe('applyRecords', () => {
 describe('acknowledge', () => {
   it('Validates: Property 5 (pushed changes become synced, so a second diff finds nothing)', () => {
     const s = addTask(addTask(sharedBase(), 'One', 10), 'Two', 11)
-    const first = diffJar({ local: local(s), previous: new Map(), synced: {}, pending: {}, me: 'me', now: 100 })
+    const first = diffJar({ local: local(s), removed: new Map(), events: new Map(), synced: {}, pending: {}, me: 'me', now: 100 })
     expect(first.ops).toHaveLength(2)
     const acked = acknowledge({}, first.pending, first.ops, [], 'me')
     expect(Object.keys(acked.pending)).toEqual([])
-    const second = diffJar({ local: local(s), previous: new Map(), synced: acked.synced, pending: acked.pending, me: 'me', now: 200 })
+    const second = diffJar({ local: local(s), removed: new Map(), events: new Map(), synced: acked.synced, pending: acked.pending, me: 'me', now: 200 })
     expect(second.ops).toEqual([])
   })
 
   it('leaves a refused op unsynced, so the winning record is applied instead', () => {
     const s = addTask(sharedBase(), 'One', 10)
-    const first = diffJar({ local: local(s), previous: new Map(), synced: {}, pending: {}, me: 'me', now: 100 })
+    const first = diffJar({ local: local(s), removed: new Map(), events: new Map(), synced: {}, pending: {}, me: 'me', now: 100 })
     const id = first.ops[0]!.id
     const acked = acknowledge({}, first.pending, first.ops, [id], 'me')
     expect(acked.synced[id]).toBeUndefined()
@@ -235,7 +293,7 @@ class Device {
   synced: SyncedMap = {}
   pending: PendingMap = {}
   seq = 0
-  previous = new Map<string, Candy>()
+  tracked = emptyTracked()
   constructor(
     readonly room: RoomLogic,
     readonly creds: { memberId: string; key: string },
@@ -246,12 +304,14 @@ class Device {
     this.state = state
   }
   do(...a: AppAction[]) {
-    this.state = run(this.state, ...a)
+    for (const action of a) {
+      this.state = run(this.state, action)
+      this.tracked = trackChanges(this.tracked, this.local())
+    }
   }
   async sync(now: number) {
     const now_local = this.local()
-    const { ops, pending } = diffJar({ local: now_local, previous: this.previous, synced: this.synced, pending: this.pending, me: this.creds.memberId, now })
-    this.previous = new Map(now_local.map((c) => [c.id, c]))
+    const { ops, pending } = diffJar({ local: now_local, removed: this.tracked.removed, events: this.tracked.events, synced: this.synced, pending: this.pending, me: this.creds.memberId, now })
     const res = await this.room.sync({ roomId: ROOM, ...this.creds, since: this.seq, ops: ops.slice(0, 50) })
     if (!res.ok) throw new Error(`sync failed ${res.error}`)
     const acked = acknowledge(this.synced, pending, ops.slice(0, 50), res.data.rejected, this.creds.memberId)
@@ -259,7 +319,10 @@ class Device {
     this.synced = applied.synced
     this.pending = applied.pending
     this.seq = res.data.seq
-    this.do({ type: 'APPLY_REMOTE', jarId: this.jarId, upserts: applied.upserts, removals: applied.removals })
+    const refused = new Set(res.data.rejected)
+    this.tracked = settleTracked(this.tracked, ops.slice(0, 50).map((o) => o.id).filter((id) => !refused.has(id)))
+    this.state = run(this.state, { type: 'APPLY_REMOTE', jarId: this.jarId, upserts: applied.upserts, removals: applied.removals })
+    this.tracked = trackChanges(this.tracked, this.local(), new Set([...applied.upserts.map((c) => c.id), ...applied.removals]))
   }
   local() {
     return candiesOfJar(this.state.tasks, this.state.extra, this.jarId)
@@ -322,7 +385,7 @@ describe('two devices through a room', () => {
         }
         expect(A.view()).toBe(B.view())
         // And nothing is left to push (no echo).
-        const left = diffJar({ local: local(A.state), previous: new Map(), synced: A.synced, pending: A.pending, me: A.creds.memberId, now: t + 1 })
+        const left = diffJar({ local: local(A.state), removed: new Map(), events: new Map(), synced: A.synced, pending: A.pending, me: A.creds.memberId, now: t + 1 })
         expect(left.ops).toEqual([])
       }),
       { numRuns: 40 },
@@ -348,7 +411,7 @@ describe('two devices through a room', () => {
     A.do({ type: 'CREATE_TASK', payload: { title: 'Offline one', dueDate: null, monster: 'bat' }, now: 10, jarId: JAR })
     A.do({ type: 'CREATE_TASK', payload: { title: 'Offline two', dueDate: null, monster: 'bat' }, now: 11, jarId: JAR })
     // A looks at its changes while offline (the push fails), so they stay pending and keep their time.
-    const look = diffJar({ local: local(A.state), previous: A.previous, synced: A.synced, pending: A.pending, me: A.creds.memberId, now: 100 })
+    const look = diffJar({ local: local(A.state), removed: A.tracked.removed, events: A.tracked.events, synced: A.synced, pending: A.pending, me: A.creds.memberId, now: 100 })
     A.pending = look.pending
     await A.sync(9000)
     await B.sync(9100)

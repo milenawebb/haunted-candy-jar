@@ -68,11 +68,60 @@ export const hashOf = (candy: Candy): string => fingerprint(payloadOf(candy))
 /** A task whose completion is still inside its undo window: not pushed yet, not counted as gone. */
 const isCompleting = (c: Candy) => c.kind === 'task' && c.completedAt !== null
 
+/**
+ * What the device remembers between local changes, until the server has taken
+ * them: the last seen copy of each candy, the copies of candies that went away
+ * (to tell completed from deleted), and the events a toast should tell.
+ */
+export interface Tracked {
+  seen: Map<string, Candy>
+  removed: Map<string, Candy>
+  events: Map<string, SharedEvent>
+}
+export const emptyTracked = (): Tracked => ({ seen: new Map(), removed: new Map(), events: new Map() })
+
+/**
+ * Looks at the local candies after a change. `ignore` lists ids that just came
+ * from the server: they are not local changes, so no event and no removal is
+ * recorded for them.
+ */
+export function trackChanges(t: Tracked, local: readonly Candy[], ignore: ReadonlySet<string> = new Set()): Tracked {
+  const seen = new Map(local.map((c) => [c.id, c]))
+  const removed = new Map(t.removed)
+  const events = new Map(t.events)
+  for (const [id, copy] of t.seen) if (!seen.has(id) && !ignore.has(id)) removed.set(id, copy)
+  for (const c of local) {
+    removed.delete(c.id) // back again, for example after Undo
+    const before = t.seen.get(c.id)
+    if (!ignore.has(c.id) && c.kind === 'person' && before?.kind === 'person' && (c.lastContactAt ?? 0) > (before.lastContactAt ?? 0)) {
+      events.set(c.id, { k: 'reached', name: c.name })
+    }
+  }
+  for (const id of ignore) {
+    removed.delete(id)
+    events.delete(id)
+  }
+  return { seen, removed, events }
+}
+
+/** Forgets what was kept for ids the server has taken. */
+export function settleTracked(t: Tracked, ids: Iterable<string>): Tracked {
+  const removed = new Map(t.removed)
+  const events = new Map(t.events)
+  for (const id of ids) {
+    removed.delete(id)
+    events.delete(id)
+  }
+  return { seen: t.seen, removed, events }
+}
+
 export interface DiffInput {
   /** The candies of the jar right now. */
   local: readonly Candy[]
-  /** The candies of the jar at the previous diff (to tell completed from deleted, and a reach out). */
-  previous: ReadonlyMap<string, Candy>
+  /** Copies of candies that went away since they were last pushed. */
+  removed: ReadonlyMap<string, Candy>
+  /** Events to attach, by candy id. */
+  events: ReadonlyMap<string, SharedEvent>
   synced: SyncedMap
   pending: PendingMap
   /** This device's member id in the room. */
@@ -86,7 +135,7 @@ export interface DiffResult {
 }
 
 /** Finds what to push: new and changed candies, and Tombstones for candies that are gone. */
-export function diffJar({ local, previous, synced, pending, me, now }: DiffInput): DiffResult {
+export function diffJar({ local, removed, events, synced, pending, me, now }: DiffInput): DiffResult {
   const ops: Op[] = []
   const nextPending: PendingMap = {}
   const present = new Set<string>()
@@ -105,16 +154,14 @@ export function diffJar({ local, previous, synced, pending, me, now }: DiffInput
     nextPending[c.id] = firstSeen
     const at = Math.max(firstSeen, known ? known.rev.at + 1 : 0)
     const op: Op = { id: c.id, rev: { at, by: me }, candy: payload }
-    const before = previous.get(c.id)
-    if (c.kind === 'person' && before?.kind === 'person' && (c.lastContactAt ?? 0) > (before.lastContactAt ?? 0)) {
-      op.event = { k: 'reached', name: c.name }
-    }
+    const event = events.get(c.id)
+    if (event) op.event = event
     ops.push(op)
   }
 
   for (const [id, known] of Object.entries(synced)) {
     if (present.has(id) || known.hash === GONE_HASH) continue
-    const before = previous.get(id)
+    const before = removed.get(id)
     const completed = before?.kind === 'task' && before.completedAt !== null
     const firstSeen = pending[id] ?? now
     nextPending[id] = firstSeen
