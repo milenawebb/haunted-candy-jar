@@ -68,7 +68,7 @@ describe('per-jar view', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('Validates: Requirements 6.7, 6.8 (the jar shows only its candies; the desk shows only the shown jar\'s due Persons, and All jars shows every jar\'s)', () => {
+  it('Validates: Requirements 6.7, 6.8 (the jar shows only its candies; due Persons from any jar are on the desk)', () => {
     seed([
       task(1, 'jar-todos'),
       task(2, 'jar-todos'),
@@ -78,14 +78,9 @@ describe('per-jar view', () => {
     window.localStorage.setItem('hcj_active_jar', 'jar-todos')
     setup()
     expect(shown().filter((c) => c.zone === 'jar').map((c) => c.id).sort()).toEqual(['t-jar-todos-1', 't-jar-todos-2'])
-    // A due client in another jar does not sit on the To-dos desk.
-    expect(shown().filter((c) => c.zone === 'desk').map((c) => c.id)).toEqual([])
+    expect(shown().filter((c) => c.zone === 'desk').map((c) => c.id)).toEqual(['due-client'])
     fireEvent.click(tab('Friends'))
     expect(shown().filter((c) => c.zone === 'jar').map((c) => c.id)).toEqual(['fresh-friend'])
-    expect(shown().filter((c) => c.zone === 'desk').map((c) => c.id)).toEqual([])
-    fireEvent.click(tab('Clients'))
-    expect(shown().filter((c) => c.zone === 'desk').map((c) => c.id)).toEqual(['due-client'])
-    fireEvent.click(tab('All jars'))
     expect(shown().filter((c) => c.zone === 'desk').map((c) => c.id)).toEqual(['due-client'])
   })
 

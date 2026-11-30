@@ -28,8 +28,7 @@ export const deskText = (count: number) =>
  */
 export function StatsLine() {
   const { state, dispatch } = useTaskStore()
-  // Network wide numbers: they count every jar, whichever one is shown.
-  const { allSelection: selection, now } = useDeskSelection()
+  const { selection, now } = useDeskSelection()
   const persons = state.extra.persons
   const { stats } = state.extra
   const dueCount = selection.personDueCount

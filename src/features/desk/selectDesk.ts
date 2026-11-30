@@ -5,7 +5,7 @@
 import type { Candy, PersonCandy, TaskCandy } from '../candy/candyTypes';
 import { stageOf } from '../candy/stageOf';
 import { JAR_CAPACITY } from '../jar/jarGeometry';
-import { ALL_JARS_ID, type Jar, type Settings } from '../jars/jarTypes';
+import type { Jar, Settings } from '../jars/jarTypes';
 import { overdueRatio } from '../people/personDecay';
 import { celebrationsOn, type Celebration } from './celebrations';
 
@@ -88,27 +88,6 @@ export function splitByCapacity<T extends { id: string; createdAt: number }>(
     .slice()
     .sort((a, b) => a.createdAt - b.createdAt || compareText(a.id, b.id));
   return { inJar: sorted.slice(0, capacity), overflow: sorted.slice(capacity) };
-}
-
-/**
- * The desk for the jar being looked at. On "All jars" (or no jar) it is the whole desk. On one
- * jar it holds only that jar's due people, Cursed tasks and gifts, with the caps applied to that
- * jar alone. `selectDesk` itself stays the whole-app answer (the badge reads that one).
- */
-export function selectDeskForView(
-  candies: readonly Candy[],
-  jars: readonly Jar[],
-  settings: Pick<Settings, 'deskCap'>,
-  now: number,
-  shown: string | null,
-): DeskSelection {
-  if (shown === null || shown === ALL_JARS_ID) return selectDesk(candies, jars, settings, now);
-  return selectDesk(
-    candies.filter((c) => c.jarId === shown),
-    jars,
-    settings,
-    now,
-  );
 }
 
 export function selectDesk(
