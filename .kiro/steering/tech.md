@@ -47,6 +47,8 @@ All data lives in `localStorage`. No IndexedDB, no server-side storage, no exter
 
 The app builds to a static bundle via `vite build`, published to Cloudflare Pages, plus Cloudflare Pages Functions under `/api` with Workers AI and KV bindings. The functions serve the optional AI features only. They store and log no contact content, and the repo holds no secrets.
 
+Always deploy with `npm run deploy`. It runs the build and the full test suite first and only publishes when both pass (`npm run build && npm run test:run && npx wrangler pages deploy dist --project-name haunted-candy-jar --branch main`). Never run `wrangler pages deploy` by hand, and never chain a deploy after a command whose failure could be hidden (for example a test run piped through grep).
+
 ## License
 
 MIT License. The `LICENSE` file at the repository root must contain the full MIT License text. All code is original work created for this hackathon. Nothing is copied from other projects.
