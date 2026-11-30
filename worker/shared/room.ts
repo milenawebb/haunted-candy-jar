@@ -145,13 +145,14 @@ export class RoomLogic {
   /** Checks credentials. Gives the same failure for every kind of mistake. */
   private async authenticate(
     memberId: string,
-    key: string,
+    key: string | null,
   ): Promise<{ meta: Meta; member: StoredMember } | Fail> {
     if (await this.isStopped()) return fail(410, 'gone')
     const meta = await this.storage.get<Meta>('meta')
     const member = await this.storage.get<StoredMember>(`m:${memberId}`)
-    const keyHash = await sha256Hex(key)
-    if (!meta || !member || !sameHash(member.keyHash, keyHash)) return FORBIDDEN
+    // A null key is for a WebSocket that already proved its key in `hello`: the member must still exist.
+    const keyHash = key === null ? null : await sha256Hex(key)
+    if (!meta || !member || (keyHash !== null && !sameHash(member.keyHash, keyHash))) return FORBIDDEN
     if (!this.spend(memberId)) return fail(429, 'too_many')
     this.seen.set(memberId, this.deps.now())
     return { meta, member }
@@ -324,20 +325,29 @@ export class RoomLogic {
 
   /** Pushes ops and returns what changed since `since`. Also the polling call. */
   async sync(req: SyncRequest): Promise<Result<SharedState>> {
-    const auth = await this.authenticate(req.memberId, req.key)
-    if ('ok' in auth) return auth
-    const { meta } = auth
-    const applied = await this.applyOps(meta, req.memberId, req.ops)
-    if ('ok' in applied) return applied
-    await this.purge()
-    const state = await this.stateFor(meta, req.since, applied.rejected, applied.winners)
-    const notices: Notice[] = applied.accepted.length > 0 ? [{ t: 'ops', seq: meta.seq, records: applied.accepted }] : []
-    return ok(state, notices)
+    return this.syncCore(req.memberId, req.key, req.since, req.ops)
   }
 
-  /** Authenticated read for a WebSocket hello: the same as a sync with no ops. */
+  /** The same sync for a WebSocket that already sent a valid hello (no key to check again). */
+  async syncMember(memberId: string, since: number, ops: Op[]): Promise<Result<SharedState>> {
+    return this.syncCore(memberId, null, since, ops)
+  }
+
+  /** Checks a WebSocket hello and answers with the state since `since`. */
   async hello(memberId: string, key: string, since: number): Promise<Result<SharedState>> {
-    return this.sync({ roomId: 'x'.repeat(22), memberId, key, since, ops: [] })
+    return this.syncCore(memberId, key, since, [])
+  }
+
+  private async syncCore(memberId: string, key: string | null, since: number, ops: Op[]): Promise<Result<SharedState>> {
+    const auth = await this.authenticate(memberId, key)
+    if ('ok' in auth) return auth
+    const { meta } = auth
+    const applied = await this.applyOps(meta, memberId, ops)
+    if ('ok' in applied) return applied
+    await this.purge()
+    const state = await this.stateFor(meta, since, applied.rejected, applied.winners)
+    const notices: Notice[] = applied.accepted.length > 0 ? [{ t: 'ops', seq: meta.seq, records: applied.accepted }] : []
+    return ok(state, notices)
   }
 
   async admin(req: AdminRequest): Promise<Result<{ token?: string }>> {

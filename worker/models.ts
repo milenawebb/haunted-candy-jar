@@ -30,9 +30,16 @@ export interface KvLike {
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
 }
 
+/** The slice of a Durable Object namespace the shared jar gate uses (the real binding fits it). */
+export interface RoomsBinding {
+  idFromName(name: string): unknown
+  get(id: unknown): { fetch(request: Request): Promise<Response> }
+}
 /** Bindings and vars from wrangler.toml (and the RATE_SALT dashboard secret). */
 export interface Env {
   AI?: AiBinding
+  /** Durable Object namespace of the rooms Worker (shared jars). */
+  ROOMS?: RoomsBinding
   RATE?: KvLike
   AI_DAILY_LIMIT?: string
   MODEL_TEXT?: string

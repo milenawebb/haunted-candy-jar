@@ -22,3 +22,11 @@ AI_DAILY_LIMIT = "20"
 # Checked against the Workers AI model catalog when the endpoint was built (see worker/models.ts).
 MODEL_TEXT = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 MODEL_VISION = "@cf/mistralai/mistral-small-3.1-24b-instruct"
+
+# Shared jars: one JarRoom Durable Object per shared jar. A Pages project cannot define
+# the class, so it lives in the separate Worker in worker/rooms (npm run deploy:rooms),
+# and this binding points at it with script_name. No secrets.
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "JarRoom"
+script_name = "haunted-candy-jar-rooms"

@@ -23,7 +23,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - Create `worker/shared/room.ts`: create, join, sync, admin actions, members, limits, budgets, purge
   - Tests: properties 6, 7, 8, 9, plus auth failures giving the same error
   - _Requirements: 1.4, 6.3, 6.4, 6.5, 6.7, 7.3, 7.4, 7.6_
-- [ ] 4. Durable Object Worker and Pages adapter
+- [x] 4. Durable Object Worker and Pages adapter
   - Create `worker/rooms/index.ts` (default export plus `JarRoom` with Hibernation WebSockets), `worker/rooms/wrangler.toml`, `worker/shared/http.ts` (checks, KV limits, routing), `functions/api/shared/[[path]].ts`, the `ROOMS` binding in the root `wrangler.toml`, `Env` types
   - Tests: adapter with a fake namespace (method, origin, type, size, schema, limits, routing)
   - _Requirements: 7.1, 7.2, 7.5_

@@ -1,0 +1,20 @@
+# The rooms Worker: holds the JarRoom Durable Object class for shared jars.
+# A Cloudflare Pages project cannot define a Durable Object class, so this is a
+# separate Worker. The Pages project reaches it through the ROOMS binding in the
+# root wrangler.toml (script_name = "haunted-candy-jar-rooms").
+#
+# Deploy with: npm run deploy:rooms  (also part of npm run deploy)
+# No secrets and no public route: the object is only reachable through the binding.
+name = "haunted-candy-jar-rooms"
+main = "index.ts"
+compatibility_date = "2025-09-01"
+workers_dev = false
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "JarRoom"
+
+# SQLite-backed Durable Object (the kind the Free plan allows).
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["JarRoom"]

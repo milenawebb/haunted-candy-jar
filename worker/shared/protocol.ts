@@ -184,6 +184,8 @@ export const ServerMessageSchema = z.discriminatedUnion('t', [
     name: z.string(),
   }),
   z.object({ t: z.literal('gone'), why: z.enum(['stopped', 'removed']) }),
+  /** A refused message that does not end the connection (too big, too many). */
+  z.object({ t: z.literal('error'), error: z.enum(['too_big', 'too_many', 'bad_request']) }),
 ])
 export type ServerMessage = z.infer<typeof ServerMessageSchema>
 
