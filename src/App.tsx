@@ -12,6 +12,7 @@ import { UndoToast } from './features/undo/UndoToast'
 import { AnnounceProvider } from './features/undo/announce'
 import { SharedSyncProvider } from './features/shared/SharedSyncProvider'
 import { SharedJarPanel } from './features/shared/SharedJarPanel'
+import { JoinHost } from './features/shared/JoinDialog'
 import { AddTaskForm } from './features/forms/AddTaskForm'
 import { EditTaskForm } from './features/forms/EditTaskForm'
 import { HelpButton } from './features/help/HelpButton'
@@ -163,6 +164,7 @@ function App() {
           {importOpen && <ImportPreview onClose={closeImport} />}
           {helpOpen && <HowItWorks onClose={closeHelp} onShowIntro={showIntroAgain} />}
           {introOpen && <IntroGuide onClose={closeIntro} />}
+          <JoinHost />
           </SearchProvider>
         </ContactSheetHost>
         <UndoToast />

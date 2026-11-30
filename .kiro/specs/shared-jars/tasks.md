@@ -47,7 +47,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - `SharedJarPanel.tsx` (Share, link, QR, Copy, new link, members, rename, remove, stop, leave), Jar options button, Manage jars button, `qr.ts`
   - Tests: UI states and owner-only controls
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.6, 1.7, 6.1, 6.2, 6.5, 6.7_
-- [ ] 10. Join flow
+- [x] 10. Join flow
   - `#join=` parsing, `JoinDialog.tsx` (first name, 8 colors, remembered), shared icon in the switcher
   - Tests: link parsing, dialog, errors, already joined
   - _Requirements: 2.1 to 2.6_

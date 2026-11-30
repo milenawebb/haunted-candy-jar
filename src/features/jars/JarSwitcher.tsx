@@ -4,6 +4,7 @@ import { useActiveJar } from '../../hooks/useActiveJar'
 import { useClickOutside } from '../../hooks/useClickOutside'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import { SharedMark } from '../shared/SharedMark'
 import { jarsInOrder } from './jarRules'
 import { ALL_JARS_ID } from './jarTypes'
 import './JarSwitcher.css'
@@ -30,7 +31,10 @@ export function JarSwitcher({ onManage, onOptions }: { onManage: () => void; onO
 function useChoices() {
   const { state, dispatch } = useTaskStore()
   const active = useActiveJar()
-  const choices = [{ id: ALL_JARS_ID, name: ALL_JARS_LABEL }, ...jarsInOrder(state.extra.jars)]
+  const choices: Array<{ id: string; name: string; shared?: unknown }> = [
+    { id: ALL_JARS_ID, name: ALL_JARS_LABEL },
+    ...jarsInOrder(state.extra.jars),
+  ]
   const select = (id: string) => dispatch({ type: 'SET_ACTIVE_JAR', id })
   return { active, choices, select }
 }
@@ -49,6 +53,7 @@ function JarTabs({ onManage, onOptions }: { onManage: () => void; onOptions?: (j
             onClick={() => select(j.id)}
           >
             {j.name}
+            {j.shared ? <SharedMark /> : null}
           </button>
         ))}
         {onOptions && active && active !== ALL_JARS_ID && (
@@ -103,10 +108,11 @@ function JarDropdown({ onOptions }: { onOptions?: (jarId: string) => void }) {
           className="jar-dropdown__pill"
           aria-haspopup="dialog"
           aria-expanded={open}
-          aria-label={`Jar: ${current.name}. Change jar`}
+          aria-label={`Jar: ${current.name}${current.shared ? ' (shared)' : ''}. Change jar`}
           onClick={() => setOpen((o) => !o)}
         >
           <span className="jar-dropdown__name">{current.name}</span>
+          {current.shared ? <SharedMark /> : null}
           <span className="jar-dropdown__caret" aria-hidden="true">
             ▾
           </span>
@@ -131,6 +137,7 @@ function JarDropdown({ onOptions }: { onOptions?: (jarId: string) => void }) {
                   {j.id === active ? '✓' : ''}
                 </span>
                 {j.name}
+                {j.shared ? <SharedMark /> : null}
               </button>
             ))}
             {onOptions && active && active !== ALL_JARS_ID && (
