@@ -34,7 +34,7 @@ Top-level directories:
 
 **shelf/** contains searchIndex.ts, shelfSort.ts, Shelf.tsx
 
-**ai/** contains aiClient.ts, templates.ts, mailtoBatch.ts, ImportPreview.tsx, DraftSheet.tsx
+**ai/** contains aiClient.ts, templates.ts, mailtoBatch.ts, fileImport.ts, ImportPreview.tsx, ColumnMapping.tsx, DraftSheet.tsx
 
 **stats/** contains freshness.ts, streak.ts, StatsLine.tsx
 
@@ -80,6 +80,7 @@ Top-level directories:
 - `desk/celebrations.ts`: Birthdays and anniversaries for the local day, derived and never stored.
 - `desk/contactLinks.ts`: Builds `tel:`, `sms:`, and `mailto:` links from sanitized values.
 - `shelf/Shelf.tsx`: Searchable, sortable, filterable list of all candies for keyboard and screen reader use. Replaces `jar/ListView.tsx` and reuses its row styles and components.
+- `ai/fileImport.ts`: Pure CSV and vCard parsing for the File option in the Import dialog (column guessing, dates, 500 row limit). Runs locally, no AI call, nothing uploaded.
 - `ai/aiClient.ts`: The only module that calls `/api`. Runs only after a user tap, validates with Zod, falls back to `templates.ts` on error or offline.
 - `stats/`: Freshness score and streak (pure) and the StatsLine.
 - `jar/JarScene.tsx`: Composes JarBackGlass, candies (clipped), JarFrontGlass, JarLid, and DeskGlow.

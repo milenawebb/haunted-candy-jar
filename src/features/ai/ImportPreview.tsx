@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { memo, useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { generateId } from '../../utils/idGen'
 import { DatePicker } from '../forms/DatePicker'
 import { FormFrame } from '../forms/taskFormShared'
@@ -13,6 +13,21 @@ import type { ImportedContact } from '../../../worker/schemas'
 import { downscaleImage, importContacts } from './aiClient'
 import { IMPORT_FALLBACK, IMPORT_IMAGE_NEEDS_AI, IMPORT_NOTHING_FOUND } from './importText'
 import { guessContacts } from './localImport'
+import { ColumnMapping } from './ColumnMapping'
+import {
+  EXAMPLE_CSV,
+  FILE_MAX_BYTES,
+  contactsFromCsv,
+  fileKindOf,
+  guessMapping,
+  parseVcf,
+  readCsvTable,
+  rowLimitNote,
+  type CsvField,
+  type CsvMapping,
+  type CsvTable,
+} from './fileImport'
+import { downloadText } from '../../utils/downloadFile'
 import '../forms/AddTaskForm.css'
 import '../help/Help.css'
 import './ImportPreview.css'
@@ -42,30 +57,40 @@ function toRow(c: ImportedContact): RowDraft {
   }
 }
 
+interface Checked {
+  errors: PersonInputErrors
+  dateError: string | null
+  ok: boolean
+}
+
 type Step =
   | { kind: 'input'; message: string | null }
   | { kind: 'loading' }
+  | { kind: 'mapping' }
   | { kind: 'preview'; note: string | null }
 
-type Source = 'text' | 'image'
+type Source = 'text' | 'image' | 'file'
+const SOURCE_LABELS: Record<Source, string> = { text: 'Paste text', image: 'Screenshot', file: 'File' }
 
 function rowInput(r: RowDraft, rhythm: PersonInput['rhythm']): PersonInput {
   return { name: r.name, phone: r.phone, email: r.email, tags: splitTags(r.tags), notes: r.notes, rhythm, importantDates: [] }
 }
 
-function Row({
+// Memoized: with up to 500 rows from a file, only the row being edited re-renders.
+const Row = memo(function Row({
   row,
   index,
   errors,
   dateError,
-  onChange,
+  onRowChange,
 }: {
   row: RowDraft
   index: number
   errors: PersonInputErrors
   dateError: string | null
-  onChange: (patch: Partial<RowDraft>) => void
+  onRowChange: (key: string, patch: Partial<RowDraft>) => void
 }) {
+  const onChange = (patch: Partial<RowDraft>) => onRowChange(row.key, patch)
   const uid = useId()
   const label = row.name.trim() || `person ${index + 1}`
   const field = (name: 'name' | 'phone' | 'email' | 'tags' | 'notes', text: string, type = 'text') => {
@@ -123,7 +148,7 @@ function Row({
       </div>
     </li>
   )
-}
+})
 
 function Body({ onClose, headingId }: { onClose: () => void; headingId: string }) {
   const { state, dispatch } = useTaskStore()
@@ -138,17 +163,34 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
   const [file, setFile] = useState<File | null>(null)
   const [step, setStep] = useState<Step>({ kind: 'input', message: null })
   const [rows, setRows] = useState<RowDraft[]>([])
+  // A CSV file waiting for its column mapping (and kept so Back from the preview returns to it).
+  const [csv, setCsv] = useState<{ table: CsvTable; mapping: CsvMapping } | null>(null)
   const abort = useRef<AbortController | null>(null)
   useEffect(() => () => abort.current?.abort(), [])
 
   const jar = jars.find((j) => j.id === jarId)
   const rhythm = jar?.defaultRhythm ?? FALLBACK_RHYTHM
   const now = Date.now()
+  // Validation is cached per row object, so an edit only re-checks (and re-renders) that row.
+  const cache = useRef(new WeakMap<RowDraft, { rhythm: PersonInput['rhythm']; day: string; value: Checked }>())
+  const day = toDateValue(now)
   const checked = rows.map((r) => {
+    const hit = cache.current.get(r)
+    if (hit && hit.rhythm === rhythm && hit.day === day) return hit.value
     const v = validatePersonInput(rowInput(r, rhythm))
     const d = lastContactedFromDate(r.lastContacted, now)
-    return { errors: v.ok ? {} : v.errors, dateError: d.kind === 'error' ? d.message : null, ok: v.ok && d.kind !== 'error' }
+    const value: Checked = {
+      errors: v.ok ? {} : v.errors,
+      dateError: d.kind === 'error' ? d.message : null,
+      ok: v.ok && d.kind !== 'error',
+    }
+    cache.current.set(r, { rhythm, day, value })
+    return value
   })
+  const onRowChange = useCallback(
+    (key: string, patch: Partial<RowDraft>) => setRows((rs) => rs.map((x) => (x.key === key ? { ...x, ...patch } : x))),
+    [],
+  )
   const included = rows.filter((r) => r.include)
   const blocked = rows.some((r, i) => r.include && !checked[i]!.ok)
 
@@ -161,8 +203,52 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
     setStep({ kind: 'preview', note })
   }
 
+  /** Reads a .csv or .vcf right here. No AI call and nothing is uploaded. */
+  const readFile = async () => {
+    setCsv(null)
+    if (!file) {
+      setStep({ kind: 'input', message: 'Choose a .csv or .vcf file first.' })
+      return
+    }
+    const kind = fileKindOf(file.name)
+    if (!kind) {
+      setStep({ kind: 'input', message: 'Pick a .csv or .vcf file.' })
+      return
+    }
+    if (file.size > FILE_MAX_BYTES) {
+      setStep({ kind: 'input', message: 'That file is too big. Keep it under 5 MB.' })
+      return
+    }
+    let content: string
+    try {
+      content = await file.text()
+    } catch {
+      setStep({ kind: 'input', message: 'Could not read that file.' })
+      return
+    }
+    if (kind === 'vcf') {
+      const result = parseVcf(content)
+      showRows(result.contacts, result.truncated ? rowLimitNote(result.total) : null)
+      return
+    }
+    const table = readCsvTable(content)
+    if (!table || table.rows.length === 0) {
+      setStep({ kind: 'input', message: IMPORT_NOTHING_FOUND })
+      return
+    }
+    setCsv({ table, mapping: guessMapping(table.headers) })
+    setStep({ kind: 'mapping' })
+  }
+  const continueFromMapping = () => {
+    if (!csv) return
+    showRows(contactsFromCsv(csv.table, csv.mapping), csv.table.truncated ? rowLimitNote(csv.table.total) : null)
+  }
   const find = async (e: FormEvent) => {
     e.preventDefault()
+    if (source === 'file') {
+      await readFile()
+      return
+    }
     if (source === 'text' && text.trim() === '') {
       setStep({ kind: 'input', message: 'Paste a few names first.' })
       return
@@ -253,7 +339,17 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
       <h2 id={headingId} className="help-panel__heading">
         Import people
       </h2>
-      {step.kind === 'preview' ? (
+      {step.kind === 'mapping' && csv ? (
+        <ColumnMapping
+          table={csv.table}
+          mapping={csv.mapping}
+          onChange={(field: CsvField, column: number) =>
+            setCsv((c) => (c ? { ...c, mapping: { ...c.mapping, [field]: column } } : c))
+          }
+          onBack={() => setStep({ kind: 'input', message: null })}
+          onContinue={continueFromMapping}
+        />
+      ) : step.kind === 'preview' ? (
         <>
           {step.note && (
             <p className="import-preview__note" role="status">
@@ -270,7 +366,7 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
                 index={i}
                 errors={checked[i]!.errors}
                 dateError={checked[i]!.dateError}
-                onChange={(patch) => setRows((rs) => rs.map((x) => (x.key === r.key ? { ...x, ...patch } : x)))}
+                onRowChange={onRowChange}
               />
             ))}
           </ul>
@@ -280,7 +376,11 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
             </p>
           )}
           <div className="help-panel__actions">
-            <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={() => setStep({ kind: 'input', message: null })}>
+            <button
+              type="button"
+              className="add-task-form__btn add-task-form__btn--ghost"
+              onClick={() => setStep(csv ? { kind: 'mapping' } : { kind: 'input', message: null })}
+            >
               Back
             </button>
             <button type="button" className="add-task-form__btn" disabled={blocked || included.length === 0} onClick={confirm}>
@@ -291,7 +391,7 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
       ) : (
         <form className="add-task-form" onSubmit={find} noValidate>
           <div role="radiogroup" aria-label="Import from" className="add-task-form__kind">
-            {(['text', 'image'] as const).map((s) => (
+            {(['text', 'image', 'file'] as const).map((s) => (
               <label key={s} className={source === s ? 'add-task-form__kind-option add-task-form__kind-option--on' : 'add-task-form__kind-option'}>
                 <input
                   type="radio"
@@ -299,9 +399,14 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
                   name={`${ids}-source`}
                   value={s}
                   checked={source === s}
-                  onChange={() => setSource(s)}
+                  onChange={() => {
+                    setSource(s)
+                    // A screenshot and a contacts file are different picks.
+                    setFile(null)
+                    setCsv(null)
+                  }}
                 />
-                {s === 'text' ? 'Paste text' : 'Screenshot'}
+                {SOURCE_LABELS[s]}
               </label>
             ))}
           </div>
@@ -320,7 +425,7 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
                 onChange={(e) => setText(e.target.value)}
               />
             </div>
-          ) : (
+          ) : source === 'image' ? (
             <div className="add-task-form__field">
               <label htmlFor={`${ids}-file`} className="add-task-form__label">
                 Choose a screenshot
@@ -333,9 +438,31 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
             </div>
+          ) : (
+            <div className="add-task-form__field">
+              <label htmlFor={`${ids}-contacts-file`} className="add-task-form__label">
+                Choose a CSV or vCard file
+              </label>
+              <input
+                id={`${ids}-contacts-file`}
+                type="file"
+                accept=".csv,.vcf,text/csv,text/vcard,text/x-vcard"
+                className="add-task-form__input"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
+              <button
+                type="button"
+                className="import-preview__link"
+                onClick={() => downloadText('haunted-candy-jar-example.csv', 'text/csv;charset=utf-8', EXAMPLE_CSV)}
+              >
+                See an example file
+              </button>
+            </div>
           )}
           <p className="add-task-form__hint">
-            Tapping Find people sends this {source === 'text' ? 'text' : 'picture'} once to the AI helper. It is not stored.
+            {source === 'file'
+              ? 'Your file is read right here in your browser. Nothing is uploaded. Up to 500 people per import.'
+              : `Tapping Find people sends this ${source === 'text' ? 'text' : 'picture'} once to the AI helper. It is not stored.`}
           </p>
           {step.kind === 'input' && step.message && (
             <p className="import-preview__note" role="status">
@@ -357,7 +484,7 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
                 Close
               </button>
               <button type="submit" className="add-task-form__btn">
-                Find people
+                {source === 'file' ? 'Read file' : 'Find people'}
               </button>
             </div>
           )}

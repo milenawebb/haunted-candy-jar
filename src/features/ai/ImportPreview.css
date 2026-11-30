@@ -7,6 +7,47 @@
   font-family: var(--font-body);
 }
 
+/* A text-style button: "See an example file". 44px tall to tap. */
+.import-preview__link {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--color-candle);
+  text-decoration: underline;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.import-preview__link:focus-visible {
+  outline: 3px solid var(--color-moon);
+  outline-offset: 2px;
+}
+
+.column-mapping {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.column-mapping__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+@media (max-width: 480px) {
+  .column-mapping__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.column-mapping__sample {
+  overflow-wrap: anywhere;
+}
+
 .import-preview__note,
 .import-preview__loading {
   margin: 0;
