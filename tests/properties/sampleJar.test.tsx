@@ -5,6 +5,8 @@ import App from '../../src/App'
 import type { Candy } from '../../src/features/candy/candyTypes'
 import { stageOf } from '../../src/features/candy/stageOf'
 import { celebrationsOn } from '../../src/features/desk/celebrations'
+import { selectDesk } from '../../src/features/desk/selectDesk'
+import { recomputeLast } from '../../src/features/people/personHistory'
 import { DEFAULT_JAR_IDS } from '../../src/features/jars/jarTypes'
 import { SAMPLES_CLEARED } from '../../src/features/people/StartOwnJar'
 import { sampleCandies } from '../../src/features/people/sampleCandies'
@@ -40,6 +42,55 @@ describe('sampleCandies', () => {
       }),
       { numRuns: 100 },
     )
+  })
+})
+
+describe('the richer sample jar', () => {
+  const now = new Date(2025, 9, 31, 15, 30).getTime()
+  const candies = sampleCandies(now)
+  const persons = candies.filter((c): c is PersonCandy => c.kind === 'person')
+  const tasks = candies.filter((c) => c.kind === 'task')
+
+  it('has 30 candies: 18 people and 12 to-dos, in the four jars', () => {
+    expect(candies).toHaveLength(30)
+    expect(persons).toHaveLength(18)
+    expect(tasks).toHaveLength(12)
+    expect(tasks.every((t) => t.jarId === DEFAULT_JAR_IDS.todos)).toBe(true)
+    expect(new Set(candies.map((c) => c.jarId)).size).toBe(4)
+    expect(new Set(candies.map((c) => c.id)).size).toBe(30)
+  })
+
+  it('shows every stage among people and among to-dos', () => {
+    expect(new Set(persons.map((p) => stageOf(p, now)))).toEqual(new Set(DECAY_STAGE_ORDER))
+    expect(new Set(tasks.map((t) => stageOf(t, now)))).toEqual(new Set(DECAY_STAGE_ORDER))
+  })
+
+  it('fills the desk: 4 due people, 2 cursed tasks and a birthday gift', () => {
+    const jars = migrateV1([]).jars
+    const sel = selectDesk(candies, jars, { deskCap: 5 }, now)
+    expect(sel.personDesk).toHaveLength(4)
+    expect(sel.cursedTasks).toHaveLength(2)
+    expect(sel.celebrations).toHaveLength(1)
+  })
+
+  it('gives several people a history with calls, texts and notes, newest contact matching Last_Contact', () => {
+    const withHistory = persons.filter((p) => p.history.length >= 2)
+    expect(withHistory.length).toBeGreaterThanOrEqual(5)
+    const types = new Set(persons.flatMap((p) => p.history.map((h) => h.type)))
+    for (const t of ['call', 'text', 'email', 'note'] as const) expect(types).toContain(t)
+    for (const p of persons) {
+      expect(p.lastContactAt).toBe(recomputeLast(p.history))
+      expect(p.history.every((h) => h.at <= now)).toBe(true)
+    }
+  })
+
+  it('uses only fake contact details', () => {
+    const text = JSON.stringify(candies)
+    expect(text).not.toContain('\u2014')
+    for (const p of persons) {
+      if (p.email) expect(p.email).toMatch(/^[a-z]+@example\.com$/)
+      if (p.phone) expect(p.phone).toMatch(/^555-\d{4}$/)
+    }
   })
 })
 
