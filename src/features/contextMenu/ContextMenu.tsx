@@ -8,6 +8,7 @@ import { formatDueLabel } from '../forms/taskFormShared'
 import { stageOf } from '../candy/stageOf'
 import { useTaskStore } from '../tasks/taskStore'
 import { menuLines } from '../shared/sharedLabels'
+import { FOCUS_MINUTES } from '../focus/focusTimer'
 import { useContactSheet } from '../people/ContactSheetHost'
 import type { PersonCandy } from '../people/personTypes'
 import type { Task } from '../tasks/taskTypes'
@@ -88,11 +89,8 @@ export interface ContextMenuProps {
    */
   onEdit?: (candy: Task | PersonCandy) => void
   /**
-   * Called (with the task) after Focus is chosen and the menu has closed.
-   * App wires it to the duration picker in task 34. When absent the button
-   * still renders, is enabled, and just closes the menu. For a Person the
-   * button shows too (Req 4.2) and only closes the menu until focus mode
-   * supports Persons.
+   * Called (with the task) after Focus has started a 25 minute focus session
+   * and the menu has closed. Optional. Persons have no Focus item.
    */
   onFocus?: (task: Task) => void
   /**
@@ -106,7 +104,7 @@ export interface ContextMenuProps {
 /**
  * Menu for the selected candy. The items come from the pure menuItemsFor.
  * Task: Complete, Focus, Edit, Delete. Person: Reached out (opens the
- * ContactSheet), Focus, Edit, History, Delete; on the desk also Call, Text,
+ * ContactSheet), Edit, History, Delete; on the desk also Call, Text,
  * Email (links) and Not today.
  *
  * Renders nothing unless selectedTaskId points at a live, unfinished task or a Person.
@@ -137,7 +135,7 @@ export function ContextMenu({ onEdit, onFocus, onContactLinkOpen }: ContextMenuP
   const { state } = useTaskStore()
   const { selection } = useDeskSelection()
   const task = state.tasks.find((t) => t.id === state.selectedTaskId && t.completedAt === null)
-  // A selected Person gets Reached out, Focus, Edit, History and Delete, plus
+  // A selected Person gets Reached out, Edit, History and Delete, plus
   // the desk actions while it waits on the desk because it is due.
   const person = task ? undefined : state.extra.persons.find((p) => p.id === state.selectedTaskId)
   const candy = task ?? person
@@ -227,9 +225,12 @@ function OpenMenu({
     close()
     if (person) openHistory(person.id)
   }
+  // Starts a 25 minute focus candle (the reducer closes the menu and allows one focus at a time).
   const onFocusClick = () => {
     close()
-    if (plainTask) onFocus?.(plainTask)
+    if (!plainTask) return
+    dispatch({ type: 'START_FOCUS', taskId: plainTask.id, durationMinutes: FOCUS_MINUTES, now: Date.now() })
+    onFocus?.(plainTask)
   }
   const onEditClick = () => {
     close()

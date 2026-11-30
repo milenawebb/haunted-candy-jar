@@ -16,6 +16,7 @@ import { ALL_JARS_ID, DEFAULT_JAR_IDS, type DataV2, type Jar, type Settings, typ
 import type { MemberRef } from '../../utils/memberSchema';
 import type { SharedCandy } from '../../../worker/shared/protocol';
 import { createTask } from './createTask';
+import { extendFocus, newFocusSession, pauseFocus, resumeFocus } from '../focus/focusTimer';
 import {
   addSharedJar,
   applyRemote,
@@ -215,6 +216,10 @@ export type AppAction =
   | { type: 'UNDO_EXPIRED' }
   | { type: 'START_FOCUS'; taskId: string; durationMinutes: number; now?: number }
   | { type: 'END_FOCUS'; markComplete: boolean; now?: number }
+  | { type: 'PAUSE_FOCUS'; now: number }
+  | { type: 'RESUME_FOCUS'; now: number }
+  /** "5 more minutes": a fresh candle for the same candy. */
+  | { type: 'EXTEND_FOCUS'; minutes: number; now: number }
   | { type: 'SET_SOUND'; enabled: boolean }
   | { type: 'SET_HAUNT_SPEED'; speed: HauntSpeed }
   /** A whole number from 1 to 20. Anything else is rejected (no change). */
@@ -376,6 +381,8 @@ function completeTask(state: AppState, taskId: string, now: number): AppState {
     ...base,
     tasks,
     selectedTaskId: base.selectedTaskId === taskId ? null : base.selectedTaskId,
+    // Cracking the focused candy (from the Done? panel or by holding it) ends the focus.
+    focusSession: base.focusSession?.taskId === taskId ? null : base.focusSession,
     pendingUndo: { task, action: 'complete', index },
   };
 }
@@ -640,6 +647,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       };
     }
     case 'SELECT_TASK':
+      // While focusing, everything but the focus controls is dimmed: no candy menu opens.
+      if (state.focusSession && action.taskId !== null) return state;
       return { ...state, selectedTaskId: action.taskId };
     case 'UNDO': {
       const pending = state.pendingUndo;
@@ -676,16 +685,24 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'UNDO_EXPIRED':
       return commitPending(state);
     case 'START_FOCUS': {
-      if (!state.tasks.some((t) => t.id === action.taskId)) return state;
+      // Tasks only (Persons live in extra.persons), never a completed one, and one focus at a time.
+      const task = state.tasks.find((t) => t.id === action.taskId);
+      if (!task || task.completedAt !== null || state.focusSession) return state;
       return {
         ...state,
-        focusSession: {
-          taskId: action.taskId,
-          durationSeconds: Math.round(action.durationMinutes * 60),
-          startedAt: action.now ?? Date.now(),
-        },
+        selectedTaskId: null,
+        focusSession: newFocusSession(action.taskId, action.now ?? Date.now(), action.durationMinutes),
       };
     }
+    case 'PAUSE_FOCUS':
+      if (!state.focusSession) return state;
+      return { ...state, focusSession: pauseFocus(state.focusSession, action.now) };
+    case 'RESUME_FOCUS':
+      if (!state.focusSession) return state;
+      return { ...state, focusSession: resumeFocus(state.focusSession, action.now) };
+    case 'EXTEND_FOCUS':
+      if (!state.focusSession) return state;
+      return { ...state, focusSession: extendFocus(state.focusSession, action.now, action.minutes) };
     case 'END_FOCUS': {
       const session = state.focusSession;
       if (!session) return state;

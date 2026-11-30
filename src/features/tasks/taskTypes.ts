@@ -38,6 +38,10 @@ export interface FocusSession {
   taskId: string;
   durationSeconds: number;
   startedAt: number; // wall-clock Date.now()
+  /** Wall-clock time of the current pause, or null (or absent) while the candle burns. */
+  pausedAt?: number | null;
+  /** Total time (ms) spent in earlier pauses. */
+  pausedMs?: number;
 }
 
 export interface CreateTaskInput {

@@ -1,5 +1,6 @@
 /** localStorage persistence service. Side effects live here; never throws. */
-import type { Task } from '../features/tasks/taskTypes';
+import { z } from 'zod';
+import type { FocusSession, Task } from '../features/tasks/taskTypes';
 import type { DataV2 } from '../features/jars/jarTypes';
 import { sampleCandies } from '../features/people/sampleCandies';
 import { sampleSharedCandies, sampleSharedJar } from '../features/people/sampleShared';
@@ -15,6 +16,8 @@ export const ACTIVE_JAR_KEY = 'hcj_active_jar';
 export const ME_KEY = 'hcj_me';
 /** Room ids and member keys of the shared jars on this device. Never exported in backups. */
 export const SHARED_KEY = 'hcj_shared';
+/** The running focus session of this device, so it survives a reload. Personal, never exported. */
+export const FOCUS_KEY = 'hcj_focus';
 
 function getStorage(): Storage | null {
   try {
@@ -136,7 +139,7 @@ export function loadAll(): LoadResult {
 }
 
 /** Every key the app owns. "Delete all my data" removes each one (Req 12.6). */
-export const ALL_KEYS = [DATA_KEY, TASKS_KEY, SOUND_KEY, SEEN_INTRO_KEY, ACTIVE_JAR_KEY, ME_KEY, SHARED_KEY] as const;
+export const ALL_KEYS = [DATA_KEY, TASKS_KEY, SOUND_KEY, SEEN_INTRO_KEY, ACTIVE_JAR_KEY, ME_KEY, SHARED_KEY, FOCUS_KEY] as const;
 /**
  * Removes every stored key. Returns false if storage could not be cleared.
  * After a clean wipe there is nothing left to protect, so writes are allowed
@@ -213,6 +216,37 @@ export function saveSoundEnabled(enabled: boolean): void {
 }
 
 /** The jar last shown on this device, or null. A preference, not part of a backup. */
+const FocusSessionSchema = z.object({
+  taskId: z.string().min(1).max(200),
+  durationSeconds: z.number().int().min(1).max(24 * 60 * 60),
+  startedAt: z.number().finite(),
+  pausedAt: z.number().finite().nullable().optional(),
+  pausedMs: z.number().finite().min(0).optional(),
+});
+
+/** The focus session of this device, or null. Personal: never synced, never in a backup. */
+export function loadFocusSession(): FocusSession | null {
+  try {
+    const raw = getStorage()?.getItem(FOCUS_KEY);
+    if (!raw) return null;
+    const parsed = FocusSessionSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveFocusSession(session: FocusSession | null): void {
+  try {
+    const storage = getStorage();
+    if (!storage) return;
+    if (session === null) storage.removeItem(FOCUS_KEY);
+    else storage.setItem(FOCUS_KEY, JSON.stringify(session));
+  } catch (err) {
+    console.error('Could not remember the focus candle.', err);
+  }
+}
+
 export function loadActiveJarId(): string | null {
   try {
     const v = getStorage()?.getItem(ACTIVE_JAR_KEY);

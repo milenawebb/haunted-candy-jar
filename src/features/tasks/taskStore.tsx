@@ -14,9 +14,11 @@ import {
   SAVE_WARNING,
   loadAll,
   loadActiveJarId,
+  loadFocusSession,
   loadSoundEnabled,
   saveActiveJarId,
   saveAll,
+  saveFocusSession,
   saveSoundEnabled,
   type LoadResult,
 } from '../../utils/persistence';
@@ -58,6 +60,10 @@ function initState(load: LoadResult | null): AppState {
   const room = loadShared();
   base.extra = { ...base.extra, jars: sanitizeSharedJars(base.extra.jars, (id) => room[id] !== undefined) };
   const candies = joinData(base.tasks, base.extra).candies;
+  // A focus candle from before a reload keeps burning, as long as its task is still here and not done.
+  const focus = isDemoMode ? null : loadFocusSession();
+  const focusTask = focus ? base.tasks.find((t) => t.id === focus.taskId) : undefined;
+  base.focusSession = focusTask && focusTask.completedAt === null ? focus : null;
   // No saved choice (a new visitor, or the sample jar) opens on "All jars".
   return { ...base, activeJarId: resolveActiveJar(base.extra.jars, candies, saved ?? ALL_JARS_ID) };
 }
@@ -78,6 +84,10 @@ export function TaskStoreProvider({ children }: { children: ReactNode }) {
     if (isDemoMode) return;
     saveActiveJarId(state.activeJarId);
   }, [state.activeJarId]);
+  useEffect(() => {
+    if (isDemoMode) return;
+    saveFocusSession(state.focusSession);
+  }, [state.focusSession]);
   // TEMPORARY: seed demo candies (dynamic import, tree-shaken from production).
   useEffect(() => {
     if (!import.meta.env.DEV || !isDemoMode) return;

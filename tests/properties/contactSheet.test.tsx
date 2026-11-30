@@ -177,14 +177,15 @@ describe('Reached out flows', () => {
     expect(candy()).toHaveFocus()
   })
 
-  it('the Person menu offers Reached out, Focus, Edit, Delete, and Reached out opens the same sheet', () => {
+  it('the Person menu offers Reached out, Edit, Delete (no Focus), and Reached out opens the same sheet', () => {
     render(<App />)
     fireEvent.click(candy())
     const menu = screen.getByTestId('context-menu')
-    for (const name of ['Reached out', 'Focus', 'Edit', 'Delete']) {
+    for (const name of ['Reached out', 'Edit', 'Delete']) {
       expect(within(menu).getByRole('button', { name })).toBeInTheDocument()
     }
     expect(within(menu).queryByRole('button', { name: 'Complete' })).toBeNull()
+    expect(within(menu).queryByRole('button', { name: 'Focus' })).toBeNull()
     fireEvent.click(within(menu).getByRole('button', { name: 'Reached out' }))
     expect(screen.queryByTestId('context-menu')).toBeNull()
     expect(sheet()).toBeInTheDocument()

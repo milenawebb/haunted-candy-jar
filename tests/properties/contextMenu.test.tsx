@@ -122,9 +122,9 @@ describe('ContextMenu', () => {
 
   it('Focus and Edit close the menu even without callbacks', () => {
     render(<App />);
-    fireEvent.click(within(openMenu()).getByRole('button', { name: 'Focus' }));
-    expect(screen.queryByTestId('context-menu')).toBeNull();
     fireEvent.click(within(openMenu()).getByRole('button', { name: 'Edit' }));
+    expect(screen.queryByTestId('context-menu')).toBeNull();
+    fireEvent.click(within(openMenu()).getByRole('button', { name: 'Focus' }));
     expect(screen.queryByTestId('context-menu')).toBeNull();
   });
 

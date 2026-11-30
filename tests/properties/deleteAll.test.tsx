@@ -63,7 +63,7 @@ describe('Delete all my data', () => {
   })
   it('lists every key the app owns', () => {
     expect([...ALL_KEYS].sort()).toEqual(
-      ['hcj_active_jar', 'hcj_data', 'hcj_me', 'hcj_seen_intro', 'hcj_shared', 'hcj_sound', 'hcj_tasks'],
+      ['hcj_active_jar', 'hcj_data', 'hcj_focus', 'hcj_me', 'hcj_seen_intro', 'hcj_shared', 'hcj_sound', 'hcj_tasks'],
     )
   })
   it('RESET_ALL returns an empty app and counts as a silent reset', () => {

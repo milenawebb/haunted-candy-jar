@@ -102,7 +102,6 @@ describe('menuItemsFor', () => {
   it('Validates: Requirement 5.8 (a Person in the jar gets no desk actions)', () => {
     expect(menuItemsFor(person('555', 'a@b.co'), false)).toEqual([
       'reachedOut',
-      'focus',
       'edit',
       'history',
       'delete',
@@ -117,7 +116,6 @@ describe('menuItemsFor', () => {
       'email',
       'draft',
       'notToday',
-      'focus',
       'edit',
       'history',
       'delete',
@@ -125,7 +123,7 @@ describe('menuItemsFor', () => {
     expect(menuItemsFor(person('', 'a@b.co'), true)).not.toContain('call')
     expect(menuItemsFor(person('', 'a@b.co'), true)).not.toContain('text')
     expect(menuItemsFor(person('555', ''), true)).not.toContain('email')
-    expect(menuItemsFor(person('', ''), true)).toEqual(['reachedOut', 'draft', 'notToday', 'focus', 'edit', 'history', 'delete'])
+    expect(menuItemsFor(person('', ''), true)).toEqual(['reachedOut', 'draft', 'notToday', 'edit', 'history', 'delete'])
     fc.assert(
       fc.property(fc.string(), fc.string(), (phone, email) => {
         const items = menuItemsFor(person(phone, email), true)

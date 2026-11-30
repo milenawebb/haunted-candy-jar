@@ -2,9 +2,9 @@
  * Pure: which actions the context menu shows for a candy. No DOM, no clock.
  *
  * Task: Complete, Focus, Edit, Delete.
- * Person in the jar: Reached out, Focus, Edit, History, Delete.
+ * Person in the jar: Reached out, Edit, History, Delete. Focus is for tasks only.
  * Person on the desk (due): Reached out, then Call and Text (only with a
- * phone), Email (only with an email), Draft (a message draft), Not today, then Focus, Edit, History,
+ * phone), Email (only with an email), Draft (a message draft), Not today, then Edit, History,
  * Delete (Req 5.8, 5.9).
  */
 import type { Candy } from '../candy/candyTypes';
@@ -49,5 +49,5 @@ export function menuItemsFor(candy: Candy | Task | PersonCandy, onDesk: boolean)
     if (hasEmail(candy.email)) desk.push('email');
     desk.push('draft', 'notToday');
   }
-  return ['reachedOut', ...desk, 'focus', 'edit', 'history', 'delete'];
+  return ['reachedOut', ...desk, 'edit', 'history', 'delete'];
 }
