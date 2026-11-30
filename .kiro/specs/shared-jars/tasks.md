@@ -35,7 +35,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - `src/features/shared/sharedTypes.ts`, `sharedStorage.ts` (`hcj_me`, `hcj_shared`), `ALL_KEYS`
   - Tests: storage, colors, initials
   - _Requirements: 2.2, 6.6_
-- [ ] 7. Client diff and apply (pure)
+- [x] 7. Client diff and apply (pure)
   - `src/features/shared/sharedDiff.ts`: projection, outgoing ops, events, incoming apply
   - Tests: properties 2, 3, 4, 5, 11
   - _Requirements: 4.1, 4.4, 4.6, 5.2, 5.3, 5.4_
