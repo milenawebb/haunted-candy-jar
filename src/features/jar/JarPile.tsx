@@ -482,7 +482,7 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
                 width={8400}
                 height={8800}
                 fill="#07020f"
-                fillOpacity={0.72}
+                fillOpacity={0.8}
               />
               <CandleTimer session={session} />
             </>

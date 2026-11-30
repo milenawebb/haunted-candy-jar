@@ -14,11 +14,13 @@ html.hcj-focusing .jar-scene > :not(svg) {
   }
 }
 
+/* At the top, over the dimmed header: the focused candy and the candle sit low on the desk, so the
+   controls never cover them on any screen. The mobile Done? sheet still rises from the bottom. */
 .focus-ui-host {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  top: calc(var(--header-top) + env(safe-area-inset-top, 0px));
   z-index: 45;
   display: flex;
   justify-content: center;
