@@ -8,6 +8,7 @@ import { validatePersonInput, type PersonInputErrors } from '../people/personTyp
 import { useTaskStore } from '../tasks/taskStore'
 import type { MonsterKind } from '../tasks/taskTypes'
 import { generateId } from '../../utils/idGen'
+import { SegmentedControl } from './SegmentedControl'
 import { FormFrame, TaskFields, dateTimeInputToTimestamp } from './taskFormShared'
 import './AddTaskForm.css'
 
@@ -80,28 +81,7 @@ function FormBody({ onClose, headingId, onImport }: { onClose: () => void; headi
       <h2 id={headingId} className="add-task-form__heading">
         Add a candy
       </h2>
-      <div role="radiogroup" aria-label="Candy kind" className="add-task-form__kind">
-        {KIND_OPTIONS.map((o) => (
-          <label
-            key={o.value}
-            className={
-              kind === o.value
-                ? 'add-task-form__kind-option add-task-form__kind-option--on'
-                : 'add-task-form__kind-option'
-            }
-          >
-            <input
-              type="radio"
-              className="add-task-form__kind-radio"
-              name="candy-kind"
-              value={o.value}
-              checked={kind === o.value}
-              onChange={() => setKind(o.value)}
-            />
-            {o.label}
-          </label>
-        ))}
-      </div>
+      <SegmentedControl label="Candy kind" name="candy-kind" options={KIND_OPTIONS} value={kind} onChange={setKind} />
       {kind === 'person' && onImport && (
         <button type="button" className="add-task-form__btn add-task-form__btn--ghost add-task-form__import" onClick={onImport}>
           Import a list instead

@@ -9,6 +9,11 @@
   align-items: flex-end;
 }
 
+/* Text / Email: two equal pills beside the Tone menu, wrapping below it only on a very narrow sheet. */
+.draft-sheet__channel {
+  flex: 1 1 11em;
+}
+
 .draft-sheet__row > .add-task-form__field {
   flex: 1 1 10em;
   min-width: 0;

@@ -106,51 +106,7 @@
   }
 }
 
-/* Candy kind switch (Task or Person): two 44 px pills built on real radios. */
-.add-task-form__kind {
-  display: flex;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.add-task-form__kind-option {
-  position: relative;
-  display: inline-flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  min-width: 44px;
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  font-weight: 600;
-  color: var(--color-moon);
-  border: 2px solid var(--color-candle-deep);
-  border-radius: 999px;
-  cursor: pointer;
-}
-.add-task-form__kind-option--on {
-  color: var(--color-bandage-ink);
-  background: var(--color-candle);
-}
-.add-task-form__kind-option--on::before {
-  content: '\2713';
-}
-/* The radio stays in the layout (screen readers, keyboard) but is not drawn. */
-.add-task-form__kind-radio {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.add-task-form__kind-option:focus-within {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 3px;
-}
+/* The Task or Person switch and the other pill toggles are in SegmentedControl.css. */
 
 /* Person fields. */
 .add-task-form__textarea {

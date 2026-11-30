@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { SegmentedControl } from '../forms/SegmentedControl'
 import { FormFrame } from '../forms/taskFormShared'
 import { ENTRY_NOTE_MAX, type ContactType } from './personTypes'
 import './ContactSheet.css'
@@ -51,29 +52,14 @@ function SheetBody({
         </h2>
         <p className="contact-sheet__name">{name}</p>
       </div>
-      <div role="radiogroup" aria-label="Contact type" className="contact-sheet__types">
-        {CONTACT_TYPE_OPTIONS.map((o) => (
-          <label
-            key={o.value}
-            className={
-              type === o.value
-                ? 'add-task-form__kind-option add-task-form__kind-option--on'
-                : 'add-task-form__kind-option'
-            }
-          >
-            <input
-              type="radio"
-              className="add-task-form__kind-radio"
-              name="contact-type"
-              value={o.value}
-              checked={type === o.value}
-              data-autofocus={type === o.value ? '' : undefined}
-              onChange={() => setType(o.value)}
-            />
-            {o.label}
-          </label>
-        ))}
-      </div>
+      <SegmentedControl
+        label="Contact type"
+        name="contact-type"
+        options={CONTACT_TYPE_OPTIONS}
+        value={type}
+        onChange={setType}
+        focusSelected
+      />
       <div className="add-task-form__field">
         <label htmlFor="contact-sheet-note" className="add-task-form__label">
           Note (optional)

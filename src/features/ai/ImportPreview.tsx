@@ -14,6 +14,8 @@ import { downscaleImage, importContacts } from './aiClient'
 import { IMPORT_FALLBACK, IMPORT_IMAGE_NEEDS_AI, IMPORT_NOTHING_FOUND } from './importText'
 import { guessContacts } from './localImport'
 import { ColumnMapping } from './ColumnMapping'
+import { FilePicker } from '../forms/FilePicker'
+import { SegmentedControl } from '../forms/SegmentedControl'
 import {
   EXAMPLE_CSV,
   FILE_MAX_BYTES,
@@ -70,7 +72,12 @@ type Step =
   | { kind: 'preview'; note: string | null }
 
 type Source = 'text' | 'image' | 'file'
-const SOURCE_LABELS: Record<Source, string> = { text: 'Paste text', image: 'Screenshot', file: 'File' }
+// Short labels take over on narrow phones, so nothing wraps.
+const SOURCE_OPTIONS: ReadonlyArray<{ value: Source; label: string; short: string }> = [
+  { value: 'text', label: 'Paste text', short: 'Paste' },
+  { value: 'image', label: 'Screenshot', short: 'Photo' },
+  { value: 'file', label: 'File', short: 'File' },
+]
 
 function rowInput(r: RowDraft, rhythm: PersonInput['rhythm']): PersonInput {
   return { name: r.name, phone: r.phone, email: r.email, tags: splitTags(r.tags), notes: r.notes, rhythm, importantDates: [] }
@@ -390,28 +397,20 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
         </>
       ) : (
         <form className="add-task-form" onSubmit={find} noValidate>
-          <div role="radiogroup" aria-label="Import from" className="add-task-form__kind">
-            {(['text', 'image', 'file'] as const).map((s) => (
-              <label key={s} className={source === s ? 'add-task-form__kind-option add-task-form__kind-option--on' : 'add-task-form__kind-option'}>
-                <input
-                  type="radio"
-                  className="add-task-form__kind-radio"
-                  name={`${ids}-source`}
-                  value={s}
-                  checked={source === s}
-                  onChange={() => {
-                    setSource(s)
-                    // A screenshot and a contacts file are different picks.
-                    setFile(null)
-                    setCsv(null)
-                  }}
-                />
-                {SOURCE_LABELS[s]}
-              </label>
-            ))}
-          </div>
+          <SegmentedControl
+            label="Import from"
+            name={`${ids}-source`}
+            options={SOURCE_OPTIONS}
+            value={source}
+            onChange={(s) => {
+              setSource(s)
+              // A screenshot and a contacts file are different picks.
+              setFile(null)
+              setCsv(null)
+            }}
+          />
           {source === 'text' ? (
-            <div className="add-task-form__field">
+            <div className="add-task-form__field import-preview__source">
               <label htmlFor={`${ids}-text`} className="add-task-form__label">
                 Paste your contacts
               </label>
@@ -426,30 +425,18 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
               />
             </div>
           ) : source === 'image' ? (
-            <div className="add-task-form__field">
-              <label htmlFor={`${ids}-file`} className="add-task-form__label">
-                Choose a screenshot
-              </label>
-              <input
-                id={`${ids}-file`}
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                className="add-task-form__input"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              />
+            <div className="add-task-form__field import-preview__source">
+              <FilePicker label="Choose a screenshot" accept="image/png,image/jpeg,image/webp" file={file} onChange={setFile} />
             </div>
           ) : (
-            <div className="add-task-form__field">
-              <label htmlFor={`${ids}-contacts-file`} className="add-task-form__label">
-                Choose a CSV or vCard file
-              </label>
-              <input
-                id={`${ids}-contacts-file`}
-                type="file"
+            <div className="add-task-form__field import-preview__source">
+              <FilePicker
+                label="Choose a file"
                 accept=".csv,.vcf,text/csv,text/vcard,text/x-vcard"
-                className="add-task-form__input"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                file={file}
+                onChange={setFile}
               />
+              <p className="add-task-form__hint">A .csv or .vcf (vCard) file.</p>
               <button
                 type="button"
                 className="import-preview__link"
@@ -459,7 +446,7 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
               </button>
             </div>
           )}
-          <p className="add-task-form__hint">
+          <p className="add-task-form__hint import-preview__privacy">
             {source === 'file'
               ? 'Your file is read right here in your browser. Nothing is uploaded. Up to 500 people per import.'
               : `Tapping Find people sends this ${source === 'text' ? 'text' : 'picture'} once to the AI helper. It is not stored.`}

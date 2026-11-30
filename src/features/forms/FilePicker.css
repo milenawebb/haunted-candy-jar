@@ -1,0 +1,44 @@
+/* Styled file picker: a button, then the chosen name. The real input is hidden from sight only. */
+.file-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.file-picker__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.file-picker__button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Keyboard focus lands on the hidden input, so the button shows the ring. */
+.file-picker__input:focus-visible + .file-picker__button {
+  outline: 3px solid var(--color-moon);
+  outline-offset: 3px;
+}
+
+.file-picker__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  color: var(--color-moon);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

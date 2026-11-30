@@ -7,6 +7,31 @@
   font-family: var(--font-body);
 }
 
+/* Same width and the same room for the input area in every mode, so the dialog never jumps.
+   A little wider than the other forms, so the full labels (Paste text, Screenshot, File) fit. */
+.add-task-modal:has(.import-preview) {
+  width: min(520px, 100%);
+}
+
+.import-preview {
+  width: 100%;
+}
+
+.import-preview__source {
+  min-height: 15.25rem;
+}
+
+/* The privacy line has the same room in every mode (two lines, three on a phone). */
+.import-preview__privacy {
+  min-height: 2.8em;
+}
+
+@media (max-width: 480px) {
+  .import-preview__privacy {
+    min-height: 4.2em;
+  }
+}
+
 /* A text-style button: "See an example file". 44px tall to tap. */
 .import-preview__link {
   align-self: flex-start;

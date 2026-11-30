@@ -25,7 +25,7 @@ async function openFileImport(name: string, content: string) {
   fireEvent.click(screen.getByRole('radio', { name: 'Person' }))
   fireEvent.click(screen.getByRole('button', { name: 'Import a list instead' }))
   fireEvent.click(dialog().getByRole('radio', { name: 'File' }))
-  fireEvent.change(dialog().getByLabelText('Choose a CSV or vCard file'), { target: { files: [fileOf(name, content)] } })
+  fireEvent.change(dialog().getByLabelText('Choose a file'), { target: { files: [fileOf(name, content)] } })
   await act(async () => {
     fireEvent.click(dialog().getByRole('button', { name: 'Read file' }))
   })
@@ -53,11 +53,24 @@ describe('Import dialog: File', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add a candy' }))
     fireEvent.click(screen.getByRole('radio', { name: 'Person' }))
     fireEvent.click(screen.getByRole('button', { name: 'Import a list instead' }))
-    expect(dialog().getAllByRole('radio').map((r) => r.closest('label')?.textContent)).toEqual(['Paste text', 'Screenshot', 'File'])
+    expect(dialog().getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual(['Paste text', 'Screenshot', 'File'])
     fireEvent.click(dialog().getByRole('radio', { name: 'File' }))
     expect(dialog().getByText(/read right here in your browser/)).toBeInTheDocument()
     expect(dialog().getByRole('button', { name: 'See an example file' })).toBeInTheDocument()
-    expect(dialog().getByLabelText('Choose a CSV or vCard file')).toHaveAttribute('accept', expect.stringContaining('.vcf'))
+    expect(dialog().getByLabelText('Choose a file')).toHaveAttribute('accept', expect.stringContaining('.vcf'))
+  })
+
+  it('uses a styled picker: the real input is kept, labelled, and the chosen name shows', async () => {
+    render(<App />)
+    await openFileImport('people.csv', 'Name\nMina')
+    fireEvent.click(dialog().getByRole('button', { name: 'Back' }))
+    const input = dialog().getByLabelText('Choose a file') as HTMLInputElement
+    expect(input.type).toBe('file')
+    expect(dialog().getByText('Choose a file').tagName).toBe('LABEL')
+    expect(dialog().getByText('people.csv')).toBeInTheDocument()
+    fireEvent.click(dialog().getByRole('radio', { name: 'Screenshot' }))
+    expect(dialog().getByLabelText('Choose a screenshot')).toBeInTheDocument()
+    expect(dialog().getByText('No file chosen')).toBeInTheDocument()
   })
 
   it('CSV: auto maps the columns, lets you fix one, then shows the editable preview and saves', async () => {
@@ -136,7 +149,7 @@ describe('Import dialog: File', () => {
     await openFileImport('photo.png', 'x')
     expect(dialog().getByText('Pick a .csv or .vcf file.')).toBeInTheDocument()
     await act(async () => {
-      fireEvent.change(dialog().getByLabelText('Choose a CSV or vCard file'), { target: { files: [fileOf('empty.csv', '')] } })
+      fireEvent.change(dialog().getByLabelText('Choose a file'), { target: { files: [fileOf('empty.csv', '')] } })
       fireEvent.click(dialog().getByRole('button', { name: 'Read file' }))
     })
     expect(dialog().getByText(/No people found/)).toBeInTheDocument()

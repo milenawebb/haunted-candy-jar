@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { SegmentedControl } from '../forms/SegmentedControl'
 import { FormFrame } from '../forms/taskFormShared'
 import { mailtoLink, smsLink } from '../desk/contactLinks'
 import type { LinkContactType } from '../desk/logIt'
@@ -12,6 +13,10 @@ import '../forms/AddTaskForm.css'
 import '../help/Help.css'
 import './DraftSheet.css'
 
+const CHANNEL_OPTIONS: ReadonlyArray<{ value: DraftChannel; label: string }> = [
+  { value: 'text', label: 'Text' },
+  { value: 'email', label: 'Email' },
+]
 const TONE_LABELS: Readonly<Record<Tone, string>> = { warm: 'Warm', playful: 'Playful', brief: 'Brief' }
 
 export interface DraftSheetProps {
@@ -94,21 +99,14 @@ function Body({ person, onClose, onLinkOpen, headingId }: DraftSheetProps & { he
         Draft for {person.name}
       </h2>
       <div className="draft-sheet__row">
-        <div role="radiogroup" aria-label="Send as" className="add-task-form__kind">
-          {(['text', 'email'] as const).map((c) => (
-            <label key={c} className={channel === c ? 'add-task-form__kind-option add-task-form__kind-option--on' : 'add-task-form__kind-option'}>
-              <input
-                type="radio"
-                className="add-task-form__kind-radio"
-                name={`${ids}-channel`}
-                value={c}
-                checked={channel === c}
-                onChange={() => setChannel(c)}
-              />
-              {c === 'text' ? 'Text' : 'Email'}
-            </label>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Send as"
+          name={`${ids}-channel`}
+          className="draft-sheet__channel"
+          options={CHANNEL_OPTIONS}
+          value={channel}
+          onChange={setChannel}
+        />
         <div className="add-task-form__field">
           <label htmlFor={`${ids}-tone`} className="add-task-form__label">
             Tone
