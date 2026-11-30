@@ -14,7 +14,9 @@ Top-level directories:
 - `src/features/`: feature modules (see below)
 - `src/hooks/`: custom hooks shared across features
 - `src/utils/`: pure utilities and services
-- `functions/api/`: Cloudflare Pages Functions (`import.ts`, `draft.ts`, `group-draft.ts`, `[[path]].ts`), thin adapters over `worker/`
+- `functions/api/`: Cloudflare Pages Functions (`import.ts`, `draft.ts`, `group-draft.ts`, `shared/[[path]].ts`, `[[path]].ts`), thin adapters over `worker/`
+- `worker/shared/`: pure shared jar logic (`protocol.ts`, `merge.ts`, `room.ts`, `http.ts`), used by the browser and the server
+- `worker/rooms/`: the separate Worker that holds the `JarRoom` Durable Object class (own `wrangler.toml`)
 - `worker/`: shared AI endpoint logic (`handlers.ts`, `prompts.ts`, `rateLimit.ts`, `schemas.ts`, `models.ts`), pure or with injected bindings
 - `tests/properties/`: property-based tests (fast-check + Vitest)
 - `tests/worker/`: endpoint tests
@@ -40,6 +42,7 @@ Top-level directories:
 
 **jar/** contains JarScene.tsx, JarBackGlass.tsx, JarFrontGlass.tsx, JarLid.tsx, DeskGlow.tsx, LidAnimation.tsx, JarPile.tsx, jarPileLayout.ts, lidQueue.ts, EmptyState.tsx
 
+**shared/** contains sharedTypes.ts, sharedStorage.ts, sharedApi.ts, sharedDiff.ts, qr.ts, SharedSyncProvider.tsx, SharedJarPanel.tsx, JoinDialog.tsx, Bubble.tsx, ForPicker.tsx, ReconnectBadge.tsx, ActivityToast.tsx
 **contextMenu/** contains ContextMenu.tsx
 
 **forms/** contains MonsterPicker.tsx, AddTaskForm.tsx, EditTaskForm.tsx

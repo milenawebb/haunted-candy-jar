@@ -10,7 +10,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
 
 - [x] 0. Write the spec (requirements, design, tasks) with current Cloudflare docs from Context7
   - _Requirements: all_
-- [ ] 1. Update steering files for shared jars (docs only)
+- [x] 1. Update steering files for shared jars (docs only)
   - `product.md`: shared jars, personal jars stay local, no accounts
   - `tech.md`: Durable Objects, the rooms Worker, `/api/shared`, `hcj_me` and `hcj_shared`, and the deploy scripts; replace "no server-side storage" with the exact scope
   - `structure.md`: `features/shared/`, `worker/shared/`, `worker/rooms/`

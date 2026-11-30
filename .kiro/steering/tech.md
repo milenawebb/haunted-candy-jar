@@ -36,7 +36,7 @@ Both are declared with `@font-face` in `src/styles/fonts.css` and served from `p
 
 ## Persistence
 
-All data lives in `localStorage`. No IndexedDB, no server-side storage, no external service.
+All data lives in `localStorage`. No IndexedDB, no external service. The only server-side storage is the Durable Object of a jar the user chose to share (see Shared jars below). Personal jars never leave the device.
 
 - `hcj_data` (version 2) holds candies (Tasks and Persons), jars, settings, and stats.
 - `hcj_tasks` is read only for migration to `hcj_data` and is never rewritten.
@@ -45,7 +45,13 @@ All data lives in `localStorage`. No IndexedDB, no server-side storage, no exter
 
 ## Deployment
 
-The app builds to a static bundle via `vite build`, published to Cloudflare Pages, plus Cloudflare Pages Functions under `/api` with Workers AI and KV bindings. The functions serve the optional AI features only. They store and log no contact content, and the repo holds no secrets.
+The app builds to a static bundle via `vite build`, published to Cloudflare Pages, plus Cloudflare Pages Functions under `/api` with Workers AI, KV and Durable Object bindings. The AI functions store and log no contact content. The repo holds no secrets.
+
+## Shared jars
+
+A jar can be shared. Its candies, names and colors live in one SQLite-backed Durable Object per jar (class `JarRoom`), in a separate Worker `haunted-candy-jar-rooms` (`worker/rooms/`, a Pages project cannot define Durable Object classes). Pages Functions under `/api/shared` check the request (POST, same origin, JSON, size, zod, daily limits in KV) and forward to the Room through the `ROOMS` binding (`script_name`). Live updates use a WebSocket (Hibernation API) with a 5 second polling fallback, always same-origin. Sync is per candy, latest change wins (Rev), with Tombstones for deletions. The server stores no account, no email, no IP address, and logs no candy content. Device keys: `hcj_me` (first name and color) and `hcj_shared` (room ids and member keys, never exported in backups).
+
+Deploy order: `npm run deploy` builds, runs the tests, deploys the rooms Worker (`npm run deploy:rooms`), then Pages. Always deploy with `npm run deploy`.
 
 Always deploy with `npm run deploy`. It runs the build and the full test suite first and only publishes when both pass (`npm run build && npm run test:run && npx wrangler pages deploy dist --project-name haunted-candy-jar --branch main`). Never run `wrangler pages deploy` by hand, and never chain a deploy after a command whose failure could be hidden (for example a test run piped through grep).
 
@@ -53,9 +59,9 @@ Always deploy with `npm run deploy`. It runs the build and the full test suite f
 
 MIT License. The `LICENSE` file at the repository root must contain the full MIT License text. All code is original work created for this hackathon. Nothing is copied from other projects.
 
-## No network calls at runtime, except AI
+## No network calls at runtime, except AI and shared jars
 
-The app makes no calls to any external API, CDN, or backend service after the initial page load. The only allowed calls are same-origin `/api` requests that the user starts by tapping an AI action. Everything else must work fully offline once loaded (a precaching service worker from vite-plugin-pwa provides this). The service worker never caches `/api`, and AI actions fall back to local templates when offline.
+The app makes no calls to any external API, CDN, or backend service after the initial page load. The only allowed calls are same-origin `/api` requests: those the user starts by tapping an AI action, and `/api/shared` sync for jars the user chose to share (none are made while no jar is shared). Everything else must work fully offline once loaded (a precaching service worker from vite-plugin-pwa provides this). The service worker never caches `/api`, and AI actions fall back to local templates when offline.
 
 ## File writing
 

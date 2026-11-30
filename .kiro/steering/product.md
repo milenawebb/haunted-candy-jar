@@ -6,7 +6,9 @@ Tagline: contacts that never go stale.
 
 Haunted Candy Jar is a spooky to-do and relationship jar with a Halloween aesthetic, plus a focus timer. Tasks and Persons appear as glossy hard candies sitting in a glass jar on a candlelit shelf. Completing a task shatters the candy in a satisfying animation; ignoring a task or a Person causes it to decay through five increasingly spooky visual stages. A focus mode pairs a single candy with a burning candle timer.
 
-There is no account and no sign-in. Everything runs in the browser and persists to localStorage (local-first). The only network use is optional AI helpers that run when the user taps them.
+There is no account and no sign-in. Personal jars run in the browser and persist to localStorage (local-first). The network is used for two things only: optional AI helpers that run when the user taps them, and shared jars (see below).
+
+Shared jars: any jar can be shared with a few people through a private link. Personal jars stay on your device only. A shared jar is stored on Cloudflare (one Durable Object per jar) so its members can see it. Members pick a first name and a color, with no email and no account. Each candy in a shared jar shows who added it and who it is for.
 
 ## Who it is for
 
@@ -35,6 +37,7 @@ This project is a Kiroween hackathon entry in the **Costume Contest** category. 
 - Multiple jars: candies live in separate jars, switched from the jar switcher.
 - The Shelf: a searchable, sortable, filterable list of every candy. It replaces the old list view.
 - Optional AI helpers (import contacts, message drafts): they run only when tapped, drafts are editable and never sent automatically, and offline or failed calls fall back to local templates.
-- Local-first privacy: contacts stay in the browser. The AI endpoint stores and logs no contact content.
+- Local-first privacy: contacts in personal jars stay in the browser. The AI endpoint stores and logs no contact content. A shared jar is the one exception, and only for that jar: its candies, names and colors are stored on Cloudflare so members can see them.
+- Shared jars: share a jar with a private link and QR code, a first name and a color per member, "Added by" and "For" on candies, live updates, offline catch-up, and owner controls (rename, remove a member, stop sharing).
 - Focus mode: pick one candy, set a timer, a candle burns down while the room darkens.
 - Demo mode: seeds sample candies covering every decay stage so judges can see everything immediately.
