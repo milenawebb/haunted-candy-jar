@@ -59,7 +59,7 @@ Order: steering docs, then pure protocol and room logic with property tests, the
   - `ActivityToast.tsx`, `ReconnectBadge.tsx`, online marks in the members list, reduced-motion fallbacks
   - Tests: toast text, no repeats for old changes, badge
   - _Requirements: 4.4, 4.5, 5.1, 6.1_
-- [ ] 13. Leave everything on delete, remote removal handling
+- [x] 13. Leave everything on delete, remote removal handling
   - "Delete all my data" leaves or stops every room first; removed and stopped notices
   - Tests: delete all, removed, stopped
   - _Requirements: 6.3, 6.4, 6.6_

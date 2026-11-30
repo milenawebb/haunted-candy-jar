@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { FormFrame } from '../forms/taskFormShared'
+import { useSharedSync } from '../shared/SharedSyncProvider'
 import { DESK_CAP_MAX, DESK_CAP_MIN, isValidDeskCap } from '../desk/selectDesk'
 import { joinData } from '../tasks/stateData'
 import { useTaskStore } from '../tasks/taskStore'
@@ -120,11 +121,12 @@ function DeleteAllControl() {
   const { dispatch } = useTaskStore()
   const headingId = useId()
   const keepRef = useRef<HTMLButtonElement>(null)
-  const [step, setStep] = useState<'idle' | 'confirm' | 'done' | 'failed'>('idle')
+  const sync = useSharedSync()
+  const [step, setStep] = useState<'idle' | 'confirm' | 'leaving' | 'done' | 'failed'>('idle')
   useEffect(() => {
     if (step === 'confirm') keepRef.current?.focus()
   }, [step])
-  const wipe = () => {
+  const clear = () => {
     if (!deleteAllStoredData()) {
       setStep('failed')
       return
@@ -132,6 +134,15 @@ function DeleteAllControl() {
     updateBadge(0)
     dispatch({ type: 'RESET_ALL' })
     setStep('done')
+  }
+  const wipe = () => {
+    // Shared jars first: leave every room (an owner stops sharing), best effort and never for long.
+    if (Object.keys(sync.entries).length === 0) {
+      clear()
+      return
+    }
+    setStep('leaving')
+    void sync.leaveAll().then(clear)
   }
   return (
     <section className="settings-panel__section" aria-labelledby={headingId}>
@@ -159,6 +170,11 @@ function DeleteAllControl() {
             </button>
           </div>
         </div>
+      )}
+      {step === 'leaving' && (
+        <p role="status" className="settings-panel__note">
+          Waving goodbye to shared jars...
+        </p>
       )}
       {step === 'done' && (
         <p role="status" className="settings-panel__ok">

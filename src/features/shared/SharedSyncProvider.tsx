@@ -26,6 +26,9 @@ export interface GoneNotice {
   why: GoneWhy
 }
 
+/** "Delete all my data" waits this long, at most, for a room to answer. */
+export const LEAVE_ALL_TIMEOUT_MS = 3000
+
 export type EventListener = (jarId: string, events: IncomingEvent[]) => void
 
 export interface SharedSync {
@@ -40,6 +43,12 @@ export interface SharedSync {
   patchEntry(jarId: string, patch: Partial<SharedEntry>): void
   /** Changes the room facts shown (an owner's change shows right away, before the room's next message). */
   patchMeta(jarId: string, patch: Partial<RoomMeta>): void
+  /**
+   * For "Delete all my data": stops every connection, then leaves every room (an owner stops
+   * sharing), best effort. It never blocks for long and never fails: offline, or a room that does
+   * not answer in time, is skipped. The device forgets every room either way.
+   */
+  leaveAll(): Promise<void>
   /** Leaves the room (a member) or stops sharing (the owner). */
   leave(jarId: string): Promise<{ ok: true } | { ok: false; reason: ApiFailure }>
   notices: GoneNotice[]
@@ -260,6 +269,21 @@ export function SharedSyncProvider({
     [transport, forget, dispatch],
   )
 
+  const leaveAll = useCallback<SharedSync['leaveAll']>(async () => {
+    const all = Object.entries(entriesRef.current)
+    for (const [jarId] of all) connections.current.get(jarId)?.stop()
+    const asked = all.map(([, e]) => {
+      if (!transport.online()) return Promise.resolve()
+      const request = transport
+        .admin({ roomId: e.roomId, memberId: e.memberId, key: e.memberKey, do: e.memberId === e.ownerId ? 'stop' : 'leave' })
+        .then(() => undefined, () => undefined)
+      const timeout = new Promise<void>((resolve) => void window.setTimeout(resolve, LEAVE_ALL_TIMEOUT_MS))
+      return Promise.race([request, timeout])
+    })
+    await Promise.all(asked)
+    for (const [jarId] of all) forget(jarId)
+  }, [transport, forget])
+
   const dismissNotice = useCallback((jarId: string) => setNotices((n) => n.filter((x) => x.jarId !== jarId)), [])
 
   const subscribe = useCallback((l: EventListener) => {
@@ -270,8 +294,8 @@ export function SharedSyncProvider({
   }, [])
 
   const value = useMemo<SharedSync>(
-    () => ({ entries, status, meta, me, setMe, adopt, patchEntry, patchMeta, leave, notices, dismissNotice, subscribe, transport }),
-    [entries, status, meta, me, setMe, adopt, patchEntry, patchMeta, leave, notices, dismissNotice, subscribe, transport],
+    () => ({ entries, status, meta, me, setMe, adopt, patchEntry, patchMeta, leave, leaveAll, notices, dismissNotice, subscribe, transport }),
+    [entries, status, meta, me, setMe, adopt, patchEntry, patchMeta, leave, leaveAll, notices, dismissNotice, subscribe, transport],
   )
   return <SharedSyncContext.Provider value={value}>{children}</SharedSyncContext.Provider>
 }
@@ -286,6 +310,7 @@ const NOOP_SYNC: SharedSync = {
   patchEntry: () => undefined,
   patchMeta: () => undefined,
   leave: async () => ({ ok: true }),
+  leaveAll: async () => undefined,
   notices: [],
   dismissNotice: () => undefined,
   subscribe: () => () => undefined,

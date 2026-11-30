@@ -74,6 +74,7 @@ function harness(first: { members?: MemberRef[]; status?: ConnStatus } = {}) {
     patchEntry: () => undefined,
     patchMeta: () => undefined,
     leave: async () => ({ ok: true }),
+    leaveAll: async () => undefined,
     notices: [],
     dismissNotice: () => undefined,
     subscribe: (l) => {

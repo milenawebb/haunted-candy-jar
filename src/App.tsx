@@ -14,6 +14,7 @@ import { SharedSyncProvider } from './features/shared/SharedSyncProvider'
 import { SharedJarPanel } from './features/shared/SharedJarPanel'
 import { JoinHost } from './features/shared/JoinDialog'
 import { ActivityToast } from './features/shared/ActivityToast'
+import { GoneNotices } from './features/shared/GoneNotice'
 import { ReconnectBadge } from './features/shared/ReconnectBadge'
 import { AddTaskForm } from './features/forms/AddTaskForm'
 import { EditTaskForm } from './features/forms/EditTaskForm'
@@ -167,6 +168,7 @@ function App() {
           {helpOpen && <HowItWorks onClose={closeHelp} onShowIntro={showIntroAgain} />}
           {introOpen && <IntroGuide onClose={closeIntro} />}
           <JoinHost />
+          <GoneNotices />
           </SearchProvider>
         </ContactSheetHost>
         <UndoToast />
