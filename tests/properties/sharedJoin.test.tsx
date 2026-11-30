@@ -178,6 +178,16 @@ describe('JoinDialog', () => {
     expect(Object.keys(loadShared())).toEqual(['jar-fam'])
   })
 
+  it('opens the join dialog alone: no intro on top of it, and the intro is not marked as seen', async () => {
+    const { default: App } = await import('../../src/App')
+    window.localStorage.removeItem('hcj_seen_intro')
+    open(`#join=${ROOM}.${TOKEN}`)
+    render(<App />)
+    await screen.findByRole('dialog', { name: 'Join a jar' })
+    expect(screen.queryByRole('dialog', { name: 'Welcome to the jar' })).toBeNull()
+    expect(window.localStorage.getItem('hcj_seen_intro')).toBeNull()
+  })
+
   it('shows a link opened while the app is already open', async () => {
     const t = fakeTransport()
     app(t)

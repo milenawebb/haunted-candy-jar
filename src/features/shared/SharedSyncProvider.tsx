@@ -104,6 +104,8 @@ export function SharedSyncProvider({
   })
   const [me, setMeState] = useState<MemberInput | null>(() => loadMe())
   const [notices, setNotices] = useState<GoneNotice[]>([])
+  /** Bumped to start a connection again (after a leave or stop that did not go through). */
+  const [restart, setRestart] = useState(0)
   const listeners = useRef(new Set<EventListener>())
   const connections = useRef(new Map<string, RoomConnection>())
 
@@ -182,7 +184,7 @@ export function SharedSyncProvider({
       setStatus((all) => ({ ...all, [jarId]: conn.currentStatus }))
       conn.start()
     }
-  }, [roomKey, transport, clock, dispatch, saveEntry, onGone])
+  }, [roomKey, restart, transport, clock, dispatch, saveEntry, onGone])
 
   useEffect(
     () => () => {
@@ -258,10 +260,17 @@ export function SharedSyncProvider({
       const entry = entriesRef.current[jarId]
       if (!entry) return { ok: true }
       const owner = entry.memberId === entry.ownerId
+      // Stop listening first: the room tells every socket "gone" when it is stopped or a member
+      // leaves, and this device must not take its own request for a removal.
+      connections.current.get(jarId)?.stop()
+      connections.current.delete(jarId)
       const res = await transport.admin({ roomId: entry.roomId, memberId: entry.memberId, key: entry.memberKey, do: owner ? 'stop' : 'leave' })
       // Already out of the room counts as done.
       const done = res.ok || res.reason === 'forbidden' || res.reason === 'gone'
-      if (owner && !done) return { ok: false, reason: res.ok ? 'error' : res.reason }
+      if (owner && !done) {
+        setRestart((n) => n + 1) // still shared: listen again
+        return { ok: false, reason: res.ok ? 'error' : res.reason }
+      }
       forget(jarId)
       dispatch(owner ? { type: 'UNSHARE_JAR', jarId } : { type: 'DROP_SHARED_JAR', jarId })
       return { ok: true }

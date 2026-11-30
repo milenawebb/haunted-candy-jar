@@ -67,7 +67,11 @@ function App() {
   // The context menu deselects the task when Edit is chosen, so keep it here.
   const [editing, setEditing] = useState<Task | PersonCandy | null>(null)
   const closeEdit = useCallback(() => setEditing(null), [])
-  const [introOpen, setIntroOpen] = useState(() => !isDemoMode() && !loadSeenIntro())
+  // An invite link opens the join dialog instead of the intro (two dialogs would fight for focus).
+  // The intro is not marked as seen, so a new member still gets it on their next visit.
+  const [introOpen, setIntroOpen] = useState(
+    () => !isDemoMode() && !loadSeenIntro() && !window.location.hash.startsWith('#join='),
+  )
   const closeIntro = useCallback(() => {
     if (!isDemoMode()) saveSeenIntro()
     setIntroOpen(false)
