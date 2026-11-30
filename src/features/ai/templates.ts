@@ -15,7 +15,7 @@ export const TEMPLATE_NOTICE: Readonly<Record<Exclude<AiFailure, 'aborted'>, str
 }
 
 /** Shown when the user picks a ready-made draft on purpose, so it is never mistaken for an AI draft. */
-export const MANUAL_TEMPLATE_NOTICE = 'This is a ready-made draft. Tap Write a draft to ask the helper.'
+export const MANUAL_TEMPLATE_NOTICE = 'This is a ready-made draft, tap Write a draft to ask the helper.'
 
 /** Small stable hash, so the variant depends only on the inputs. */
 function pick<T>(options: readonly T[], seed: string): T {
