@@ -8,6 +8,7 @@ import { formatDueLabel } from '../forms/taskFormShared'
 import { stageOf } from '../candy/stageOf'
 import { useTaskStore } from '../tasks/taskStore'
 import { menuLines } from '../shared/sharedLabels'
+import { lastReachedText, rhythmText } from '../people/personCardText'
 import { FOCUS_MINUTES } from '../focus/focusTimer'
 import { useContactSheet } from '../people/ContactSheetHost'
 import type { PersonCandy } from '../people/personTypes'
@@ -269,6 +270,12 @@ function OpenMenu({
           {person ? person.name : plainTask?.title}
         </h2>
         <p className="context-menu__stage">Stage: {stage}</p>
+        {person && (
+          <>
+            <p className="context-menu__stage context-menu__last">{lastReachedText(person, logicalNow)}</p>
+            <p className="context-menu__stage context-menu__rhythm">{rhythmText(person.rhythm)}</p>
+          </>
+        )}
         {menuLines(task).map((line) => (
           <p key={line} className="context-menu__stage context-menu__who">
             {line}
