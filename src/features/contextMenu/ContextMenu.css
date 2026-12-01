@@ -10,7 +10,8 @@
 .context-menu--popover {
   position: fixed;
   z-index: 30;
-  width: 190px;
+  /* Wide enough for "Last reached out 365 days ago" on one line (ContextMenu.tsx FALLBACK_SIZE matches). */
+  width: 224px;
   padding: var(--space-3);
   animation: context-menu-pop 150ms ease-out;
 }

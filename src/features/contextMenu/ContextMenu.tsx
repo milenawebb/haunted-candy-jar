@@ -26,7 +26,7 @@ const GAP = 12
 /** Viewport edge margin in CSS px. */
 const EDGE = 8
 /** Popover size used for placement when it cannot be measured (jsdom). Width matches ContextMenu.css. */
-const FALLBACK_SIZE = { width: 190, height: 200 }
+const FALLBACK_SIZE = { width: 224, height: 200 }
 function useIsMobile(): boolean {
   const get = () =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
