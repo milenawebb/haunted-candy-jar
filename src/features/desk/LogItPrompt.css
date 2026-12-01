@@ -65,12 +65,6 @@
   border: 2px dashed var(--color-moon-deep);
 }
 
-.log-it__yes:focus-visible,
-.log-it__no:focus-visible {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 2px;
-}
-
 @keyframes log-it-in {
   from {
     opacity: 0;

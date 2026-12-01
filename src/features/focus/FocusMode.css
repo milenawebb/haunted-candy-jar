@@ -104,10 +104,6 @@ html.hcj-focusing .jar-scene > :not(svg) {
   background: var(--color-candle);
   border: 2px solid var(--color-candle-deep);
 }
-.focus-ui__btn:focus-visible {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 2px;
-}
 .focus-ui__sr {
   position: absolute;
   width: 1px;

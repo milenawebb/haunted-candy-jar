@@ -1,0 +1,25 @@
+/*
+ * One focus ring for the whole app: the candle orange, 2px, 2px out. Outlines
+ * follow border-radius, so pills stay pills and round buttons stay round.
+ *
+ * It shows only for keyboard users: utils/inputModality.ts sets
+ * data-input="keyboard" on <html> after Tab, arrows, Enter, Space or Escape,
+ * and "pointer" after a click or tap. Nothing is set on page load, so a
+ * dialog that focuses its first button on open paints no ring.
+ *
+ * :where() keeps both rules at zero specificity, so a component can still
+ * tune its own ring (an inset offset, or a drawn SVG ring on candies).
+ */
+:where(:focus) {
+  outline: none;
+}
+
+:where(html[data-input='keyboard'] :focus-visible) {
+  outline: 2px solid var(--color-candle);
+  outline-offset: 2px;
+}
+
+/* Text links get soft corners, never a square box. */
+:where(a) {
+  border-radius: 6px;
+}

@@ -69,9 +69,10 @@
   cursor: pointer;
 }
 
-.segmented__option:focus-within {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 3px;
+/* Keyboard focus lands on the hidden radio, so its pill shows the ring. */
+html[data-input='keyboard'] .segmented__option:has(:focus-visible) {
+  outline: 2px solid var(--color-candle);
+  outline-offset: 2px;
 }
 
 /* Too narrow for the full labels: use the short ones instead of wrapping. */

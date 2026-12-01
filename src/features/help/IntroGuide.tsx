@@ -11,7 +11,7 @@ import './Help.css'
 /** The three first-visit cards. The text is the exact copy. */
 export const INTRO_CARDS: readonly { text: string; art: () => ReactNode }[] = [
   {
-    text: 'Every task and every person you care about is a candy in your jar.',
+    text: 'Every client, friend and task is a candy in your jar.',
     art: () => <MonsterShape kind="pumpkin" decayStage="Fresh" size={72} />,
   },
   {
@@ -98,7 +98,13 @@ function IntroBody({ onClose, headingId }: { onClose: () => void; headingId: str
               </button>
             </>
           ) : (
-            <button type="button" className="add-task-form__btn" onClick={() => (last ? onClose() : setStep(step + 1))}>
+            // First focus on open, so Enter moves forward (Skip is one Tab away).
+            <button
+              type="button"
+              className="add-task-form__btn"
+              data-autofocus=""
+              onClick={() => (last ? onClose() : setStep(step + 1))}
+            >
               {last ? 'Got it' : 'Next'}
             </button>
           )}

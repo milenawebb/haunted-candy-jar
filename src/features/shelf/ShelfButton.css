@@ -18,11 +18,6 @@
   cursor: pointer;
 }
 
-.shelf-button:focus-visible {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 2px;
-}
-
 @media (max-width: 767px) {
   .shelf-button {
     top: calc(var(--header-top) + 2 * (var(--header-btn-size) + var(--header-btn-gap)));

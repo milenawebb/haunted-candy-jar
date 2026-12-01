@@ -75,11 +75,6 @@ a.context-menu__btn {
   background: var(--color-glass);
 }
 
-.context-menu__btn:focus-visible {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 3px;
-}
-
 /* Complete is the one filled, glossy candy button. */
 .context-menu__btn--primary {
   color: var(--color-bg-deep);

@@ -32,11 +32,6 @@ button.desk-more-chip:hover {
   border-style: solid;
 }
 
-button.desk-more-chip:focus-visible {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 3px;
-}
-
 .desk-more-chip__count {
   font-size: max(14px, 1rem);
   font-weight: 800;

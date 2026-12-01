@@ -67,7 +67,8 @@
   }
 }
 
-.candy-item:focus-visible .candy-item__focus-ring {
+/* Keyboard only, like the app-wide ring (styles/focus.css). */
+html[data-input='keyboard'] .candy-item:focus-visible .candy-item__focus-ring {
   opacity: 1;
 }
 

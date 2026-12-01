@@ -21,11 +21,6 @@
   border-color: var(--color-candle);
   box-shadow: 0 4px 14px rgba(13, 5, 20, 0.7), 0 0 14px rgba(255, 170, 68, 0.45);
 }
-.mobile-menu__button:focus-visible,
-.mobile-menu__item:focus-visible {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 2px;
-}
 .mobile-menu__sheet {
   position: fixed;
   top: calc(var(--header-top) + var(--header-btn-size) + var(--header-btn-gap));

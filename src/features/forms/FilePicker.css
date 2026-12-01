@@ -28,9 +28,9 @@
 }
 
 /* Keyboard focus lands on the hidden input, so the button shows the ring. */
-.file-picker__input:focus-visible + .file-picker__button {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 3px;
+html[data-input='keyboard'] .file-picker__input:focus-visible + .file-picker__button {
+  outline: 2px solid var(--color-candle);
+  outline-offset: 2px;
 }
 
 .file-picker__name {

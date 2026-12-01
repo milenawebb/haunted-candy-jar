@@ -11,8 +11,8 @@
   filter: drop-shadow(0 0 6px rgba(255, 170, 68, 0.85));
 }
 
-.celebration-candy:focus-visible .celebration-candy__bob {
-  filter: drop-shadow(0 0 3px var(--color-moon)) drop-shadow(0 0 1px var(--color-moon));
+html[data-input='keyboard'] .celebration-candy:focus-visible .celebration-candy__bob {
+  filter: drop-shadow(0 0 3px var(--color-candle)) drop-shadow(0 0 1px var(--color-candle));
 }
 
 /* A gentle bob, so the gift reads as special at a glance. */

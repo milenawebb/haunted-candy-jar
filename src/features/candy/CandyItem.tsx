@@ -403,7 +403,7 @@ export function CandyItem({
         {!completing && (
           <g className="candy-item__focus-ring" data-testid="candy-focus-ring" aria-hidden="true" pointerEvents="none" fill="none">
             <circle r={size * 0.6} stroke="#12061c" strokeWidth="5" />
-            <circle r={size * 0.6} stroke="#fff8ee" strokeWidth="2.5" strokeDasharray="6 4" />
+            <circle r={size * 0.6} stroke="#ffaa44" strokeWidth="2.5" strokeDasharray="6 4" />
           </g>
         )}
         {bubble && ownBadge && !completing && (

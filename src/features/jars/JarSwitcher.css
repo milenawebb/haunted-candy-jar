@@ -50,11 +50,6 @@
   background: rgba(60, 40, 110, 0.85);
 }
 
-.jar-switcher__tab:focus-visible {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 2px;
-}
-
 /* The shown jar: filled candle glow and a thicker underline, so it is not color alone. */
 .jar-switcher__tab[aria-pressed='true'] {
   color: var(--color-bg-deep);
@@ -110,12 +105,6 @@
 
 .jar-dropdown__caret {
   flex: 0 0 auto;
-}
-
-.jar-dropdown__pill:focus-visible,
-.jar-dropdown__option:focus-visible {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 2px;
 }
 
 .jar-dropdown__list {

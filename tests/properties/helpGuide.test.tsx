@@ -118,6 +118,33 @@ describe('intro guide', () => {
     expect(window.localStorage.getItem(KEY)).toBe('true')
   })
 
+  it('slide 1 has the client, friend and task copy', () => {
+    render(<App />)
+    expect(within(intro()!).getByText('Every client, friend and task is a candy in your jar.')).toBeInTheDocument()
+  })
+
+  for (const mobile of [false, true]) {
+    it(`opens with focus on Next, so Enter moves forward (${mobile ? 'mobile sheet' : 'desktop modal'})`, async () => {
+      mockMedia(mobile)
+      const user = userEvent.setup()
+      render(<App />)
+      const dialog = intro()!
+      expect(within(dialog).getByRole('button', { name: 'Next' })).toHaveFocus()
+      await user.keyboard('{Enter}')
+      expect(within(dialog).getByText(`2 of ${FIRST_VISIT.length}`)).toBeInTheDocument()
+    })
+  }
+
+  it('Tab from Next still reaches Skip, and Enter on Skip closes', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const dialog = intro()!
+    await user.tab()
+    expect(within(dialog).getByRole('button', { name: 'Skip' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(intro()).not.toBeInTheDocument()
+  })
+
   it('Escape closes and sets the key', async () => {
     const user = userEvent.setup()
     render(<App />)

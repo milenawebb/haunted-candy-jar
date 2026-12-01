@@ -57,11 +57,6 @@
   display: none;
 }
 
-.jar-search__input:focus-visible {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 2px;
-}
-
 .jar-search__clear {
   position: absolute;
   right: 0;
@@ -77,8 +72,8 @@
   cursor: pointer;
 }
 
+/* Sits inside the search field: the ring goes inward so it stays visible. */
 .jar-search__clear:focus-visible {
-  outline: 3px solid var(--color-moon);
   outline-offset: -3px;
 }
 
@@ -104,11 +99,6 @@
   border-radius: 50%;
   box-shadow: 0 4px 14px rgba(13, 5, 20, 0.7), 0 0 14px rgba(150, 100, 220, 0.35);
   cursor: pointer;
-}
-
-.jar-search__toggle:focus-visible {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 2px;
 }
 
 /* Mobile, open: across the top, over the title, clear of the header buttons. */

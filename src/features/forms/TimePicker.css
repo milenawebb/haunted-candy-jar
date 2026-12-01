@@ -36,7 +36,7 @@
 }
 /* Active option also gets an outline so focus is not color only. */
 .time-picker__option--active {
-  outline: 2px solid var(--color-moon);
+  outline: 2px solid var(--color-candle);
   outline-offset: -2px;
 }
 .time-picker__option--selected {

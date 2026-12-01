@@ -66,10 +66,6 @@
   font: inherit;
   cursor: pointer;
 }
-.history__btn:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
 .history__confirm {
   display: flex;
   flex-direction: column;

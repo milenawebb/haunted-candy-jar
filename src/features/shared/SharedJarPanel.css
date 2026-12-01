@@ -145,7 +145,4 @@
   content: '✓';
   margin-left: auto;
 }
-.shared-identity__color:focus-visible {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 2px;
-}
+

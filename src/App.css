@@ -75,7 +75,3 @@
   box-shadow: 0 4px 16px rgba(13, 5, 20, 0.7), 0 0 14px rgba(255, 170, 68, 0.4);
   cursor: pointer;
 }
-.add-candy-fab:focus-visible {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 2px;
-}

@@ -33,11 +33,6 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
-.monster-picker__button:focus-visible {
-  outline: 2px dashed var(--color-moon, #b8d4ff);
-  outline-offset: 2px;
-}
-
 .monster-picker__button[data-selected='true'] {
   border-style: solid;
   border-color: var(--color-candle, #ffaa44);

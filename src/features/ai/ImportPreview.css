@@ -43,12 +43,8 @@
   text-decoration: underline;
   background: transparent;
   border: 0;
+  border-radius: 8px;
   cursor: pointer;
-}
-
-.import-preview__link:focus-visible {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 2px;
 }
 
 .column-mapping {

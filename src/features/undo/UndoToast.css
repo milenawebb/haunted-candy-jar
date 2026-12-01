@@ -83,12 +83,6 @@
   border-radius: 50%;
 }
 
-.undo-toast__undo:focus-visible,
-.undo-toast__dismiss:focus-visible {
-  outline: 3px solid var(--color-moon);
-  outline-offset: 2px;
-}
-
 /* Keep clear of the bottom-right "Add a candy" button on narrow screens. */
 @media (max-width: 600px) {
   .undo-toast-region {
