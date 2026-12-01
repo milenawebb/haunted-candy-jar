@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { migrateV1 } from '../src/utils/migrate';
+import { dayKey } from '../src/features/stats/streak';
 import {
   DATA_KEY,
   READ_ONLY_WARNING,
@@ -143,7 +144,10 @@ describe('persistence.loadAll', () => {
     const res = loadAll();
     const empty = migrateV1([]);
     // The four default jars, then the sample shared jar "Family chores" (Req 8.2 of shared jars).
-    expect({ ...res.data, candies: [], jars: res.data.jars.slice(0, 4) }).toEqual(empty);
+    expect({ ...res.data, candies: [], jars: res.data.jars.slice(0, 4), stats: empty.stats }).toEqual(empty);
+    // A current sample streak: 6 days (best 14), last reach-out yesterday, so today is not Cleared yet.
+    expect(res.data.stats).toMatchObject({ streak: 6, bestStreak: 14 });
+    expect(res.data.stats.lastContactDay).not.toBe(dayKey(Date.now()));
     expect(res.data.candies.length).toBeGreaterThan(0);
     expect(res.data.candies.every((c) => c.isSample)).toBe(true);
     expect(res.data.jars).toHaveLength(5);

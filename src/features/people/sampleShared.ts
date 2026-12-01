@@ -12,7 +12,7 @@ import type { Candy, PersonCandy, TaskCandy } from '../candy/candyTypes'
 import type { Jar } from '../jars/jarTypes'
 import type { MemberRef } from '../../utils/memberSchema'
 import type { MonsterKind } from '../tasks/taskTypes'
-import { SAMPLE_ID_PREFIX } from './sampleCandies'
+import { SAMPLE_ID_PREFIX, roundToHalfHour } from './sampleCandies'
 
 const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
@@ -55,6 +55,10 @@ const CHORES: readonly ChoreSpec[] = [
   { title: 'Water the moon flowers', monster: 'pumpkin', due: 4 * DAY, addedBy: pearl, assignedTo: mina },
   { title: 'Fold the capes', monster: 'mummy', due: 5 * DAY, addedBy: mina },
   { title: 'Bake bat cookies', monster: 'skeleton', due: 2 * DAY, addedBy: pearl, assignedTo: pearl },
+  { title: 'Sweep the attic', monster: 'spider', due: 6 * DAY, addedBy: otis, assignedTo: mina },
+  { title: 'Carve the porch pumpkins', monster: 'pumpkin', due: 3 * DAY, addedBy: mina, assignedTo: otis },
+  { title: 'Polish the crystal ball', monster: 'frankenstein', due: null, addedBy: pearl },
+  { title: 'Restock candle wax', monster: 'vampire', due: 4 * DAY + 12 * HOUR, addedBy: otis, assignedTo: pearl },
 ]
 
 export function sampleSharedCandies(now: number): Candy[] {
@@ -62,7 +66,7 @@ export function sampleSharedCandies(now: number): Candy[] {
     kind: 'task',
     id: `${SAMPLE_ID_PREFIX}shared-task-${i + 1}`,
     title: c.title,
-    dueDate: c.due === null ? null : now + c.due,
+    dueDate: c.due === null ? null : roundToHalfHour(now + c.due),
     monster: c.monster,
     isSample: true,
     createdAt: now - (i + 1) * HOUR,

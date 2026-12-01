@@ -19,7 +19,8 @@
  * above), so `lastContactAt = now - r * period` picks the stage exactly.
  */
 import type { Candy, PersonCandy, TaskCandy } from '../candy/candyTypes';
-import { DEFAULT_JAR_IDS } from '../jars/jarTypes';
+import { DEFAULT_JAR_IDS, type Stats } from '../jars/jarTypes';
+import { previousDayKey } from '../stats/streak';
 import type { MonsterKind } from '../tasks/taskTypes';
 import type { ContactEntry, ContactType } from './personTypes';
 
@@ -212,6 +213,19 @@ const TASKS: readonly TaskSpec[] = [
 /** Sample ids are stable, so tests and the intro can point at them. */
 export const SAMPLE_ID_PREFIX = 'sample-';
 
+const HALF_HOUR = 30 * 60 * 1000;
+/** Sample due times sit on the half hour ("Due 4:30 PM"), like times people actually pick. */
+export const roundToHalfHour = (ms: number): number => Math.round(ms / HALF_HOUR) * HALF_HOUR;
+
+/**
+ * The sample's stats: a 6 day streak (best 14) whose last reach-out was yesterday, so the
+ * streak is current but today is not "Cleared" yet (4 people are waiting on the desk).
+ * "Start my own jar" resets the stats with the samples.
+ */
+export function sampleStats(now: number): Stats {
+  return { streak: 6, bestStreak: 14, lastContactDay: previousDayKey(now) };
+}
+
 export function sampleCandies(now: number): Candy[] {
   const today = new Date(now);
   const persons: PersonCandy[] = PEOPLE.map((p, i) => {
@@ -262,7 +276,7 @@ export function sampleCandies(now: number): Candy[] {
     kind: 'task',
     id: `${SAMPLE_ID_PREFIX}task-${i + 1}`,
     title: t.title,
-    dueDate: t.due === null ? null : now + t.due,
+    dueDate: t.due === null ? null : roundToHalfHour(now + t.due),
     monster: t.monster,
     isSample: true,
     createdAt: now - t.age,

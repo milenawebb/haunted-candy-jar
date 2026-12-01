@@ -12,7 +12,7 @@ import {
 } from '../people/personTypes';
 import { isValidDeskCap, startOfNextLocalDay } from '../desk/selectDesk';
 import { recordContact } from '../stats/streak';
-import { ALL_JARS_ID, DEFAULT_JAR_IDS, type DataV2, type Jar, type Settings, type Stats } from '../jars/jarTypes';
+import { ALL_JARS_ID, DEFAULT_JAR_IDS, DEFAULT_STATS, type DataV2, type Jar, type Settings, type Stats } from '../jars/jarTypes';
 import type { MemberRef } from '../../utils/memberSchema';
 import type { SharedCandy } from '../../../worker/shared/protocol';
 import { createTask } from './createTask';
@@ -775,7 +775,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       const next: AppState = {
         ...state,
         tasks,
-        extra: { ...state.extra, jars: jars.length > 0 ? jars : state.extra.jars, persons, taskJarIds },
+        // The sample streak goes with the samples, so the user's own jar starts at 0.
+        extra: { ...state.extra, jars: jars.length > 0 ? jars : state.extra.jars, persons, taskJarIds, stats: { ...DEFAULT_STATS } },
         selectedTaskId:
           state.selectedTaskId && ids.has(state.selectedTaskId)
             ? state.selectedTaskId

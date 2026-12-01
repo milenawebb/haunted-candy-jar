@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import type { FocusSession, Task } from '../features/tasks/taskTypes';
 import type { DataV2 } from '../features/jars/jarTypes';
-import { sampleCandies } from '../features/people/sampleCandies';
+import { sampleCandies, sampleStats } from '../features/people/sampleCandies';
 import { sampleSharedCandies, sampleSharedJar } from '../features/people/sampleShared';
 import { migrateV1, parseStored } from './migrate';
 import { validateTaskList } from './taskSchema';
@@ -135,6 +135,8 @@ export function loadAll(): LoadResult {
       // The sample shared jar sits after the four default jars and never contacts the server (Req 8.2).
       jars: [...base.jars, sampleSharedJar(base.jars.length)],
       candies: [...sampleCandies(now), ...sampleSharedCandies(now)],
+      // A current sample streak, so the stats line has something to show (reset by "Start my own jar").
+      stats: sampleStats(now),
     },
     canSave: true,
     warning: null,

@@ -55,6 +55,12 @@ describe('sampleSharedCandies', () => {
     )
   })
 
+  it('has enough chores that the jar does not look empty (9 chores and Grandma)', () => {
+    const candies = sampleSharedCandies(Date.now())
+    expect(candies).toHaveLength(10)
+    expect(new Set(candies.map((c) => c.id)).size).toBe(10)
+  })
+
   it('has a jar marked as a sample, with a room id no real room can have', () => {
     const jar = sampleSharedJar(4)
     expect(jar.name).toBe('Family chores')

@@ -9,7 +9,9 @@ import { selectDesk } from '../../src/features/desk/selectDesk'
 import { recomputeLast } from '../../src/features/people/personHistory'
 import { DEFAULT_JAR_IDS } from '../../src/features/jars/jarTypes'
 import { SAMPLES_CLEARED } from '../../src/features/people/StartOwnJar'
-import { sampleCandies } from '../../src/features/people/sampleCandies'
+import { sampleCandies, sampleStats } from '../../src/features/people/sampleCandies'
+import { sampleSharedCandies } from '../../src/features/people/sampleShared'
+import { clearedToday, currentStreak, recordContact } from '../../src/features/stats/streak'
 import type { PersonCandy } from '../../src/features/people/personTypes'
 import { appReducer, initialAppState } from '../../src/features/tasks/taskReducer'
 import { splitData } from '../../src/features/tasks/stateData'
@@ -42,6 +44,52 @@ describe('sampleCandies', () => {
       }),
       { numRuns: 100 },
     )
+  })
+})
+
+describe('sample polish', () => {
+  const HALF_HOUR = 30 * 60 * 1000
+  it('every sample due time is on the half hour, and every stage still shows', () => {
+    fc.assert(
+      fc.property(fc.date({ min: new Date(2020, 0, 1), max: new Date(2040, 11, 31), noInvalidDate: true }), (d) => {
+        const now = d.getTime()
+        const candies = [...sampleCandies(now), ...sampleSharedCandies(now)]
+        for (const c of candies) if (c.kind === 'task' && c.dueDate !== null) expect(c.dueDate % HALF_HOUR).toBe(0)
+        const tasks = sampleCandies(now).filter((c) => c.kind === 'task')
+        expect(new Set(tasks.map((t) => stageOf(t, now)))).toEqual(new Set(DECAY_STAGE_ORDER))
+      }),
+      { numRuns: 100 },
+    )
+  })
+
+  it('the sample streak is current (6 days, best 14) and today is not cleared yet', () => {
+    fc.assert(
+      fc.property(fc.date({ min: new Date(2020, 0, 1), max: new Date(2040, 11, 31), noInvalidDate: true }), (d) => {
+        const now = d.getTime()
+        const s = sampleStats(now)
+        expect(currentStreak(s, now, 1)).toBe(6)
+        expect(s.bestStreak).toBe(14)
+        expect(clearedToday(s, now)).toBe(false)
+        // Reaching out today makes it 7.
+        expect(recordContact(s, now).streak).toBe(7)
+      }),
+      { numRuns: 100 },
+    )
+  })
+
+  it('"Start my own jar" resets the sample streak', () => {
+    const now = Date.now()
+    const start = { ...initialAppState, ...splitData({ ...migrateV1([]), candies: sampleCandies(now), stats: sampleStats(now) }) }
+    const next = appReducer(start, { type: 'CLEAR_SAMPLES' })
+    expect(next.extra.stats).toEqual({ streak: 0, bestStreak: 0, lastContactDay: null })
+  })
+
+  it('a first visit shows the sample streak in the stats line', () => {
+    window.localStorage.clear()
+    window.localStorage.setItem('hcj_seen_intro', 'true')
+    render(<App />)
+    expect(screen.getByTestId('stats-line')).toHaveTextContent('Streak 6 days, best 14')
+    expect(screen.getByTestId('stats-line')).not.toHaveTextContent('Cleared')
   })
 })
 
