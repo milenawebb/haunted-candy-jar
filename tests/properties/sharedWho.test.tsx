@@ -172,6 +172,26 @@ describe('shared jar candies', () => {
   })
 })
 
+describe('For picker names', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(false)
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  it('adds the color name only to tell apart two members with the same first name', () => {
+    seed([chore('t0', 'Existing', { addedBy: mia })])
+    const mia2 = { id: 'm-mia2', name: 'mia', color: 'berry' as const }
+    const shared = JSON.parse(window.localStorage.getItem(SHARED_KEY)!)
+    shared.jars[JAR].members = [mia, leo, mia2]
+    window.localStorage.setItem(SHARED_KEY, JSON.stringify(shared))
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add a candy' }))
+    const select = within(screen.getByRole('dialog', { name: 'Add a candy' })).getByLabelText('For') as HTMLSelectElement
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['Nobody', 'Mia (Grape)', 'Leo', 'mia (Berry)'])
+  })
+})
+
 describe('For picker', () => {
   beforeEach(() => {
     window.localStorage.clear()
@@ -185,7 +205,9 @@ describe('For picker', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add a candy' }))
     const form = within(screen.getByRole('dialog', { name: 'Add a candy' }))
     const select = form.getByLabelText('For') as HTMLSelectElement
-    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['Nobody', 'Mia (Grape)', 'Leo (Slime)'])
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['Nobody', 'Mia', 'Leo'])
+    // Drawn like the other pickers: no browser arrow, the app caret on a wrapper.
+    expect(select.parentElement).toHaveClass('add-task-form__select-wrap')
     expect(select.value).toBe('')
     fireEvent.change(form.getByLabelText(/Title|Name/i, { selector: 'input' }), { target: { value: 'Mop' } })
     fireEvent.change(select, { target: { value: leo.id } })

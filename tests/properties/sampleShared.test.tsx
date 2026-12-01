@@ -145,7 +145,7 @@ describe('the first visit', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add a candy' }))
     const form = within(screen.getByRole('dialog', { name: 'Add a candy' }))
     const select = form.getByLabelText('For') as HTMLSelectElement
-    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['Nobody', 'Mina (Grape)', 'Otis (Slime)', 'Pearl (Candle)'])
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['Nobody', 'Mina', 'Otis', 'Pearl'])
     fireEvent.click(form.getByRole('button', { name: 'Cancel' }))
     fireEvent.click(group().getByRole('button', { name: 'Jar options' }))
     const panel = within(screen.getByRole('dialog', { name: 'Family chores' }))

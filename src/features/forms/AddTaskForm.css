@@ -115,6 +115,29 @@
 .add-task-form__select {
   min-width: 44px;
 }
+/* A select drawn like the date and time pickers: no browser arrow, the same small caret on the right.
+   The caret is a pseudo-element of the wrapper, so taps still go to the select. */
+.add-task-form__select-wrap {
+  position: relative;
+  display: flex;
+}
+.add-task-form__select-wrap .add-task-form__select {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: calc(var(--space-3) + 1.25em);
+  cursor: pointer;
+}
+.add-task-form__select-wrap::after {
+  content: '\25BE';
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  color: var(--color-bandage-ink);
+  pointer-events: none;
+}
 .add-task-form__row {
   display: flex;
   gap: var(--space-2);
