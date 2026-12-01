@@ -23,6 +23,7 @@ import { DeskMoreChip } from '../desk/DeskMoreChip';
 import { diffZoneEvents, type ZoneSnapshot } from './lidQueue';
 import { isLiveCandy } from './pileCandy';
 import { CandleTimer } from '../focus/CandleTimer';
+import { BadgeLayer, createDragStore, hasBadge } from './badgeLayer';
 import { FOCUS_SIZE_FACTOR, FOCUS_SPOT } from '../focus/focusSpot';
 import './JarPile.css';
 
@@ -211,6 +212,7 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
   const lid = useLidSequence({ tasks: visibleCandies, snapshot, generation, onLidOpen, onLidClose });
 
   const selectedId = state.selectedTaskId;
+  const [dragStore] = useState(createDragStore);
 
   // Track which candies are new since first render. Ids are pruned when a task
   // goes away, so an undone delete drops in again.
@@ -358,6 +360,13 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
     };
   }, []);
 
+  // Letter badges of resting candies go in the badge layer above every candy. A candy that is
+  // moving (drop, hop, fade in), lifted (selected) or on the focus spot keeps its own badge.
+  const layered = new Set(
+    entries
+      .filter((e) => hasBadge(e) && e.task.id !== selectedId && e.task.id !== spotId && !dropping.current.has(e.task.id))
+      .map((e) => e.task.id),
+  );
   const renderEntry = (entry: PileEntry) => {
     const id = entry.task.id;
     const isDropping = dropping.current.has(id);
@@ -418,6 +427,8 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
             size={DEFAULT_CANDY_SIZE * entry.sizeFactor}
             desk={entry.zone === 'desk' ? { compact } : undefined}
             sparkleOnMount={Date.now() - (contactStamp.current.get(id) ?? -Infinity) < SPARKLE_HANDOFF_MS}
+            ownBadge={!layered.has(id)}
+            onDragPos={entry.zone === 'desk' ? (pos) => dragStore.set(id, pos) : undefined}
           />
         </g>
       </g>
@@ -470,6 +481,7 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
             ) : null,
           )}
           {desk.map(renderEntry)}
+          <BadgeLayer entries={desk.filter((e) => layered.has(e.task.id))} candySize={DEFAULT_CANDY_SIZE} store={dragStore} />
           {selected && renderEntry(selected)}
           {session && liveFocusId && (
             <>
@@ -492,6 +504,7 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
       }
     >
       {inJar.map(renderEntry)}
+      <BadgeLayer entries={inJar.filter((e) => layered.has(e.task.id))} candySize={DEFAULT_CANDY_SIZE} store={dragStore} />
     </JarScene>
   );
 }

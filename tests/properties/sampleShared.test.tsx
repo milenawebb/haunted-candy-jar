@@ -1,6 +1,7 @@
 import fc from 'fast-check'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { badgeOf } from './badgeHelpers'
 import App from '../../src/App'
 import type { Candy } from '../../src/features/candy/candyTypes'
 import { stageOf } from '../../src/features/candy/stageOf'
@@ -125,7 +126,7 @@ describe('the first visit', () => {
     expect(within(tab).getByTestId('shared-mark')).toBeInTheDocument()
     fireEvent.click(tab)
     const dishes = await screen.findByRole('button', { name: /^Take out the cobweb bins, .*added by Mina, for Otis$/ })
-    expect(within(dishes as unknown as HTMLElement).getByTestId('candy-bubble')).toHaveAttribute('data-initial', 'O')
+    expect(badgeOf(dishes)).toHaveAttribute('data-initial', 'O')
     fireEvent.click(dishes)
     const menu = within(screen.getByTestId('context-menu'))
     expect(menu.getByText('Added by Mina')).toBeInTheDocument()

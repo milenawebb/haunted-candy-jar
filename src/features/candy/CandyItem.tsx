@@ -81,6 +81,13 @@ export interface CandyItemProps {
   sparkleOnMount?: boolean;
   /** Called once after the completion ghost has finished and the candy is unmounted. */
   onDone?: () => void;
+  /**
+   * False when JarPile draws this candy's letter badge in its badge layer (above every candy).
+   * Defaults to true: the candy draws its own badge.
+   */
+  ownBadge?: boolean;
+  /** Reports the drag position of a desk candy (null when the drag ends), for the badge layer. */
+  onDragPos?: (pos: { x: number; y: number } | null) => void;
 }
 
 type Phase = 'idle' | 'completing' | 'gone';
@@ -130,6 +137,8 @@ export function CandyItem({
   desk,
   sparkleOnMount = false,
   onDone,
+  ownBadge = true,
+  onDragPos,
 }: CandyItemProps) {
   const { state, dispatch } = useTaskStore();
   const logicalNow = useHauntClock();
@@ -232,6 +241,7 @@ export function CandyItem({
     const next = clampToDeskBand({ x: x + dx / scale, y: y + dy / scale }, desk.compact);
     lastDrag.current = next;
     setDragPos(next);
+    onDragPos?.(next);
   };
   const finishDrag = (save: boolean) => {
     press.current = null;
@@ -241,6 +251,7 @@ export function CandyItem({
     const drop = lastDrag.current;
     lastDrag.current = null;
     setDragPos(null);
+    onDragPos?.(null);
     if (save && drop) dispatch({ type: 'SET_DESK_POS', taskId: task.id, pos: drop });
   };
   const onPointerUp = (e: PointerEvent<SVGGElement>) => {
@@ -392,7 +403,7 @@ export function CandyItem({
             <circle r={size * 0.6} stroke="#fff8ee" strokeWidth="2.5" strokeDasharray="6 4" />
           </g>
         )}
-        {bubble && !completing && (
+        {bubble && ownBadge && !completing && (
           <BubbleBadge member={bubble} cx={size * 0.3} cy={size * 0.3} size={size} minFont={12 / scale} />
         )}
         {sparkle && (

@@ -1,6 +1,7 @@
 import fc from 'fast-check'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { badgeOf } from './badgeHelpers'
 import App from '../../src/App'
 import type { TaskCandy } from '../../src/features/candy/candyTypes'
 import { DEFAULT_JARS, DEFAULT_SETTINGS, DEFAULT_STATS, type Jar } from '../../src/features/jars/jarTypes'
@@ -107,20 +108,45 @@ describe('shared jar candies', () => {
     seed([chore('t1', 'Trash', { addedBy: mia }), chore('t2', 'Dishes', { addedBy: mia, assignedTo: leo }), chore('t3', 'Plain')])
     render(<App />)
     const trash = screen.getByRole('button', { name: /^Trash, .*added by Mia$/ })
-    expect(within(trash as unknown as HTMLElement).getByTestId('candy-bubble')).toHaveAttribute('data-initial', 'M')
+    expect(badgeOf(trash)).toHaveAttribute('data-initial', 'M')
     const dishes = screen.getByRole('button', { name: /^Dishes, .*added by Mia, for Leo$/ })
     // For Leo wins over Added by Mia.
-    expect(within(dishes as unknown as HTMLElement).getByTestId('candy-bubble')).toHaveAttribute('data-initial', 'L')
+    expect(badgeOf(dishes)).toHaveAttribute('data-initial', 'L')
     // Requirement 3.1: a candy that was in the jar without a stamp is stamped as added by this device's member.
     const plain = await screen.findByRole('button', { name: /^Plain, .*added by Mia$/ })
-    expect(within(plain as unknown as HTMLElement).getByTestId('candy-bubble')).toHaveAttribute('data-initial', 'M')
+    await waitFor(() => expect(badgeOf(plain)).toHaveAttribute('data-initial', 'M'))
   })
 
   it('shows a Bubble on a person too', () => {
     seed([nana])
     render(<App />)
     const el = screen.getByRole('button', { name: /^Nana, Person, .*added by Leo$/ }) as unknown as HTMLElement
-    expect(within(el).getByTestId('candy-bubble')).toHaveAttribute('data-initial', 'L')
+    expect(badgeOf(el)).toHaveAttribute('data-initial', 'L')
+  })
+
+  it('draws every resting badge after every candy, so no candy covers a badge', () => {
+    seed(Array.from({ length: 12 }, (_, i) => chore(`t${i}`, `Chore ${i}`, { addedBy: i % 2 ? mia : leo })))
+    render(<App />)
+    const jar = screen.getByTestId('jar-candies')
+    const all = Array.from(jar.querySelectorAll('[data-testid="candy-item"], [data-badge-for]'))
+    const lastCandy = Math.max(...all.map((e, i) => (e.matches('[data-testid="candy-item"]') ? i : -1)))
+    const badges = all.filter((e) => e.matches('[data-badge-for]'))
+    expect(badges).toHaveLength(12)
+    for (const b of badges) expect(all.indexOf(b)).toBeGreaterThan(lastCandy)
+    // No resting candy draws a second badge of its own.
+    for (const c of jar.querySelectorAll('[data-testid="candy-item"]')) expect(c.querySelector('[data-testid="candy-bubble"]')).toBeNull()
+  })
+
+  it('a selected (lifted) candy carries its own badge, and gets it back in the layer when put down', () => {
+    seed([chore('t1', 'Trash', { addedBy: mia }), chore('t2', 'Dishes', { addedBy: leo })])
+    render(<App />)
+    const trash = () => screen.getByRole('button', { name: /^Trash, / })
+    fireEvent.click(trash())
+    expect(trash().querySelector('[data-testid="candy-bubble"]')).toHaveAttribute('data-initial', 'M')
+    expect(document.querySelector('[data-badge-for="t1"]')).toBeNull()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(trash().querySelector('[data-testid="candy-bubble"]')).toBeNull()
+    expect(badgeOf(trash())).toHaveAttribute('data-initial', 'M')
   })
 
   it('Validates: Requirement 3.5 (the menu says who added it and who it is for)', () => {
