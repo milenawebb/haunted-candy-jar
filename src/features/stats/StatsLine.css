@@ -2,7 +2,7 @@
 .stats-line {
   position: fixed;
   /* Under the jar switcher (a 44 px row that starts just under the title). */
-  top: calc(var(--header-top) + 1.1 * clamp(1.375rem, 6.4vw, 4rem) + var(--space-1) + 44px + 6px);
+  top: calc(var(--header-top) + var(--title-h) + var(--tagline-h) + var(--space-1) + 44px + 6px);
   left: 0;
   right: 0;
   z-index: 2;

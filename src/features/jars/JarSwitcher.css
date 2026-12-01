@@ -11,7 +11,7 @@
   padding-inline: var(--header-reserve);
   pointer-events: none;
   /* The title is 1.1 line heights of its font size; the row starts just under it. */
-  --jar-switcher-offset: calc(1.1 * clamp(1.375rem, 6.4vw, 4rem) + var(--space-1));
+  --jar-switcher-offset: calc(var(--title-h) + var(--tagline-h) + var(--space-1));
 }
 
 .jar-switcher__row {

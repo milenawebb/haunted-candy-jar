@@ -13,6 +13,9 @@ describe('App', () => {
     render(<App />)
     expect(
       screen.getByRole('heading', { level: 1, name: 'Haunted Candy Jar' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('A CRM that haunts you'),
     ).toBeInTheDocument()
     expect(screen.getByText('Your jar is empty. Drop in a candy!')).toBeVisible()
   })

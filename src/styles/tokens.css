@@ -57,6 +57,10 @@
   --header-top: clamp(12px, 3vh, 32px);
   /* Desktop: Shelf and gear sit left of "?" (three buttons wide), title stays 8px clear. */
   --header-reserve: calc(var(--header-edge) + 3 * var(--header-btn-size) + 3 * var(--header-btn-gap));
+  /* The logo line (1.1 line heights of its font size) and the tagline under it (desktop).
+     The jar switcher and the stats line start below both. */
+  --title-h: calc(1.1 * clamp(1.375rem, 6.4vw, 4rem));
+  --tagline-h: 20px;
 }
 @media (max-width: 767px) {
   :root {

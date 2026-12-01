@@ -40,6 +40,8 @@ import type { PersonCandy } from './features/people/personTypes'
 import type { Task } from './features/tasks/taskTypes'
 import { loadSeenIntro, saveSeenIntro } from './utils/persistence'
 import './App.css'
+/** Shown under the logo. The page title, meta description and manifest say the same. */
+export const TAGLINE = 'A CRM that haunts you'
 /** Dev demo mode (?demo=): no intro, and the intro key is never written. */
 const isDemoMode = () => import.meta.env.DEV && new URLSearchParams(window.location.search).has('demo')
 /** Keeps the app icon badge equal to the desk count, on a change and when the tab returns. */
@@ -135,6 +137,7 @@ function App() {
           <LogItPrompt record={linkRecord} onClear={clearLinkRecord} />
           <StartOwnJar />
           <h1 className="app-title">Haunted Candy Jar</h1>
+          <p className="app-tagline">{TAGLINE}</p>
           <StatsLine />
           <BadgeSync />
           <JarSearch />

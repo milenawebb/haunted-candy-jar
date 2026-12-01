@@ -51,6 +51,14 @@ describe('deploy config', () => {
     expect(pages).toMatch(/\[\[durable_objects\.bindings\]\]\s*\nname = "ROOMS"\s*\nclass_name = "JarRoom"\s*\nscript_name = "haunted-candy-jar-rooms"/)
   })
 
+  it('the page title, meta description and manifest all carry the tagline', () => {
+    const html = read('index.html')
+    expect(html).toContain('<title>Haunted Candy Jar: a CRM that haunts you</title>')
+    expect(html).toMatch(/<meta name="description" content="A CRM that haunts you\.[^"]*" \/>/)
+    expect(read('vite.config.ts')).toMatch(/description: 'A CRM that haunts you\.[^']*'/)
+    expect(read('src/App.tsx')).toContain("TAGLINE = 'A CRM that haunts you'")
+  })
+
   it('wrangler.toml binds AI and the RATE KV and holds no secret', () => {
     const toml = read('wrangler.toml')
     expect(toml).toMatch(/\[ai\]\s*\nbinding = "AI"/)

@@ -30,7 +30,7 @@ export default defineConfig({
             manifest: {
               name: 'Haunted Candy Jar',
               short_name: 'Candy Jar',
-              description: 'A spooky to-do jar where tasks are candies.',
+              description: 'A CRM that haunts you. People and tasks are candies in a haunted jar that turn spooky when you forget them.',
               display: 'standalone',
               start_url: '/',
               scope: '/',

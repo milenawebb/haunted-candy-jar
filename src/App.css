@@ -20,10 +20,40 @@
   pointer-events: none;
 }
 
-/* Mobile: the title is vertically centred on the 44px top bar (search left, menu right). */
+/* The tagline, right under the logo, in the muted text color of the stats line. */
+.app-tagline {
+  position: fixed;
+  top: calc(var(--header-top) + var(--title-h));
+  left: 0;
+  right: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  margin: 0;
+  padding-inline: var(--header-reserve);
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: var(--tagline-h);
+  letter-spacing: 0.04em;
+  color: var(--color-moon);
+  opacity: 0.85;
+  text-shadow: 0 1px 4px rgba(13, 5, 20, 0.95);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+/* Mobile: title and tagline share the 44px top bar (search left, menu right), so the jar pill below
+   keeps its place. The title takes 30px, the tagline the 14px under it. */
 @media (max-width: 767px) {
   .app-title {
-    line-height: var(--header-btn-size);
+    line-height: 30px;
+  }
+  .app-tagline {
+    top: calc(var(--header-top) + 30px);
+    font-size: 0.6875rem;
+    line-height: 14px;
+    letter-spacing: 0.02em;
   }
 }
 
