@@ -105,7 +105,3 @@ a.add-task-form__btn {
   accent-color: var(--color-candle);
 }
 
-.draft-sheet__batch-label {
-  font-size: 0.8125rem;
-  opacity: 0.9;
-}

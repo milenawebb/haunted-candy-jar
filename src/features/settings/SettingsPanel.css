@@ -1,4 +1,4 @@
-/* Beside the "?" button on desktop; stacked under it on narrow screens so the title stays clear. */
+/* Beside the "?" button. Desktop only: on mobile (767px and narrower) the header menu holds Settings. */
 .settings-button {
   position: fixed;
   top: var(--header-top);
@@ -16,13 +16,6 @@
   border-radius: 50%;
   box-shadow: 0 4px 14px rgba(13, 5, 20, 0.7), 0 0 14px rgba(150, 100, 220, 0.35);
   cursor: pointer;
-}
-
-@media (max-width: 767px) {
-  .settings-button {
-    top: calc(var(--header-top) + var(--header-btn-size) + var(--header-btn-gap));
-    right: var(--header-edge);
-  }
 }
 
 .settings-panel__section {

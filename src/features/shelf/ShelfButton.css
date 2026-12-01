@@ -1,4 +1,4 @@
-/* Third header button: left of the gear on desktop, under it on narrow screens. */
+/* Third header button, left of the gear. Desktop only: on mobile the header menu holds the Shelf. */
 .shelf-button {
   position: fixed;
   top: var(--header-top);
@@ -16,11 +16,4 @@
   border-radius: 50%;
   box-shadow: 0 4px 14px rgba(13, 5, 20, 0.7), 0 0 14px rgba(150, 100, 220, 0.35);
   cursor: pointer;
-}
-
-@media (max-width: 767px) {
-  .shelf-button {
-    top: calc(var(--header-top) + 2 * (var(--header-btn-size) + var(--header-btn-gap)));
-    right: var(--header-edge);
-  }
 }
