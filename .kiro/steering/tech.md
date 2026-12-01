@@ -19,7 +19,7 @@
 
 All audio is synthesised in code using the browser's Web Audio API (`OscillatorNode`, `GainNode`, `BiquadFilterNode`, `StereoPannerNode`). No audio files (.mp3, .wav, .ogg, etc.) are loaded, bundled, or referenced. No third-party audio libraries are used.
 
-Sound is off by default. The user must enable it via the Sound Toggle.
+Sound is on by default; a saved off stays off; audio starts only after the first tap or key press.
 
 ## Visuals: code-generated only
 
