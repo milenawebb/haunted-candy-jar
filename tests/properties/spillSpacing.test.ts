@@ -90,32 +90,22 @@ describe('spill spacing', () => {
     });
   }
 
-  it('Validates: Requirement 13.2 (desktop: one unbroken row, right of the jar first, never an empty slot between candies)', () => {
-    const slots = deskSlotPositions(false)
-    const allX = slots.map((s) => s.x).sort((a, b) => a - b)
-    for (let n = 1; n <= slots.length; n++) {
-      // The first n slots are n neighbours in the row: no slot of the row is skipped between them.
-      const used = slots.slice(0, n).map((s) => s.x).sort((a, b) => a - b)
-      const start = allX.indexOf(used[0]!)
-      expect(used).toEqual(allX.slice(start, start + n))
-    }
-    // It starts right of the jar and stays mostly right while the right side has room.
-    expect(slots[0]!.x).toBeGreaterThanOrEqual(SPILL_RIGHT_MIN)
-    const rightCount = slots.filter((s) => s.x >= SPILL_RIGHT_MIN).length
-    expect(slots.slice(0, rightCount).every((s) => s.x >= SPILL_RIGHT_MIN)).toBe(true)
-  });
-  it('Validates: Requirement 13.2 (compact: right of the jar first, then the left, the gap in front of the jar last)', () => {
-    for (const compact of [true]) {
+  it('Validates: Requirement 13.2 (desktop and compact: one unbroken row, right of the jar first, never an empty slot between candies)', () => {
+    for (const compact of [false, true]) {
       const rightMin = compact ? SPILL_RIGHT_MIN_COMPACT : SPILL_RIGHT_MIN;
       const side = (x: number) => (x >= rightMin ? 'right' : x <= SPILL_LEFT_MAX ? 'left' : 'gap');
-      const kinds = deskSlotPositions(compact).map((s) => side(s.x));
-      // Every fourth candy goes left while the left has room, so 75 percent right.
-      expect(kinds.slice(0, 3)).toEqual(['right', 'right', 'right']);
-      expect(kinds[3]).toBe('left');
-      // The gap in front of the jar is used only after every right and left slot.
-      const firstGap = kinds.indexOf('gap');
-      expect(firstGap).toBeGreaterThan(-1);
-      expect(kinds.slice(firstGap).every((k) => k === 'gap')).toBe(true);
+      const slots = deskSlotPositions(compact);
+      const allX = slots.map((s) => s.x).sort((a, b) => a - b);
+      for (let n = 1; n <= slots.length; n++) {
+        // The first n slots are n neighbours in the row: no slot of the row is skipped between them.
+        const used = slots.slice(0, n).map((s) => s.x).sort((a, b) => a - b);
+        const start = allX.indexOf(used[0]!);
+        expect(used, `compact=${compact}, n=${n}`).toEqual(allX.slice(start, start + n));
+      }
+      // Right of the jar first, then the spot in front of it, then the left: all three are used.
+      const kinds = slots.map((s) => side(s.x));
+      const order = kinds.filter((k, i) => k !== kinds[i - 1]);
+      expect(order, `compact=${compact}`).toEqual(['right', 'gap', 'left']);
     }
   });
 

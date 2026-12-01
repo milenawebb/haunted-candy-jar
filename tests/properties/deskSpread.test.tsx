@@ -138,9 +138,9 @@ describe('desk spread (escaped and overflow share one placement)', () => {
             expect(e.y).toBeGreaterThanOrEqual(b.yMin);
             expect(e.y).toBeLessThanOrEqual(b.yMax);
           }
-          // Compact: every fourth candy goes left. Desktop: one unbroken row, so the left side is used
-          // only once the right side and the spot in front of the jar are full.
-          const leftFrom = compact ? 4 : deskSlotPositions(false).filter((s) => s.x > SPILL_LEFT_MAX).length + 1;
+          // One unbroken row on both layouts, so the left side is used only once the right side and
+          // the spot in front of the jar are full.
+          const leftFrom = deskSlotPositions(compact).filter((s) => s.x > SPILL_LEFT_MAX).length + 1;
           if (desk.length >= leftFrom) {
             expect(desk.some((e) => e.x <= SPILL_LEFT_MAX)).toBe(true);
             expect(desk.some((e) => e.x >= SPILL_RIGHT_MIN_COMPACT)).toBe(true);

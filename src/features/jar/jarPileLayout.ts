@@ -244,14 +244,10 @@ function nearest(x: number, y: number, placed: readonly Point[]): number {
  * split into the right side (x >= right min), the left side (x <= 150) and the
  * gap in front of the jar (between them).
  *
- * Desktop use order: the right side outward from the jar, then the gap, then
- * the left side outward. Every prefix of that order is one unbroken run of
- * neighbouring slots, so the desk never shows an empty slot between candies.
- *
- * Compact use order: the right side outward from the jar, with every fourth
- * candy on the left side (outward from the jar, about 75 percent right) while
- * both have slots, then whichever side is left, and the gap in front of the
- * jar last.
+ * Use order (desktop and compact): the right side outward from the jar, then
+ * the gap, then the left side outward. Every prefix of that order is one
+ * unbroken run of neighbouring slots, so the desk never shows an empty slot
+ * between candies.
  */
 export function deskSlotPositions(compact = false): Point[] {
   const b = deskBandBounds(compact);
@@ -266,22 +262,11 @@ export function deskSlotPositions(compact = false): Point[] {
   const gap = kept
     .filter((p) => p.x < rightMin && p.x > SPILL_LEFT_MAX)
     .sort((a, c) => Math.abs(a.x - SPILL_CENTER_X) - Math.abs(c.x - SPILL_CENTER_X));
-  // Desktop: one unbroken row. The right side outward from the jar, then the spot in front of the
-  // jar, then the left side outward, so the candies always sit side by side with no empty slot
-  // between them, and the row stays mostly right of the jar.
-  if (!compact) {
-    const gapOutward = gap.slice().sort((a, c) => c.x - a.x);
-    return [...right, ...gapOutward, ...left];
-  }
-  const order: Point[] = [];
-  let r = 0;
-  let l = 0;
-  while (order.length < kept.length - gap.length) {
-    const wantLeft = order.length % 4 === 3;
-    if ((wantLeft && l < left.length) || r >= right.length) order.push(left[l++]!);
-    else order.push(right[r++]!);
-  }
-  return [...order, ...gap];
+  // One unbroken row on both layouts: the right side outward from the jar, then the spot in front
+  // of the jar, then the left side outward, so the candies always sit side by side with no empty
+  // slot between them, and the row stays mostly right of the jar.
+  const gapOutward = gap.slice().sort((a, c) => c.x - a.x);
+  return [...right, ...gapOutward, ...left];
 }
 
 /**

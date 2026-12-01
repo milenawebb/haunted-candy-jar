@@ -105,9 +105,9 @@ describe('spillPositions', () => {
     );
   });
 
-  // The desk is one row, so the meaningful property is where the first candies
-  // go: about 75 percent right of the jar centre while slots allow (the left
-  // side and the gap in front of the jar come after).
+  // The desk is one unbroken row that fills right of the jar first, then the
+  // spot in front of it, then the left, so a full desktop desk stays mostly
+  // right of the jar centre.
   const checkMostlyRight = (ids: string[]) => {
     const pos = spillPositions(ids.slice(0, deskSlots(false)));
     const right = pos.filter((p) => p.x > SPILL_CENTER_X).length;
