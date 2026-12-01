@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { RoomLogic, type RoomStorage, type Result } from '../../worker/shared/room'
-import type { AdminRequest, SharedState, SyncRequest } from '../../worker/shared/protocol'
+import type { AdminRequest, SharedCandy, SharedState, SyncRequest } from '../../worker/shared/protocol'
 import { candiesOfJar } from '../../src/features/shared/sharedDiff'
 import { BACKOFF_MS, POLL_MS, PUSH_DEBOUNCE_MS, RoomConnection, type Clock, type ConnStatus, type GoneWhy } from '../../src/features/shared/sharedEngine'
 import type { ApiResult, SocketLike, Transport } from '../../src/features/shared/sharedApi'
@@ -135,6 +135,8 @@ function device(room: RoomLogic, creds: { memberId: string; memberKey: string; o
   const statuses: ConnStatus[] = []
   const gone: GoneWhy[] = []
   const events: unknown[][] = []
+  let deferred = false
+  const queued: Array<{ upserts: SharedCandy[]; removals: string[] }> = []
   const local = () => candiesOfJar(state.tasks, state.extra, jarId)
   const conn = new RoomConnection({
     transport,
@@ -142,7 +144,11 @@ function device(room: RoomLogic, creds: { memberId: string; memberKey: string; o
     entry: () => entry,
     saveEntry: (e) => void (entry = e),
     local,
-    apply: (upserts, removals) => void (state = appReducer(state, { type: 'APPLY_REMOTE', jarId, upserts, removals })),
+    apply: (upserts, removals) => {
+      // The app applies remote changes in React: with deferApply on, they land only at flushApply.
+      if (deferred) queued.push({ upserts, removals })
+      else state = appReducer(state, { type: 'APPLY_REMOTE', jarId, upserts, removals })
+    },
     onMeta: () => undefined,
     onStatus: (s) => void statuses.push(s),
     onEvents: (e) => void events.push(e),
@@ -152,8 +158,13 @@ function device(room: RoomLogic, creds: { memberId: string; memberKey: string; o
     state = appReducer(state, a)
     conn.localChanged()
   }
-  const titles = () => state.tasks.map((t) => t.title).sort()
-  return { conn, clock, transport, dispatch, titles, statuses, gone, events, getEntry: () => entry, getState: () => state }
+  const titles = () => state.tasks.filter((t) => t.completedAt === null).map((t) => t.title).sort()
+  const deferApply = () => void (deferred = true)
+  const flushApply = () => {
+    deferred = false
+    for (const q of queued.splice(0)) state = appReducer(state, { type: 'APPLY_REMOTE', jarId, ...q })
+  }
+  return { conn, clock, transport, dispatch, titles, statuses, gone, events, getEntry: () => entry, getState: () => state, deferApply, flushApply }
 }
 const add = (title: string, jarId: string, now: number): AppAction => ({ type: 'CREATE_TASK', payload: { title, dueDate: null, monster: 'bat' }, now, jarId })
 
@@ -177,6 +188,72 @@ describe('RoomConnection', () => {
     expect(A.transport.syncCalls).toBeGreaterThanOrEqual(2)
     await B.clock.advance(POLL_MS + 10)
     expect(B.titles()).toEqual(['Trash'])
+    A.conn.stop()
+    B.conn.stop()
+  })
+
+  it('never pushes a deletion for a candy it just applied, before React has re-rendered it', async () => {
+    // B joins a room where A already has a candy. The app applies remote changes in React, so the
+    // jar B reads still lacks the candy for a moment. A second sync in that moment must not take
+    // the candy for deleted.
+    const { room, A, B } = await pair()
+    A.dispatch(add('Shared chore', 'jar-a', A.clock.now()))
+    A.conn.start()
+    await A.clock.advance(PUSH_DEBOUNCE_MS + 10)
+    const pushed: unknown[] = []
+    const realSync = B.transport.sync.bind(B.transport)
+    B.transport.sync = async (req) => {
+      pushed.push(...req.ops)
+      return realSync(req)
+    }
+    B.deferApply()
+    B.conn.start()
+    // A local change while the first sync is out: the engine runs a second round right after it.
+    B.conn.localChanged()
+    await B.clock.advance(1)
+    await B.clock.advance(PUSH_DEBOUNCE_MS + 10)
+    expect(pushed.filter((o) => (o as { gone?: string }).gone)).toEqual([])
+    // React catches up; the candy is there, and the room still has it.
+    B.flushApply()
+    B.conn.localChanged()
+    await B.clock.advance(PUSH_DEBOUNCE_MS + 10)
+    expect(B.titles()).toEqual(['Shared chore'])
+    expect(pushed.filter((o) => (o as { gone?: string }).gone)).toEqual([])
+    const fresh = await room.sync({ roomId: ROOM, memberId: B.getEntry()!.memberId, key: B.getEntry()!.memberKey, since: 0, ops: [] })
+    if (!fresh.ok) throw new Error('sync')
+    expect(fresh.data.records.filter((r) => !r.gone).map((r) => r.candy?.kind === 'task' && r.candy.title)).toEqual(['Shared chore'])
+    A.conn.stop()
+    B.conn.stop()
+  })
+
+  it('never pushes back a candy someone else just removed, before React has re-rendered it', async () => {
+    const { A, B } = await pair()
+    A.dispatch(add('Doomed', 'jar-a', A.clock.now()))
+    A.conn.start()
+    B.conn.start()
+    await A.clock.advance(PUSH_DEBOUNCE_MS + 10)
+    await B.clock.advance(POLL_MS + 10)
+    expect(B.titles()).toEqual(['Doomed'])
+    const id = A.getState().tasks[0]!.id
+    A.dispatch({ type: 'DELETE_TASK', taskId: id })
+    A.dispatch({ type: 'UNDO_EXPIRED' })
+    await A.clock.advance(PUSH_DEBOUNCE_MS + 10)
+    const pushed: unknown[] = []
+    const realSync = B.transport.sync.bind(B.transport)
+    B.transport.sync = async (req) => {
+      pushed.push(...req.ops)
+      return realSync(req)
+    }
+    B.deferApply()
+    B.conn.localChanged()
+    await B.clock.advance(PUSH_DEBOUNCE_MS + 10)
+    B.conn.localChanged()
+    await B.clock.advance(PUSH_DEBOUNCE_MS + 10)
+    expect(pushed.filter((o) => (o as { id: string; candy?: unknown }).id === id && (o as { candy?: unknown }).candy)).toEqual([])
+    B.flushApply()
+    B.conn.localChanged()
+    await B.clock.advance(PUSH_DEBOUNCE_MS + 10)
+    expect(B.titles()).toEqual([])
     A.conn.stop()
     B.conn.stop()
   })

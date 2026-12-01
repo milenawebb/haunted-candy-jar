@@ -57,8 +57,11 @@ export interface ConnectionDeps {
   saveEntry(entry: SharedEntry): void
   /** The candies of the jar right now. */
   local(): Candy[]
-  /** Puts server changes into the jar. */
-  apply(upserts: SharedCandy[], removals: string[]): void
+  /**
+   * Puts server changes into the jar. `live` is false while catching up (the first sync after a
+   * load or a reconnect), true for changes that arrive while the app is open (for the "pop").
+   */
+  apply(upserts: SharedCandy[], removals: string[], live: boolean): void
   onMeta(meta: RoomMeta): void
   onStatus(status: ConnStatus): void
   /** Other members' changes, as they happen (never the backlog seen while catching up). */
@@ -71,6 +74,8 @@ export const PUSH_DEBOUNCE_MS = 300
 export const POLL_MS = 5_000
 export const BACKOFF_MS = [1_000, 2_000, 4_000, 8_000, 16_000, 30_000] as const
 export const PING_MS = 30_000
+/** A server change the app state still does not show after this long is no longer overlaid (safety net). */
+export const UNSEEN_MAX_MS = 10_000
 /** Events older than this, when they arrive, are old news and get no toast. */
 export const EVENT_FRESH_MS = 2 * 60_000
 
@@ -78,6 +83,13 @@ export class RoomConnection {
   private tracked: Tracked
   /** Ids just put in from the server, with the fingerprint they got (or gone), so the tracker skips them. */
   private fromServer = new Map<string, string>()
+  /**
+   * Server changes handed to `apply` that the app state may not show yet (React applies them on
+   * its next render). Until the next `localChanged`, the engine reads the jar through this
+   * overlay, so a sync in between never takes a just-added candy for deleted, or pushes back one
+   * someone else just removed. `null` means removed.
+   */
+  private unseen = new Map<string, { candy: SharedCandy | null; at: number }>()
   private status: ConnStatus = 'connecting'
   private socket: SocketLike | null = null
   private socketLive = false
@@ -113,6 +125,14 @@ export class RoomConnection {
   localChanged(): void {
     if (this.closed) return
     const local = this.deps.local()
+    // Forget overlay entries the state now shows (a state change from just before an apply may still
+    // arrive after it, so nothing is dropped on trust). Old entries expire as a safety net.
+    const nowMs = this.deps.clock.now()
+    for (const [id, u] of this.unseen) {
+      const c = local.find((x) => x.id === id)
+      const shown = u.candy === null ? !c : c !== undefined && hashOf(c) === fingerprint(u.candy)
+      if (shown || nowMs - u.at > UNSEEN_MAX_MS) this.unseen.delete(id)
+    }
     const ignore = new Set<string>()
     for (const [id, hash] of this.fromServer) {
       const c = local.find((x) => x.id === id)
@@ -132,6 +152,23 @@ export class RoomConnection {
   }
 
   /* ----------------------------------------------------------- helpers */
+
+  /** The jar as it is after every server change handed to the app, shown or not. */
+  private localView(): Candy[] {
+    const base = this.deps.local()
+    if (this.unseen.size === 0) return base
+    const out: Candy[] = []
+    const seen = new Set<string>()
+    for (const c of base) {
+      seen.add(c.id)
+      const u = this.unseen.get(c.id)
+      if (u && u.candy === null) continue // removed by someone else, not gone from the state yet
+      // The payload is what the diff compares; local-only fields (jar, desk spot) stay the local ones.
+      out.push(u?.candy ? ({ ...c, ...u.candy } as Candy) : c)
+    }
+    for (const [id, u] of this.unseen) if (u.candy && !seen.has(id)) out.push(u.candy as Candy)
+    return out
+  }
 
   private later(kind: 'push' | 'retry' | 'poll' | 'socket' | 'ping', ms: number, fn: () => void): void {
     const old = this.timers.get(kind)
@@ -201,7 +238,7 @@ export class RoomConnection {
     }
     const now = this.deps.clock.now()
     const diff = diffJar({
-      local: this.deps.local(),
+      local: this.localView(),
       removed: this.tracked.removed,
       events: this.tracked.events,
       synced: entry.synced,
@@ -249,7 +286,7 @@ export class RoomConnection {
   /** Applies a state or a batch of records to the jar and saves where this device is. */
   private receive(entry: SharedEntry, state: Partial<SharedState> & Pick<SharedState, 'seq' | 'records'>, catchUp: boolean): void {
     const records = state.records
-    const applied = applyRecords({ records, local: this.deps.local(), synced: entry.synced, pending: entry.pending, me: entry.memberId })
+    const applied = applyRecords({ records, local: this.localView(), synced: entry.synced, pending: entry.pending, me: entry.memberId })
     const meta =
       state.members && state.ownerId !== undefined
         ? { members: state.members.filter((m) => MemberRefSchema.safeParse(m).success), ownerId: state.ownerId }
@@ -257,9 +294,16 @@ export class RoomConnection {
     this.deps.saveEntry({ ...entry, ...meta, synced: applied.synced, pending: applied.pending, seq: Math.max(entry.seq, state.seq) })
     if (applied.upserts.length > 0 || applied.removals.length > 0) {
       // After applying, the local candy's payload equals the record (Property 4), so the fingerprints match.
-      for (const c of applied.upserts) this.fromServer.set(c.id, fingerprint(c))
-      for (const id of applied.removals) this.fromServer.set(id, GONE_HASH)
-      this.deps.apply(applied.upserts, applied.removals)
+      const at = this.deps.clock.now()
+      for (const c of applied.upserts) {
+        this.fromServer.set(c.id, fingerprint(c))
+        this.unseen.set(c.id, { candy: c, at })
+      }
+      for (const id of applied.removals) {
+        this.fromServer.set(id, GONE_HASH)
+        this.unseen.set(id, { candy: null, at })
+      }
+      this.deps.apply(applied.upserts, applied.removals, !catchUp)
     }
     if (state.members && state.ownerId !== undefined && state.name !== undefined) {
       this.deps.onMeta({ name: state.name, ownerId: state.ownerId, members: state.members, online: state.online ?? [] })
