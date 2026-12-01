@@ -14,8 +14,12 @@ export const TEMPLATE_NOTICE: Readonly<Record<Exclude<AiFailure, 'aborted'>, str
   error: 'The helper is resting, here is a ready-made draft.',
 }
 
-/** Shown when the user picks a ready-made draft on purpose, so it is never mistaken for an AI draft. */
-export const MANUAL_TEMPLATE_NOTICE = 'This is a ready-made draft, tap Write a draft to ask the helper.'
+/**
+ * Shown when the user picks a ready-made draft on purpose, so it is never mistaken for an AI draft.
+ * It names the button exactly as it reads at that moment ("Write a draft" or "Write another").
+ */
+export const manualTemplateNotice = (buttonLabel: string): string =>
+  `This is a ready-made draft, tap ${buttonLabel} to ask the helper.`
 
 /** Small stable hash, so the variant depends only on the inputs. */
 function pick<T>(options: readonly T[], seed: string): T {

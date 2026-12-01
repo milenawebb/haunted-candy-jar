@@ -6,7 +6,7 @@ import { groupDraft } from './aiClient'
 import { groupRequestFor } from './draftRequest'
 import { DRAFT_COPY, GROUP_COPY } from './draftText'
 import { mailtoBatch } from './mailtoBatch'
-import { MANUAL_TEMPLATE_NOTICE, TEMPLATE_NOTICE, groupMessage } from './templates'
+import { TEMPLATE_NOTICE, groupMessage, manualTemplateNotice } from './templates'
 import '../forms/AddTaskForm.css'
 import '../help/Help.css'
 import './DraftSheet.css'
@@ -21,7 +21,8 @@ export interface GroupDraftSheetProps {
   onClose: () => void
 }
 
-type Status = { kind: 'idle' } | { kind: 'loading' } | { kind: 'note'; text: string }
+/** `manual`: the user picked a ready-made draft; its notice is built from the button label at render time. */
+type Status = { kind: 'idle' } | { kind: 'loading' } | { kind: 'note'; text: string } | { kind: 'manual' }
 
 function Body({ groupName, people, onClose, headingId }: GroupDraftSheetProps & { headingId: string }) {
   const ids = useId()
@@ -54,11 +55,11 @@ function Body({ groupName, people, onClose, headingId }: GroupDraftSheetProps & 
     fillTemplate(TEMPLATE_NOTICE[result.reason])
   }
 
-  const fillTemplate = (notice: string | null) => {
+  const fillTemplate = (notice: string | 'manual' | null) => {
     const t = groupMessage(groupName, context)
     setSubject(t.subject)
     setBody(t.body)
-    setStatus(notice ? { kind: 'note', text: notice } : { kind: 'idle' })
+    setStatus(notice === 'manual' ? { kind: 'manual' } : notice ? { kind: 'note', text: notice } : { kind: 'idle' })
   }
 
   const copy = async (what: 'addresses' | 'message') => {
@@ -130,7 +131,7 @@ function Body({ groupName, people, onClose, headingId }: GroupDraftSheetProps & 
       ) : (
         <>
           <div className="draft-sheet__actions">
-            <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={() => fillTemplate(MANUAL_TEMPLATE_NOTICE)}>
+            <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={() => fillTemplate('manual')}>
               Use a ready-made draft
             </button>
             <button type="button" className="add-task-form__btn" onClick={() => void write()}>
@@ -139,9 +140,9 @@ function Body({ groupName, people, onClose, headingId }: GroupDraftSheetProps & 
           </div>
         </>
       )}
-      {status.kind === 'note' && (
+      {(status.kind === 'note' || status.kind === 'manual') && (
         <p role="status" className="draft-sheet__note">
-          {status.text}
+          {status.kind === 'manual' ? manualTemplateNotice(body ? 'Write another' : 'Write a draft') : status.text}
         </p>
       )}
       <div className="add-task-form__field">

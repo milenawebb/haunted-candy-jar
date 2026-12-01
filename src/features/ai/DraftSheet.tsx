@@ -6,9 +6,9 @@ import type { LinkContactType } from '../desk/logIt'
 import type { PersonCandy } from '../people/personTypes'
 import { TONES, type Tone } from '../../../worker/schemas'
 import { draftMessage } from './aiClient'
-import { defaultChannel, draftRequestFor, type DraftChannel } from './draftRequest'
+import { defaultChannel, draftRequestFor, helperSummary, type DraftChannel } from './draftRequest'
 import { DRAFT_COPY } from './draftText'
-import { MANUAL_TEMPLATE_NOTICE, TEMPLATE_NOTICE, checkInEmail, checkInText, daysSince } from './templates'
+import { TEMPLATE_NOTICE, checkInEmail, checkInText, daysSince, manualTemplateNotice } from './templates'
 import '../forms/AddTaskForm.css'
 import '../help/Help.css'
 import './DraftSheet.css'
@@ -26,7 +26,8 @@ export interface DraftSheetProps {
   onLinkOpen?: (personId: string, type: LinkContactType) => void
 }
 
-type Status = { kind: 'idle' } | { kind: 'loading' } | { kind: 'note'; text: string }
+/** `manual`: the user picked a ready-made draft; its notice is built from the button label at render time. */
+type Status = { kind: 'idle' } | { kind: 'loading' } | { kind: 'note'; text: string } | { kind: 'manual' }
 
 function Body({ person, onClose, onLinkOpen, headingId }: DraftSheetProps & { headingId: string }) {
   const ids = useId()
@@ -57,8 +58,8 @@ function Body({ person, onClose, onLinkOpen, headingId }: DraftSheetProps & { he
     fillTemplate(TEMPLATE_NOTICE[result.reason])
   }
 
-  /** Fills in the ready-made draft for the chosen channel. */
-  const fillTemplate = (notice: string | null) => {
+  /** Fills in the ready-made draft for the chosen channel. 'manual' means the user asked for it. */
+  const fillTemplate = (notice: string | 'manual' | null) => {
     const days = daysSince(person.lastContactAt, Date.now())
     if (channel === 'email') {
       const t = checkInEmail(request.firstName, days, person.notes)
@@ -67,7 +68,7 @@ function Body({ person, onClose, onLinkOpen, headingId }: DraftSheetProps & { he
     } else {
       setBody(checkInText(request.firstName, days, person.notes))
     }
-    setStatus(notice ? { kind: 'note', text: notice } : { kind: 'idle' })
+    setStatus(notice === 'manual' ? { kind: 'manual' } : notice ? { kind: 'note', text: notice } : { kind: 'idle' })
   }
 
   const cancel = () => {
@@ -87,11 +88,8 @@ function Body({ person, onClose, onLinkOpen, headingId }: DraftSheetProps & { he
       setCopied(false)
     }
   }
-  const sees = [
-    `First name: ${request.firstName}`,
-    `Notes: ${request.notes || '(none)'}`,
-    `Recent: ${request.recent.length ? request.recent.map((e) => e.type).join(', ') : '(none)'}`,
-  ].join('\n')
+  const sees = helperSummary(request)
+  const writeLabel = body ? 'Write another' : 'Write a draft'
 
   return (
     <div className="help-panel draft-sheet">
@@ -120,10 +118,16 @@ function Body({ person, onClose, onLinkOpen, headingId }: DraftSheetProps & { he
           </select>
         </div>
       </div>
-      <details className="draft-sheet__sees">
-        <summary>What the helper sees</summary>
-        <pre>{sees}</pre>
-      </details>
+      <section className="draft-sheet__sees" aria-labelledby={`${ids}-sees`}>
+        <h3 id={`${ids}-sees`} className="draft-sheet__sees-title">
+          What the helper sees
+        </h3>
+        <ul className="draft-sheet__sees-list">
+          {sees.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </section>
       {status.kind === 'loading' ? (
         <div className="draft-sheet__actions">
           <p role="status" className="draft-sheet__note">
@@ -135,17 +139,17 @@ function Body({ person, onClose, onLinkOpen, headingId }: DraftSheetProps & { he
         </div>
       ) : (
         <div className="draft-sheet__actions">
-          <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={() => fillTemplate(MANUAL_TEMPLATE_NOTICE)}>
+          <button type="button" className="add-task-form__btn add-task-form__btn--ghost" onClick={() => fillTemplate('manual')}>
             Use a ready-made draft
           </button>
           <button type="button" className="add-task-form__btn" onClick={() => void write()}>
-            {body ? 'Write another' : 'Write a draft'}
+            {writeLabel}
           </button>
         </div>
       )}
-      {status.kind === 'note' && (
+      {(status.kind === 'note' || status.kind === 'manual') && (
         <p role="status" className="draft-sheet__note">
-          {status.text}
+          {status.kind === 'manual' ? manualTemplateNotice(writeLabel) : status.text}
         </p>
       )}
       {channel === 'email' && (

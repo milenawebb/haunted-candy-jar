@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../src/App'
 import { defaultChannel, draftRequestFor, firstNameOf } from '../../src/features/ai/draftRequest'
 import { DRAFT_COPY } from '../../src/features/ai/draftText'
-import { MANUAL_TEMPLATE_NOTICE, TEMPLATE_NOTICE, checkInText } from '../../src/features/ai/templates'
+import { TEMPLATE_NOTICE, checkInText, manualTemplateNotice } from '../../src/features/ai/templates'
+import { helperSummary, SEES_NOTES_PREVIEW } from '../../src/features/ai/draftRequest'
 import { DEFAULT_JARS, DEFAULT_SETTINGS, DEFAULT_STATS } from '../../src/features/jars/jarTypes'
 import type { PersonCandy } from '../../src/features/people/personTypes'
 import { DATA_KEY } from '../../src/utils/persistence'
@@ -40,6 +41,21 @@ describe('draftRequestFor', () => {
     expect(firstNameOf('')).toBe('friend')
     expect(defaultChannel({ phone: '555', email: 'a@b.co' })).toBe('text')
     expect(defaultChannel({ phone: '', email: 'a@b.co' })).toBe('email')
+  })
+})
+
+describe('helperSummary', () => {
+  it('lists only what is sent, cuts long notes, and is one line when there is nothing but a name', () => {
+    expect(helperSummary({ firstName: 'Ozzy', notes: '', recent: [] })).toEqual([
+      'Only the first name, Ozzy. Add notes to this person for a more personal draft.',
+    ])
+    expect(helperSummary({ firstName: 'Ozzy', notes: 'Night owl.', recent: [] })).toEqual(['First name: Ozzy', 'Notes: Night owl.'])
+    const recent = [{ type: 'call' as const, at: 2 }, { type: 'call' as const, at: 1 }, { type: 'email' as const, at: 0 }]
+    expect(helperSummary({ firstName: 'Ozzy', notes: '', recent })).toEqual(['First name: Ozzy', 'Recent contacts: call, email'])
+    const long = 'x'.repeat(SEES_NOTES_PREVIEW + 50)
+    const notesLine = helperSummary({ firstName: 'Ozzy', notes: long, recent: [] })[1]!
+    expect(notesLine).toBe(`Notes: ${'x'.repeat(SEES_NOTES_PREVIEW)}...`)
+    for (const line of helperSummary({ firstName: 'A', notes: 'b', recent })) expect(line).not.toContain('(none)')
   })
 })
 
@@ -178,9 +194,26 @@ describe('DraftSheet', () => {
     render(<App />)
     openFromDesk()
     fireEvent.click(sheet().getByRole('button', { name: 'Use a ready-made draft' }))
-    expect(sheet().getByText(MANUAL_TEMPLATE_NOTICE)).toBeInTheDocument()
     expect(sheet().getByLabelText('Message')).toHaveValue(checkInText('Mina', 25, mina().notes))
+    // The notice names the button exactly as it now reads.
+    const writeButton = sheet().getByRole('button', { name: /^Write / })
+    expect(writeButton).toHaveTextContent('Write another')
+    expect(sheet().getByText(manualTemplateNotice('Write another'))).toBeInTheDocument()
+    expect(sheet().queryByText(/tap Write a draft/)).toBeNull()
+    // Clearing the message turns the button back into "Write a draft", and the notice follows.
+    fireEvent.change(sheet().getByLabelText('Message'), { target: { value: '' } })
+    expect(sheet().getByRole('button', { name: 'Write a draft' })).toBeInTheDocument()
+    expect(sheet().getByText(manualTemplateNotice('Write a draft'))).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('"What the helper sees" is always shown, with what is actually sent', () => {
+    seed(mina())
+    render(<App />)
+    openFromDesk()
+    const sees = within(sheet().getByRole('region', { name: 'What the helper sees' }))
+    expect(sees.getByText('First name: Mina')).toBeInTheDocument()
+    expect(sees.getByText(/^Notes: /)).toBeInTheDocument()
   })
 
   it('the contact sheet offers Draft a message', () => {

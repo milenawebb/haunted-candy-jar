@@ -39,6 +39,24 @@ export function draftRequestFor(person: PersonCandy, channel: DraftChannel, tone
   }
 }
 
+/** Notes longer than this are cut (with an ellipsis) in the "What the helper sees" summary. */
+export const SEES_NOTES_PREVIEW = 120
+
+/**
+ * A short, readable summary of what the draft helper gets, for "What the helper sees". With no
+ * notes and no recent contacts it is one line that says only the first name goes along.
+ */
+export function helperSummary(req: Pick<DraftRequest, 'firstName' | 'notes' | 'recent'>): string[] {
+  const notes = req.notes.trim()
+  if (!notes && req.recent.length === 0) {
+    return [`Only the first name, ${req.firstName}. Add notes to this person for a more personal draft.`]
+  }
+  const lines = [`First name: ${req.firstName}`]
+  if (notes) lines.push(`Notes: ${notes.length > SEES_NOTES_PREVIEW ? `${notes.slice(0, SEES_NOTES_PREVIEW).trimEnd()}...` : notes}`)
+  if (req.recent.length > 0) lines.push(`Recent contacts: ${[...new Set(req.recent.map((e) => e.type))].join(', ')}`)
+  return lines
+}
+
 /**
  * What a group draft sends (Req 12.2): the group name, the user's context,
  * the tone and, only when the user allows it, first names.
