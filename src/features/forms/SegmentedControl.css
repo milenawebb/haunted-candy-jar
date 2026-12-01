@@ -35,11 +35,18 @@
   background: var(--color-candle);
 }
 
-/* The check mark always takes its room (hidden, not removed), so the label never moves. */
+/* The label is centered in the pill whether or not it is selected. The check mark is positioned
+   just outside the label's left edge, so showing it never moves or off-centers the label. */
+.segmented__text {
+  position: relative;
+  min-width: 0;
+}
 .segmented__check {
-  flex: 0 0 auto;
-  width: 1em;
-  text-align: center;
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-right: 0.3em;
   visibility: hidden;
 }
 

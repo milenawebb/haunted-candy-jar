@@ -54,15 +54,18 @@ export function SegmentedControl<T extends string>({
             data-autofocus={focusSelected && value === o.value ? '' : undefined}
             onChange={() => onChange(o.value)}
           />
-          <span className="segmented__check" aria-hidden="true">
-            {'\u2713'}
-          </span>
-          <span className="segmented__full">{o.label}</span>
-          {o.short && (
-            <span className="segmented__short" aria-hidden="true">
-              {o.short}
+          {/* The label is centered in the pill; the check mark hangs just left of it. */}
+          <span className="segmented__text">
+            <span className="segmented__check" aria-hidden="true">
+              {'\u2713'}
             </span>
-          )}
+            <span className="segmented__full">{o.label}</span>
+            {o.short && (
+              <span className="segmented__short" aria-hidden="true">
+                {o.short}
+              </span>
+            )}
+          </span>
         </label>
       ))}
     </div>
