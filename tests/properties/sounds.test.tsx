@@ -11,7 +11,8 @@ import App from '../../src/App'
 import { getAudioContext, installAudioUnlock, resetAudioForTests, unlockAudio } from '../../src/features/audio/audioContext'
 import { clearQuietForTests } from '../../src/features/audio/quietCandies'
 import { playSound } from '../../src/features/audio/soundPlayer'
-import { SOUND_NAMES, SYNTHS } from '../../src/features/audio/sounds'
+import { CRACK_SPAN, MAX_PEAK, SOUND_NAMES, SYNTHS, crackPlan, type CrackPlan } from '../../src/features/audio/sounds'
+import { GHOST_WOO_DELAY_MS } from '../../src/features/candy/GhostCheer'
 import { SOUND_GAP_MS, createSoundThrottle } from '../../src/features/audio/soundThrottle'
 import type { Candy, PersonCandy, TaskCandy } from '../../src/features/candy/candyTypes'
 import { SOUNDS_LINE, GESTURES } from '../../src/features/help/HowItWorks'
@@ -39,7 +40,8 @@ function seed(candies: Candy[], { sound = true, jar = 'jar-todos' } = {}) {
   window.localStorage.setItem(DATA_KEY, JSON.stringify({ version: 2, candies, jars: DEFAULT_JARS, settings: DEFAULT_SETTINGS, stats: DEFAULT_STATS }))
   window.localStorage.setItem('hcj_seen_intro', 'true')
   window.localStorage.setItem('hcj_active_jar', jar)
-  if (sound) window.localStorage.setItem(SOUND_KEY, 'true')
+  // On is the default now, so "off" is a saved choice.
+  window.localStorage.setItem(SOUND_KEY, sound ? 'true' : 'false')
 }
 const tick = (ms: number) => {
   for (let t = 0; t < ms; t += 50) act(() => void vi.advanceTimersByTime(50))
@@ -118,16 +120,34 @@ const param = (): FakeParam => {
   return p
 }
 const gains: FakeParam[] = []
+const oscillators: { type: string; frequency: FakeParam }[] = []
+const noise: { frames: number }[] = []
+const filters: { type: string; frequency: FakeParam }[] = []
 let made = 0
 class FakeAudioContext {
   state = 'running'
   currentTime = 0
+  sampleRate = 48_000
   destination = {}
   constructor() { made++ }
   resume() { return Promise.resolve() }
-  createOscillator() { return { type: 'sine', frequency: param(), detune: param(), connect: () => undefined, start: () => undefined, stop: () => undefined } }
+  createOscillator() {
+    const o = { type: 'sine', frequency: param(), detune: param(), connect: () => undefined, start: () => undefined, stop: () => undefined }
+    oscillators.push(o)
+    return o
+  }
   createGain() { const g = { gain: param(), connect: () => undefined }; gains.push(g.gain); return g }
-  createBiquadFilter() { return { type: 'lowpass', frequency: param(), Q: param(), connect: () => undefined } }
+  createBiquadFilter() {
+    const f = { type: 'lowpass', frequency: param(), Q: param(), connect: () => undefined }
+    filters.push(f)
+    return f
+  }
+  createBuffer(_channels: number, frames: number) {
+    const data = new Float32Array(frames)
+    noise.push({ frames })
+    return { getChannelData: () => data }
+  }
+  createBufferSource() { return { buffer: null, connect: () => undefined, start: () => undefined, stop: () => undefined } }
 }
 function installFakeAudio() {
   resetAudioForTests()
@@ -142,7 +162,35 @@ describe('audio context and synths', () => {
   beforeEach(() => {
     made = 0
     gains.length = 0
+    oscillators.length = 0
+    noise.length = 0
+    filters.length = 0
     installFakeAudio()
+  })
+
+  it('a new visitor (Sounds on by default) loads silently: no context until the first tap or key press', () => {
+    window.localStorage.clear()
+    window.localStorage.setItem('hcj_seen_intro', 'true')
+    const { unmount } = render(<App />)
+    expect(getAudioContext()).toBeNull()
+    expect(made).toBe(0)
+    window.dispatchEvent(new Event('pointerdown'))
+    expect(getAudioContext()).not.toBeNull()
+    expect(made).toBe(1)
+    unmount()
+  })
+
+  it('the crack is a noise snap over a low sine thock, then 3 to 5 crackles, all band-passed noise', () => {
+    const ctx = unlockAudio() as unknown as AudioContext
+    SYNTHS.crack(ctx)
+    expect(noise.length).toBeGreaterThanOrEqual(4)
+    expect(noise.length).toBeLessThanOrEqual(6)
+    expect(oscillators).toHaveLength(1)
+    expect(oscillators[0]!.type).toBe('sine')
+    expect(oscillators[0]!.frequency.values[0]).toBeLessThan(200)
+    const bands = filters.filter((f) => f.type === 'bandpass')
+    expect(bands).toHaveLength(noise.length)
+    for (const g of gains) for (const v of g.values) expect(v).toBeLessThanOrEqual(MAX_PEAK)
   })
   afterEach(removeFakeAudio)
 
@@ -196,16 +244,26 @@ describe('the Sounds setting', () => {
     vi.mocked(playSound).mockClear()
   })
 
-  it('is off by default, saved on this device when turned on, and plays nothing while off', () => {
-    expect(loadSoundEnabled()).toBe(false)
-    seed([task('t1', 'Sweep')], { sound: false })
+  it('is on by default for a new visitor, and turning it off is saved on this device', () => {
+    expect(window.localStorage.getItem(SOUND_KEY)).toBeNull()
+    expect(loadSoundEnabled()).toBe(true)
+    window.localStorage.setItem('hcj_seen_intro', 'true')
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
-    const toggle = within(screen.getByRole('dialog', { name: 'Settings' })).getByRole('button', { name: 'Sounds: Off' })
-    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    const toggle = within(screen.getByRole('dialog', { name: 'Settings' })).getByRole('button', { name: 'Sounds: On' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(toggle)
-    expect(within(screen.getByRole('dialog', { name: 'Settings' })).getByRole('button', { name: 'Sounds: On' })).toHaveAttribute('aria-pressed', 'true')
-    expect(window.localStorage.getItem(SOUND_KEY)).toBe('true')
+    expect(within(screen.getByRole('dialog', { name: 'Settings' })).getByRole('button', { name: 'Sounds: Off' })).toHaveAttribute('aria-pressed', 'false')
+    expect(window.localStorage.getItem(SOUND_KEY)).toBe('false')
+  })
+
+  it('someone who turned Sounds off keeps it off on the next visit', () => {
+    seed([task('t1', 'Sweep')], { sound: false })
+    expect(loadSoundEnabled()).toBe(false)
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    expect(within(screen.getByRole('dialog', { name: 'Settings' })).getByRole('button', { name: 'Sounds: Off' })).toHaveAttribute('aria-pressed', 'false')
+    expect(window.localStorage.getItem(SOUND_KEY)).toBe('false')
   })
 
   it('while off, user actions play nothing', () => {
@@ -218,7 +276,7 @@ describe('the Sounds setting', () => {
 
   it('How it works has one line about it', () => {
     expect(GESTURES.filter((l) => l.startsWith('Sounds:'))).toEqual([SOUNDS_LINE])
-    expect(SOUNDS_LINE).toContain('Settings')
+    expect(SOUNDS_LINE).toBe('Sounds: soft creaks, cracks and chimes. Turn them off in Settings.')
     expect(SOUNDS_LINE).not.toContain(String.fromCharCode(0x2014))
   })
 })
@@ -405,5 +463,78 @@ describe('shared jar updates', () => {
     // And this device never pushed a deletion for the candies it was sent.
     const gone = vi.mocked(transport.sync).mock.calls.flatMap(([r]) => (r as { ops: Array<{ gone?: string }> }).ops).filter((o) => o.gone)
     expect(gone).toEqual([])
+  })
+})
+
+/* -------------------------------------------------- the glazed candy crack */
+
+/** A rand() that replays a fast-check list of numbers in [0, 1). */
+const randFrom = (xs: number[]) => {
+  let i = 0
+  return () => xs[i++ % xs.length]!
+}
+const unit = fc.array(fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true }), { minLength: 1, maxLength: 40 })
+
+/** Loudest moment of a plan: the largest sum of peaks of everything sounding at once. */
+function loudest(plan: CrackPlan): number {
+  const parts = [
+    { from: plan.snap.at, to: plan.snap.at + plan.snap.dur, peak: plan.snap.peak },
+    { from: 0, to: plan.thock.dur, peak: plan.thock.peak },
+    ...plan.crackles.map((c) => ({ from: c.at, to: c.at + c.dur, peak: c.peak })),
+  ]
+  return Math.max(...parts.map((p) => parts.filter((q) => q.from <= p.from && p.from < q.to).reduce((sum, q) => sum + q.peak, 0)))
+}
+
+describe('crackPlan (the glazed candy crack)', () => {
+  it('a sharp snap with a low thock under it, then 3 to 5 tiny crackles over about 250 ms', () => {
+    fc.assert(
+      fc.property(unit, (xs) => {
+        const plan = crackPlan(randFrom(xs))
+        expect(plan.snap.at).toBe(0)
+        expect(plan.snap.dur).toBeLessThanOrEqual(0.04)
+        expect(plan.thock.from).toBeLessThan(200)
+        expect(plan.thock.to).toBeLessThan(plan.thock.from)
+        expect(plan.crackles.length).toBeGreaterThanOrEqual(3)
+        expect(plan.crackles.length).toBeLessThanOrEqual(5)
+        let prevEnd = plan.snap.at + plan.snap.dur
+        for (const c of plan.crackles) {
+          // In time order, after the snap, never overlapping, tiny, all within the span.
+          expect(c.at).toBeGreaterThanOrEqual(prevEnd)
+          expect(c.dur).toBeLessThanOrEqual(0.02)
+          expect(c.peak).toBeLessThan(plan.snap.peak)
+          prevEnd = c.at + c.dur
+        }
+        expect(prevEnd).toBeLessThanOrEqual(CRACK_SPAN + 1e-9)
+      }),
+      { numRuns: 200 },
+    )
+  })
+
+  it('every burst is band-passed noise between 2 and 5 kHz', () => {
+    fc.assert(
+      fc.property(unit, (xs) => {
+        const plan = crackPlan(randFrom(xs))
+        for (const b of [plan.snap, ...plan.crackles]) {
+          expect(b.freq).toBeGreaterThanOrEqual(2000)
+          expect(b.freq).toBeLessThanOrEqual(5000)
+        }
+      }),
+      { numRuns: 200 },
+    )
+  })
+
+  it('the loudest moment, everything sounding at once, stays at or below 0.12', () => {
+    fc.assert(fc.property(unit, (xs) => loudest(crackPlan(randFrom(xs))) <= MAX_PEAK + 1e-9), { numRuns: 300 })
+  })
+
+  it('timing and pitch change from one crack to the next', () => {
+    const a = crackPlan(randFrom([0.1, 0.9, 0.3, 0.7, 0.5]))
+    const b = crackPlan(randFrom([0.8, 0.2, 0.6, 0.4, 0.95]))
+    expect(a.snap.freq).not.toBe(b.snap.freq)
+    expect(a.crackles.map((c) => c.at)).not.toEqual(b.crackles.map((c) => c.at))
+  })
+
+  it('the ghost "woo" waits until the crack is over', () => {
+    expect(GHOST_WOO_DELAY_MS).toBeGreaterThan(CRACK_SPAN * 1000)
   })
 })

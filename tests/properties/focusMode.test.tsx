@@ -32,7 +32,8 @@ function seed(candies: Candy[] = [chore('t1', 'Write the essay'), chore('t2', 'S
   window.localStorage.setItem(DATA_KEY, JSON.stringify({ version: 2, candies, jars: DEFAULT_JARS, settings: DEFAULT_SETTINGS, stats: DEFAULT_STATS }))
   window.localStorage.setItem('hcj_seen_intro', 'true')
   window.localStorage.setItem('hcj_active_jar', 'jar-todos')
-  if (extra.sound) window.localStorage.setItem('hcj_sound', 'true')
+  // Sounds is on by default, so "off" is a saved choice.
+  window.localStorage.setItem('hcj_sound', extra.sound ? 'true' : 'false')
 }
 
 function media({ mobile = false, reduced = false } = {}) {

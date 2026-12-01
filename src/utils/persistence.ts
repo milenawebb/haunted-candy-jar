@@ -209,12 +209,15 @@ export function saveTasks(tasks: Task[]): void {
   }
 }
 
-/** Sound is off by default. */
+/**
+ * Sound is on by default: only a saved "false" (someone turned it off) keeps
+ * it off. Audio itself still waits for the first tap or key press.
+ */
 export function loadSoundEnabled(): boolean {
   try {
-    return getStorage()?.getItem(SOUND_KEY) === 'true';
+    return getStorage()?.getItem(SOUND_KEY) !== 'false';
   } catch {
-    return false;
+    return true;
   }
 }
 

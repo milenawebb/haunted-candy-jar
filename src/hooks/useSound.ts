@@ -4,7 +4,7 @@ import { useOptionalTaskStore } from '../features/tasks/taskStore'
 
 /**
  * `play(name)` for the user's own actions. It plays only while the Sounds
- * setting is on (off by default), and is silent outside the store. The
+ * setting is on (on by default), and is silent outside the store. The
  * function keeps the same identity across renders and always reads the
  * current setting.
  */

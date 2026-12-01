@@ -254,7 +254,7 @@ export const initialAppState: AppState = {
   selectedTaskId: null,
   pendingUndo: null,
   focusSession: null,
-  soundEnabled: false,
+  soundEnabled: true,
   hauntSpeed: 1,
   importGeneration: 0,
   activeJarId: null,

@@ -57,11 +57,11 @@ describe('persistence', () => {
     expect(console.error).toHaveBeenCalled()
   })
 
-  it('sound defaults to false and round-trips', () => {
-    expect(loadSoundEnabled()).toBe(false)
-    saveSoundEnabled(true)
+  it('sound defaults to on for a new visitor and round-trips (a saved off stays off)', () => {
     expect(loadSoundEnabled()).toBe(true)
     saveSoundEnabled(false)
     expect(loadSoundEnabled()).toBe(false)
+    saveSoundEnabled(true)
+    expect(loadSoundEnabled()).toBe(true)
   })
 })

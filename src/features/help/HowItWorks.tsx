@@ -28,7 +28,7 @@ export const PEOPLE_LINES = [
 export const FOCUS_LINE =
   'Focus: tap a task and pick Focus. It sits by a candle that burns for 25 minutes. Pause, stop, or crack it when the time is up.'
 /** One line about the Sounds setting. */
-export const SOUNDS_LINE = 'Sounds: turn them on in Settings for soft creaks, cracks and chimes. They are off until you do.'
+export const SOUNDS_LINE = 'Sounds: soft creaks, cracks and chimes. Turn them off in Settings.'
 export const GESTURES = [
   FOCUS_LINE,
   SOUNDS_LINE,

@@ -113,9 +113,10 @@ function DeskCapControl() {
 export const SOUNDS_HINT = 'Soft spooky sounds for your own actions and for shared jar updates.'
 
 /**
- * "Sounds": off by default, saved on this device (hcj_sound). A toggle button
- * with aria-pressed, and the words On or Off so color is never the only cue.
- * Turning it on is a tap, so it also unlocks audio for the browser.
+ * "Sounds": on by default, a choice to turn it off is saved on this device
+ * (hcj_sound). A toggle button with aria-pressed, and the words On or Off so
+ * color is never the only cue. Turning it on is a tap, so it also unlocks
+ * audio for the browser.
  */
 function SoundsControl() {
   const { state, dispatch } = useTaskStore()
