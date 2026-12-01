@@ -8,6 +8,8 @@ Build the Haunted Candy Jar SPA from scratch in React + TypeScript + Vite. Tasks
 
 ## Tasks
 
+> **Status (final cleanup):** `[x]` means done, `[-]` means superseded or out of scope (each line says which, and why). Two honest notes: Haunt Speed has its reducer action and clock, but no Settings control was ever built, and `audio/whisperGain.ts` is tested but not used by the app. The contacts and shared-jar work lives in the other specs.
+
 ### Phase 0: Spec update
 
 - [x] 0. Spec update: new visual direction
@@ -108,7 +110,7 @@ Build the Haunted Candy Jar SPA from scratch in React + TypeScript + Vite. Tasks
   - Export `downloadJson(filename: string, data: string): void`, creates a Blob URL, clicks it, revokes it
   - _Requirements: 2.4, 2.5, 16.1, 16.2, 16.3, 16.4_
 
-  - [ ]* 10.1 Write property tests for `serializeTaskList` / `deserializeTaskList` round-trip (Property 3)
+  - [x]* 10.1 Write property tests for `serializeTaskList` / `deserializeTaskList` round-trip (Property 3) **(Done: `tests/properties/exportImport.test.ts`)**
     - **Property 3: Task serialisation round-trip**
     - **Validates: Requirements 2.5, 16.4**
 
@@ -166,7 +168,7 @@ Build the Haunted Candy Jar SPA from scratch in React + TypeScript + Vite. Tasks
   - Position the jar slot in the empty middle of the desk (jar stands on the desk)
   - _Requirements: 10.1, 10.2, 10.3_
 
-- [ ]* 16a. Optional code-drawn fog and ghost overlays (`AmbientScene`)
+- [-]* 16a. Optional code-drawn fog and ghost overlays (`AmbientScene`) **(Out of scope: optional, never built; `scene/` holds only the desk background)**
   - Create `src/features/scene/AmbientScene.tsx` as an optional SVG overlay on top of the background with a candlelight glow over the left candles, fog ribbon paths, and ghost figure `<g>` elements
   - Fog ribbons and ghost figures animate with slow CSS `@keyframes` translate/float; under `prefers-reduced-motion` both are static (animation `none`)
   - Maintain 60 fps by using only CSS `transform` and `opacity` for animations (GPU composited)
@@ -219,7 +221,7 @@ Build the Haunted Candy Jar SPA from scratch in React + TypeScript + Vite. Tasks
   - Register all four in `MonsterShape.tsx` so every `MonsterKind` renders (exhaustive `switch` with a `never` check)
   - _Requirements: 10.7_
 
-  - [ ]* 21.1 Refine monster gloss and sparkle
+  - [-]* 21.1 Refine monster gloss and sparkle **(Out of scope: optional polish, no separate pass was done)**
     - Fine-tune gradient stops, highlight shape and sparkle placement across all eight monsters for a more polished glossy hard-candy finish (no raster images)
     - _Requirements: 10.7_
 
@@ -272,7 +274,7 @@ Build the Haunted Candy Jar SPA from scratch in React + TypeScript + Vite. Tasks
     - Early release before 0.8 s heals the cracks; the candy is not completed
     - _Requirements: 3.1, 3.6, 3.7, 4.1, 4.2, 4.3, 4.5, 4.6, 4.10, 12.3_
 
-  - [ ]* 27.2 Implement Canvas 2D shatter particle burst for completion
+  - [-]* 27.2 Implement Canvas 2D shatter particle burst for completion **(Out of scope: optional, no Canvas particles in the app; the SVG crack and ghost cheer cover completion)**
     - Replace the CSS fade-out shatter placeholder with a full Canvas 2D particle simulation: 12–20 fragment shards fly outward from candy center with easing, fade out over ~600 ms
     - Under `prefers-reduced-motion`, keep the 150 ms fade-out only
     - _Requirements: 4.4, 4.7_
@@ -285,7 +287,7 @@ Build the Haunted Candy Jar SPA from scratch in React + TypeScript + Vite. Tasks
     - Apply a subtle 5% desaturation + cool tint CSS filter to candies whose position is within ~12 px of a jar wall
     - _Requirements: 1.2, 13.1, 13.2, 13.3_
 
-  - [ ]* 28.2 Add glass-refraction tint to jar-edge candies
+  - [-]* 28.2 Add glass-refraction tint to jar-edge candies **(Out of scope: optional polish, not built)**
     - Refine the edge-candy CSS filter to use a layered `drop-shadow` + `hue-rotate` combination matching the dual candlelight / moonlight sources
     - _Requirements: 10.1_
 
@@ -350,20 +352,20 @@ Build the Haunted Candy Jar SPA from scratch in React + TypeScript + Vite. Tasks
 
 ### Phase 6: Focus mode
 
-- [ ] 34. Implement `DurationPicker` component
+- [-] 34. Implement `DurationPicker` component **(Superseded by `focus/FocusMode.tsx` and `focusTimer.ts`: a fixed 25 minute session with a "5 more minutes" button, no picker)**
   - Create `src/features/focus/DurationPicker.tsx`: numeric input for 1–90 minutes, pre-populated with 25; three quick-select buttons (15, 25, 50); Confirm and Cancel buttons
   - Confirm: validate 1 ≤ value ≤ 90, dispatch `START_FOCUS`; if invalid, show inline error
   - Cancel: dispatch nothing, close the picker; focus session does not start
   - Fully keyboard navigable
   - _Requirements: 9.2_
 
-- [ ] 35. Implement `CandleTimer` animated burning candle
+- [x] 35. Implement `CandleTimer` animated burning candle **(Done: `focus/CandleTimer.tsx`)**
   - Create `src/features/focus/CandleTimer.tsx`
   - Animated variant: tall thin SVG candle body whose height shrinks from 100% to 0% proportional to remaining time; flame SVG on top with a CSS wobble animation; under `prefers-reduced-motion`, render a `<time>` element with `aria-live="polite"` updating at most once per minute
   - Accepts `totalSeconds` and `remainingSeconds` props
   - _Requirements: 9.3, 9.7, 12.4_
 
-- [ ] 36. Implement `FocusOverlay` full-screen focus session
+- [-] 36. Implement `FocusOverlay` full-screen focus session **(Superseded by `focus/FocusMode.tsx`, tested in `tests/properties/focusMode.test.tsx`)**
   - Create `src/features/focus/FocusOverlay.tsx`
   - Renders when `focusSession` is non-null in app state; dims the room background (dark overlay at ~80% opacity) and reduces ambient animation intensity
   - Shows the focused `CandyItem` prominently (larger size, centered)
@@ -378,20 +380,20 @@ Build the Haunted Candy Jar SPA from scratch in React + TypeScript + Vite. Tasks
 
 ### Phase 7: Sound system
 
-- [ ] 37. Implement Web Audio engine and core sound functions
+- [x] 37. Implement Web Audio engine and core sound functions **(Done: `audio/audioContext.ts`, `sounds.ts`, `soundPlayer.ts`, `soundThrottle.ts`)**
   - Create `src/features/audio/audioContext.ts` with `getAudioContext(): AudioContext` singleton factory; catch `NotAllowedError` on creation silently, disabling audio until user interaction resumes the context
   - Create `src/features/audio/sounds.ts` exporting: `playCandyDrop()`, `playCrunchShatter()`, `playGhostCheer()`, `playFocusChime()`, `playAmbientLoop(): () => void` (returns stop function), `playWhisper(gainNode: GainNode)`, all synthesised with `OscillatorNode`, `GainNode`, `BiquadFilterNode`, `StereoPannerNode`; no audio file loading
   - Each function checks `soundEnabled` state before playing; returns immediately if disabled
   - _Requirements: 1.6, 4.8, 7.10, 9.8, 10.5, 17.4_
 
-- [ ] 37a. Implement lid creak and glass clink sounds and wire them to `LidAnimation`
+- [x] 37a. Implement lid creak and glass clink sounds and wire them to `LidAnimation` **(Done: `lidCreak` and `glassClink` in `audio/sounds.ts`, played from `jar/JarPile.tsx`)**
   - In `src/features/audio/sounds.ts` add `playLidCreak()`: a short creaky door creak of about 0.5 s (sawtooth `OscillatorNode` through a band-pass `BiquadFilterNode` with a slow pitch wobble and a `GainNode` envelope), with a slightly different base pitch each call (small random detune)
   - Add `playGlassClink()`: a soft, short, high sine pair with a fast decay
   - Both check `soundEnabled` and return immediately when disabled; Web Audio only, no audio files
   - Call `playLidCreak()` from `LidAnimation.onLidOpen` and `playGlassClink()` from `onLidClose`; under reduced motion the sounds still follow the Sound_Toggle
   - _Requirements: 1.8, 17.2, 17.4_
 
-- [ ] 38. Wire sounds into app events and implement Sound_Toggle
+- [x] 38. Wire sounds into app events and implement Sound_Toggle **(Done: `SoundsControl` in `settings/SettingsPanel.tsx`; sound is now on by default, a saved off stays off)**
   - In `TaskStoreProvider`'s effect layer, call sound functions in response to actions: `CREATE_TASK` → `playCandyDrop`, `COMPLETE_TASK` → `playCrunchShatter`, `END_FOCUS` → `playFocusChime`, `START_FOCUS` → start ambient loop
   - In `CandleGlow.tsx` / ambient scene: start `playAmbientLoop` when sound is enabled, stop when disabled or component unmounts
   - Create `src/features/scene/CandleGlow.tsx` pulsing radial gradient overlay around the candle
@@ -403,18 +405,18 @@ Build the Haunted Candy Jar SPA from scratch in React + TypeScript + Vite. Tasks
 
 ### Phase 8: Demo mode
 
-- [ ] 39. Implement `sampleData.ts` and first-run seeding
+- [-] 39. Implement `sampleData.ts` and first-run seeding **(Superseded by `people/sampleCandies.ts` and `people/sampleShared.ts`)**
   - Create `src/features/tasks/sampleData.ts` exporting `SAMPLE_TASKS: Task[]`, six tasks with `isSample: true`, one per each of the five `DecayStage` values (Fresh, Dull, Spooky, Haunted, Cursed) plus one additional, covering all stages; each sample gets an explicit `monster` (use all eight kinds across the samples where possible, for example the two extra samples use `bat` and `gravestone`); `createdAt` and `dueDate` values chosen so each lands in the correct stage at real-time load
   - In `TaskStoreProvider` on mount: if `loadTasks()` returns an empty array, dispatch `IMPORT_TASKS` with `SAMPLE_TASKS`
   - _Requirements: 15.1, 15.2_
 
-- [ ] 40. Implement "Clear samples" action and transition to empty state
+- [x] 40. Implement "Clear samples" action and transition to empty state **(Done: `CLEAR_SAMPLES` in `taskReducer.ts`, shown as "Start my own jar" by `people/StartOwnJar.tsx`)**
   - Add a "Clear samples" button in `SettingsPanel` (task 42) that dispatches `CLEAR_SAMPLES`
   - `CLEAR_SAMPLES` reducer case: remove all tasks where `isSample === true`
   - After clearing, if no non-sample tasks remain, `EmptyState` renders automatically (no extra logic needed)
   - _Requirements: 15.3, 15.4_
 
-- [ ] 41. Implement `Haunt_Speed` control and logical clock wiring
+- [-] 41. Implement `Haunt_Speed` control and logical clock wiring **(Out of scope: only the plumbing exists, `settings/hauntClock.ts`, `SET_HAUNT_SPEED` in the reducer and `useHauntClock`. No Settings control was ever built, so users cannot change Haunt Speed and it stays at real time)**
   - Add three-option radio/button group in `SettingsPanel` (task 42): 1×, 60×, 3600×; dispatches `SET_HAUNT_SPEED`
   - `useHauntClock` reads `hauntSpeed` from store and ticks at 1 s intervals when speed > 1×, or 60 s when 1×
   - When `hauntSpeed` returns to 1×: reset logical anchor so `logicalNow === Date.now()`
@@ -426,19 +428,19 @@ Build the Haunted Candy Jar SPA from scratch in React + TypeScript + Vite. Tasks
 
 ### Phase 9: Accessibility and polish
 
-- [ ] 42. Implement `SettingsPanel` with all controls
+- [x] 42. Implement `SettingsPanel` with all controls **(Done, without Haunt Speed: `settings/SettingsPanel.tsx` has Sounds, Desk cap, backup export and import, Privacy, delete all)**
   - Create `src/features/settings/SettingsPanel.tsx` with: Sound_Toggle, Haunt_Speed control (1×/60×/3600×), Export button, Import button, "Clear samples" button
   - On desktop: modal or sidebar; on mobile: bottom sheet (uses `BottomSheet` from task 43)
   - All controls keyboard reachable; `aria-label` or `aria-describedby` on every control
   - _Requirements: 15.5, 17.1, 16.1, 16.2_
 
-- [ ] 43. Implement `BottomSheet` reusable component
+- [x] 43. Implement `BottomSheet` reusable component **(Done: `contextMenu/BottomSheet.tsx`)**
   - Create `src/features/contextMenu/BottomSheet.tsx`: fixed panel covering the bottom portion of the viewport, drag handle at top, traps keyboard focus while open, dismisses on Escape or scrim tap
   - Under `prefers-reduced-motion`: instant appear/dismiss (no slide animation)
   - Use this component in: `ContextMenu` (mobile), `SettingsPanel` (mobile), `AddTaskForm` (mobile), `EditTaskForm` (mobile)
   - _Requirements: 12.3, 12.5_
 
-- [ ] 44. Add ARIA labels, roles, and live regions throughout
+- [x] 44. Add ARIA labels, roles, and live regions throughout **(Done: covered by `tests/a11y/newUi.test.tsx` and the component tests)**
   - Audit every interactive element: candy `<button>` / `<rect>`, context menu buttons, form fields, monster picker buttons (each named by its monster), haunt speed buttons, sound toggle, list view toggle
   - Each candy button's `aria-label` includes task title and current decay stage name; update when decay stage changes (Requirement 12.2)
   - Focus session candle timer: wrap remaining time in `<span aria-live="polite">` updating at most once per minute
@@ -446,25 +448,25 @@ Build the Haunted Candy Jar SPA from scratch in React + TypeScript + Vite. Tasks
   - `ContextMenu` buttons: descriptive `aria-label` values
   - _Requirements: 12.1, 12.2, 12.3, 12.4_
 
-- [ ] 45. Implement `ListView` accessible list view
+- [-] 45. Implement `ListView` accessible list view **(Superseded by the Shelf, `shelf/Shelf.tsx`)**
   - Create `src/features/jar/ListView.tsx`: `<ul>` listing all tasks sorted by decay stage (Cursed first), each `<li>` showing title (Inter ≥ 12 px), due date if set, decay stage `<span>` with ARIA label, and row action buttons (Complete, Focus, Edit, Delete)
   - Add a "List View" toggle button in the top bar with `aria-pressed` state; switches main content between `JarScene` and `ListView`
   - _Requirements: 12.3_
 
-- [ ] 46. Keyboard navigation, Enter to open menu, Space to crack
+- [x] 46. Keyboard navigation, Enter to open menu, Space to crack **(Done: `hooks/usePressAndHold.ts`, `useFocusTrap.ts`)**
   - In `CandyItem`: handle `onKeyDown` for Enter → dispatch `SELECT_TASK` (opens context menu); handle Space key via `usePressAndHold` with the same 0.8 s threshold and progressive crack behaviour
   - Ensure candy `<button>` is Tab-reachable (tabIndex managed by `JarPile` or `ListView`)
   - Verify Tab order in the jar visits every candy before reaching the top-bar controls
   - _Requirements: 3.3, 4.9, 12.3_
 
-- [ ] 47. Apply reduced-motion fallbacks globally
+- [x] 47. Apply reduced-motion fallbacks globally **(Done: `hooks/useReducedMotion.ts` plus CSS media queries)**
   - Audit all animations: optional fog ribbons and ghost floats, candle glow pulse, decay glow pulse and wisp drift, lid lift and tilt, candy lift on select, shatter particles, bottom sheet slide, candy drop bounce
   - Lid: no movement under reduced motion; candies fade in or out (150 ms max)
   - Each animation is guarded by the `useReducedMotion` hook or a CSS `@media (prefers-reduced-motion: reduce)` rule suppressing the animation
   - Candle timer: switches to numerical countdown under reduced motion
   - _Requirements: 1.9, 4.7, 7.11, 9.7, 10.3, 12.5_
 
-- [ ] 48. Run accessibility test suite and fix violations
+- [x] 48. Run accessibility test suite and fix violations **(Done: `tests/a11y/newUi.test.tsx`, run in the full suite)**
   - Write `vitest-axe` tests for: initial render, context menu open, focus mode active, settings panel open
   - Fix any reported axe violations before continuing
   - Verify WCAG 2.1 AA 4.5:1 contrast ratio for all interactive text labels
@@ -474,11 +476,11 @@ Build the Haunted Candy Jar SPA from scratch in React + TypeScript + Vite. Tasks
 
 ### Phase 10: Export / Import
 
-- [ ] 49. Implement Export action in settings panel
+- [x] 49. Implement Export action in settings panel **(Done: backup section in `settings/SettingsPanel.tsx`)**
   - In `SettingsPanel`, wire the Export button to call `serializeTaskList(tasks)` then `downloadJson('haunted-candy-jar-tasks.json', data)`
   - _Requirements: 16.1, 16.4_
 
-- [ ] 50. Implement Import action in settings panel
+- [x] 50. Implement Import action in settings panel **(Done: same panel, with a confirm step)**
   - In `SettingsPanel`, wire the Import button to open a hidden `<input type="file" accept=".json">` and read the selected file via `FileReader`
   - Pass raw string to `deserializeTaskList`; on success dispatch `IMPORT_TASKS` and persist; on failure display an inline error message; current task list is not modified on failure
   - _Requirements: 16.2, 16.3, 16.4, 16.5_
@@ -487,29 +489,29 @@ Build the Haunted Candy Jar SPA from scratch in React + TypeScript + Vite. Tasks
 
 ### Phase 11: Mobile layout
 
-- [ ] 51. Responsive layout, jar at ~90vw, FAB add button
+- [x] 51. Responsive layout, jar at ~90vw, FAB add button **(Done: `hooks/useIsMobile.ts`, mobile header menu, `tests/properties/mobileHeader.test.tsx`)**
   - Add CSS media query for `max-width: 767px`: set jar width to `90vw`, replace any top-bar "Add candy" button with a FAB fixed at bottom-right (minimum 56×56 px)
   - Ensure undo toast renders above the FAB
   - _Requirements: 18.3_
 
-- [ ] 52. Mobile context menu and settings as bottom sheets
+- [x] 52. Mobile context menu and settings as bottom sheets **(Done: `contextMenu/BottomSheet.tsx`)**
   - On mobile viewports, replace the floating `ContextMenu` popover and `SettingsPanel` modal with the `BottomSheet` component (task 43)
   - `AddTaskForm` and `EditTaskForm` also use `BottomSheet` on mobile
   - Verify all touch targets are ≥ 44×44 CSS pixels on mobile viewports
   - _Requirements: 3.5, 18.3_
 
-- [ ] 53. Cross-browser and performance verification
+- [-] 53. Cross-browser and performance verification **(Out of scope: manual pass was never recorded; no cross-browser or performance results exist)**
   - Test the built app in Chrome, Firefox, Safari, and Edge; fix any browser-specific rendering or API issues
   - Verify 60 fps during animations using browser DevTools; resolve any frame drops
   - Verify initial page load ≤ 3 s on a simulated 4G throttled connection in Chrome DevTools
   - _Requirements: 18.1, 18.2, 18.4, 19.4_
 
-- [ ] 53a. Add Credits section to the README
+- [-] 53a. Add Credits section to the README **(Out of scope: README has no Credits section; the font licenses are not credited there. Worth adding by hand if you want it)**
   - Add a "Credits" section to `README.md` stating that the desk background art was made by Milena Webb with ChatGPT, that an early visual mockup was sketched with Claude as a reference only, and that all app code was built in Kiro
   - No em dashes
   - _Requirements: 22.1, 22.2_
 
-- [ ] 54. Final checkpoint, full test suite green, no TypeScript errors
+- [-] 54. Final checkpoint, full test suite green, no TypeScript errors **(Superseded by the `npm run deploy` gate, which builds and runs the full suite before publishing)**
   - Run `npx vitest --run`; all tests must pass including property-based, RTL integration, and axe accessibility tests
   - Run `tsc --noEmit`; zero errors
   - Run `npm run build`; production bundle builds without errors
@@ -520,13 +522,13 @@ Build the Haunted Candy Jar SPA from scratch in React + TypeScript + Vite. Tasks
 
 ### Phase 12: Optional extras
 
-- [ ]* 55. Wallpaper mode (`?view=wallpaper`)
+- [-]* 55. Wallpaper mode (`?view=wallpaper`) **(Out of scope: optional, not built)**
   - In `App.tsx`, read `new URLSearchParams(location.search).get('view')`; when it equals `wallpaper`, render only `DeskBackground`, `JarScene` and the candies full screen
   - Hide all controls (add button, settings, list toggle, toasts, context menu); candies ignore pointer and keyboard input (read only); decay stages keep updating live through the haunt clock
   - Intended for free live-wallpaper apps such as Plash (Mac) or Lively Wallpaper (Windows); add a short usage note to the README
   - _Requirements: 20.1, 20.2_
 
-- [ ]* 56. Calendar file import (`.ics`)
+- [-]* 56. Calendar file import (`.ics`) **(Out of scope: optional, no `.ics` parser; CSV and vCard import exist in `ai/fileImport.ts`)**
   - Create a pure `src/utils/icsParser.ts` that parses `.ics` text into `{ title, start }` events (`SUMMARY`, `DTSTART` date and date-time forms, line unfolding, UTC `Z` suffix)
   - In `SettingsPanel`, add an "Import calendar" button using a hidden `<input type="file" accept=".ics">` and `FileReader` (no network, no sign-in)
   - Each upcoming event becomes a candy with `dueDate` set to the event start; candies drop in one by one through the `LidAnimation` queue; parse failure shows an inline error and leaves the task list unchanged

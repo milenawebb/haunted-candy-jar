@@ -8,6 +8,8 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
 
 ## Tasks
 
+> **Status (final cleanup):** `[x]` means done, `[-]` means superseded (each line says by what). Nothing is out of scope here. Note: `audio/whisperGain.ts` and its property test exist, but the app never calls it, so Cursed whispers are not wired in.
+
 ### Phase 1: Contacts core
 
 - [x] 1. Update steering files for the new scope (docs only)
@@ -113,7 +115,7 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
     - **Property 8: Import accepts v1 and v2**
     - **Validates: Requirements 12.4, 12.5, 14.2**
 
-- [ ] 13. Checkpoint, run all tests
+- [-] 13. Checkpoint, run all tests **(Superseded by the `npm run deploy` gate, which runs the full suite on every release)**
   - Run the full Vitest suite and `tsc --noEmit`; fix failures; confirm old tasks still load in the To-dos jar by hand
   - _Requirements: 14.1, 3.8_
 
@@ -355,29 +357,29 @@ Evolve Haunted Candy Jar into a to-do and relationship jar. Order: steering docs
 
 ### Phase 6: Deploy
 
-- [ ] 48. Document Cloudflare Pages project settings
+- [x] 48. Document Cloudflare Pages project settings **(Done: "Cloudflare Pages settings" in `README.md`)**
   - Edit `README.md`: build command `npm run build`, output directory `dist`, Node version (set `NODE_VERSION` and match `engines` in `package.json`), root directory, and where `functions/` and `wrangler.toml` live
   - _Requirements: 8.2_
 
-- [ ] 49. Document bindings and environment variables
+- [x] 49. Document bindings and environment variables **(Done: "Pages Functions: bindings and variables" in `README.md`)**
   - Edit `README.md`: add a Pages Functions section for the `AI` binding, the `RATE` KV binding, vars `AI_DAILY_LIMIT`, `MODEL_VISION`, `MODEL_TEXT`, and the dashboard secret `RATE_SALT`; state that no secret is stored in the repo and that AI features work only when bindings exist (fallback templates otherwise)
   - _Requirements: 8.2, 8.3_
 
-- [ ] 50. Prepare the preview deploy
+- [x] 50. Prepare the preview deploy **(Done: `public/_headers` sets `sw.js` to `no-cache`, and the checks are in `docs/deploy-checklist.md`)**
   - Run `npm run build` and fix any error; check that `dist/` has `_headers`, `_redirects`, `_routes.json`, and `sw.js`; push the branch only if the user asks; record the preview URL steps in `README.md`
   - Edit `public/_headers` so `sw.js` has `Cache-Control: no-cache`
   - _Requirements: 12.7_
 
-- [ ] 51. Write the production deploy checklist
+- [x] 51. Write the production deploy checklist **(Done: `docs/deploy-checklist.md`)**
   - Create `docs/deploy-checklist.md`: set `AI_DAILY_LIMIT` (suggested 20), verify CSP in the browser console, confirm `sw.js` cache headers, confirm the KV namespace and secret exist, confirm `/api/unknown` returns JSON 404
   - _Requirements: 8.3, 12.2_
 
-- [ ] 52. Write the smoke test checklist and README updates
+- [x] 52. Write the smoke test checklist and README updates **(Done: smoke test in `docs/deploy-checklist.md`, Features and Privacy in `README.md`. The Credits section was not added, see task 53a in the other spec)**
   - Add to `docs/deploy-checklist.md`: offline after first load, install as app, badge appears, an AI action falls back to a template when the limit is hit or offline, export then import round trip, old v1 data migrates
   - Edit `README.md` Features section (use the update-README steering) and the Credits section to describe Persons, Desk, Jars, Shelf, AI helpers, and privacy; no em dashes
   - _Requirements: 8.4, 12.7, 13.1_
 
-- [ ] 53. Final checkpoint, full suite green, no TypeScript errors
+- [-] 53. Final checkpoint, full suite green, no TypeScript errors **(Superseded by the `npm run deploy` gate, which builds and runs the full suite before publishing)**
   - Run `npm test`, `tsc --noEmit`, `npm run lint`, and `npm run build`; confirm all property tests run at least 100 iterations
   - _Requirements: 3.5, 14.6_
 
