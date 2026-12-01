@@ -1,4 +1,4 @@
-import { act, render, renderHook, screen } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../src/App'
 import { useThrottledAnnouncement } from '../../src/hooks/useThrottledAnnouncement'
@@ -39,6 +39,28 @@ describe('StatsLine', () => {
     seed([person('a', 1)], { streak: 3, bestStreak: 7, lastContactDay: dayKey(Date.now() - DAY) })
     render(<App />)
     expect(screen.getByTestId('stats-line')).not.toHaveTextContent('Cleared')
+  })
+  it('says "This jar" for a single jar, counting only its people, and "Your network" on All jars', () => {
+    // Leads: 2 fresh of 2 (100%). Friends: 1 fresh of 2 (50%). Everyone: 3 of 4 (75%).
+    const friend = (id: string, daysAgo: number) => ({ ...person(id, daysAgo), jarId: 'jar-friends' })
+    seed([person('a', 1), person('b', 1), friend('c', 1), friend('d', 30)])
+    render(<App />)
+    const tabs = within(screen.getByRole('group', { name: 'Show jar' }))
+    const line = () => screen.getByTestId('stats-line')
+    fireEvent.click(tabs.getByRole('button', { name: 'All jars' }))
+    expect(line()).toHaveTextContent('Your network is 75% fresh')
+    fireEvent.click(tabs.getByRole('button', { name: 'Leads' }))
+    expect(line()).toHaveTextContent('This jar is 100% fresh')
+    expect(Array.from(line().querySelectorAll('.stats-line__item')).map((e) => e.textContent)[0]).toBe('This jar is 100% fresh')
+    fireEvent.click(tabs.getByRole('button', { name: 'Friends' }))
+    expect(line()).toHaveTextContent('This jar is 50% fresh')
+    // A jar with no people: no freshness, but the streak stays. (Only the visible items: the
+    // screen reader region changes at most once a minute, by design.)
+    fireEvent.click(tabs.getByRole('button', { name: 'To-dos' }))
+    const visible = Array.from(line().querySelectorAll('.stats-line__item')).map((e) => e.textContent)
+    expect(visible).toEqual(['Streak 3 days, best 7 ✓ Cleared'])
+    fireEvent.click(tabs.getByRole('button', { name: 'All jars' }))
+    expect(line()).toHaveTextContent('Your network is 75% fresh')
   })
   it('is hidden when there are no Persons (Req 10.3)', () => {
     seed([])
