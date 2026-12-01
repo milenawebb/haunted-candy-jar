@@ -760,7 +760,6 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     }
     case 'CLEAR_SAMPLES': {
       // Candies the user added to the sample shared jar move to a jar that stays.
-      // eslint-disable-next-line no-param-reassign
       state = rescueFromSampleJars(state);
       // "Start my own jar": every sample Task and Person goes, the user's own candies stay.
       const tasks = state.tasks.filter((t) => !t.isSample);

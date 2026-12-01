@@ -138,8 +138,14 @@ export function SharedSyncProvider({
         void _gone
         writeEntries(rest)
       }
-      setStatus(({ [jarId]: _s, ...rest }) => rest)
-      setMeta(({ [jarId]: _m, ...rest }) => rest)
+      setStatus(({ [jarId]: _s, ...rest }) => {
+        void _s
+        return rest
+      })
+      setMeta(({ [jarId]: _m, ...rest }) => {
+        void _m
+        return rest
+      })
     },
     [writeEntries],
   )
