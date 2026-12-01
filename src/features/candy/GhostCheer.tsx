@@ -1,11 +1,14 @@
 import { useEffect, useId, useRef } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { useSound } from '../../hooks/useSound'
 import './GhostCheer.css'
 
 /** Float-up and fade-out duration (ms). Must match GhostCheer.css. */
 export const GHOST_CHEER_DURATION_MS = 1800
 /** Reduced motion: static ghost stays visible this long (ms), after a 150 ms fade-in. */
 export const GHOST_CHEER_REDUCED_MS = 1000
+/** The "woo" starts this long after the ghost appears, so it follows the crack instead of covering it. */
+export const GHOST_WOO_DELAY_MS = 180
 
 export interface GhostCheerProps {
   /** Called once when the animation (or the reduced-motion timeout) finishes. */
@@ -32,6 +35,13 @@ export function GhostCheer({ onDone }: GhostCheerProps) {
     const id = setTimeout(() => onDoneRef.current?.(), ms)
     return () => clearTimeout(id)
   }, [reduced])
+  // The ghost's soft "woo", just after the crack. The ghost only appears for a completion the user
+  // made, so this never plays on load or for someone else's change.
+  const play = useSound()
+  useEffect(() => {
+    const id = setTimeout(() => play('woo'), GHOST_WOO_DELAY_MS)
+    return () => clearTimeout(id)
+  }, [play])
 
   const cls = reduced ? 'ghost-cheer ghost-cheer--static' : 'ghost-cheer ghost-cheer--float'
 

@@ -4,6 +4,7 @@ import { useClickOutside } from '../../hooks/useClickOutside'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useHauntClock } from '../../hooks/useHauntClock'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { useSound } from '../../hooks/useSound'
 import { formatDueLabel } from '../forms/taskFormShared'
 import { stageOf } from '../candy/stageOf'
 import { useTaskStore } from '../tasks/taskStore'
@@ -175,6 +176,7 @@ function OpenMenu({
   onContactLinkOpen,
 }: ContextMenuProps & { task: Task | PersonCandy; onDesk: boolean }) {
   const { dispatch } = useTaskStore()
+  const play = useSound()
   const { openContactSheet, openHistory, openDraft } = useContactSheet()
   const person = 'kind' in task && task.kind === 'person' ? task : null
   const plainTask = person ? null : (task as Task)
@@ -214,7 +216,10 @@ function OpenMenu({
     }
   }, [mobile, reduced, task.id])
   // Complete and Delete clear the selection in the reducer, which closes the menu.
-  const onComplete = () => dispatch({ type: 'COMPLETE_TASK', taskId: task.id, now: Date.now() })
+  const onComplete = () => {
+    play('crack')
+    dispatch({ type: 'COMPLETE_TASK', taskId: task.id, now: Date.now() })
+  }
   const onDelete = () =>
     dispatch(person ? { type: 'DELETE_PERSON', id: person.id } : { type: 'DELETE_TASK', taskId: task.id })
   // Closes the menu and opens the same sheet the hold gesture opens.

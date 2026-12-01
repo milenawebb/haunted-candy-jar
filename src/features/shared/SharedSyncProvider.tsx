@@ -14,6 +14,8 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import type { MemberInput, MemberRef } from '../../../worker/shared/protocol'
 import { useTaskStore } from '../tasks/taskStore'
 import type { AppState } from '../tasks/taskReducer'
+import { useSound } from '../../hooks/useSound'
+import { markQuiet } from '../audio/quietCandies'
 import { browserTransport, type ApiFailure, type Transport } from './sharedApi'
 import { candiesOfJar, type IncomingEvent } from './sharedDiff'
 import { RoomConnection, browserClock, type Clock, type ConnStatus, type GoneWhy, type RoomMeta } from './sharedEngine'
@@ -87,6 +89,10 @@ export function SharedSyncProvider({
   clock?: Clock
 }) {
   const { state, dispatch } = useTaskStore()
+  const play = useSound()
+  // Read through a ref, so connections never restart for it.
+  const playRef = useRef(play)
+  playRef.current = play
   const stateRef = useRef(state)
   useLayoutEffect(() => {
     stateRef.current = state
@@ -169,7 +175,12 @@ export function SharedSyncProvider({
         entry: () => entriesRef.current[jarId],
         saveEntry: (e) => saveEntry(jarId, e),
         local: () => candiesOfJar(stateRef.current.tasks, stateRef.current.extra, jarId),
-        apply: (upserts, removals) => dispatch({ type: 'APPLY_REMOTE', jarId, upserts, removals }),
+        apply: (upserts, removals, live) => {
+          // Someone else's change: its candies' lid events stay silent, and a live change pops once.
+          markQuiet([...upserts.map((c) => c.id), ...removals])
+          dispatch({ type: 'APPLY_REMOTE', jarId, upserts, removals })
+          if (live) playRef.current('pop')
+        },
         onMeta: (m) => {
           setMeta((all) => ({ ...all, [jarId]: m }))
           if (m.name) dispatch({ type: 'SET_SHARED_NAME', jarId, name: m.name })

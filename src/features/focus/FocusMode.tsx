@@ -3,7 +3,7 @@ import { isInOtherDialog, useFocusTrap } from '../../hooks/useFocusTrap'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { useNowTick } from '../../hooks/useNowTick'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
-import { playFocusChime } from '../audio/sounds'
+import { useSound } from '../../hooks/useSound'
 import { BottomSheet } from '../contextMenu/BottomSheet'
 import { useTaskStore } from '../tasks/taskStore'
 import { EXTRA_MINUTES, isPaused, minutesLabel, remainingMs } from './focusTimer'
@@ -53,6 +53,7 @@ export function FocusMode() {
   const { state, dispatch } = useTaskStore()
   const mobile = useIsMobile()
   const reduced = useReducedMotion()
+  const play = useSound()
   const session = state.focusSession
   const task = session ? state.tasks.find((t) => t.id === session.taskId && t.completedAt === null) : undefined
   const active = session !== null && task !== undefined
@@ -84,9 +85,9 @@ export function FocusMode() {
       wasDone.current = null
       return
     }
-    if (wasDone.current === false && done && state.soundEnabled) playFocusChime()
+    if (wasDone.current === false && done) play('focusChime')
     wasDone.current = done
-  }, [active, done, state.soundEnabled])
+  }, [active, done, play])
 
   // The Done? panel takes the keyboard focus when it appears.
   useEffect(() => {
@@ -94,7 +95,10 @@ export function FocusMode() {
   }, [done, mobile])
 
   const stop = useCallback(() => dispatch({ type: 'END_FOCUS', markComplete: false }), [dispatch])
-  const crack = () => dispatch({ type: 'END_FOCUS', markComplete: true, now: Date.now() })
+  const crack = () => {
+    play('crack')
+    dispatch({ type: 'END_FOCUS', markComplete: true, now: Date.now() })
+  }
   const more = () => dispatch({ type: 'EXTEND_FOCUS', minutes: EXTRA_MINUTES, now: Date.now() })
   const togglePause = () => dispatch(paused ? { type: 'RESUME_FOCUS', now: Date.now() } : { type: 'PAUSE_FOCUS', now: Date.now() })
 

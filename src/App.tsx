@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useDeskSelection } from './hooks/useDeskSelection'
 import { useIsMobile } from './hooks/useIsMobile'
 import { MobileMenu } from './features/menu/MobileMenu'
@@ -16,6 +16,7 @@ import { JoinHost } from './features/shared/JoinDialog'
 import { ActivityToast } from './features/shared/ActivityToast'
 import { GoneNotices } from './features/shared/GoneNotice'
 import { FocusMode } from './features/focus/FocusMode'
+import { installAudioUnlock } from './features/audio/audioContext'
 import { ReconnectBadge } from './features/shared/ReconnectBadge'
 import { AddTaskForm } from './features/forms/AddTaskForm'
 import { EditTaskForm } from './features/forms/EditTaskForm'
@@ -44,6 +45,14 @@ import './App.css'
 export const TAGLINE = 'A CRM that haunts you'
 /** Dev demo mode (?demo=): no intro, and the intro key is never written. */
 const isDemoMode = () => import.meta.env.DEV && new URLSearchParams(window.location.search).has('demo')
+/** Unlocks audio on the first tap while Sounds is on (browsers block audio made before a gesture). */
+function AudioUnlock() {
+  const { state } = useTaskStore()
+  const on = useRef(state.soundEnabled)
+  on.current = state.soundEnabled
+  useEffect(() => installAudioUnlock(() => on.current), [])
+  return null
+}
 /** Keeps the app icon badge equal to the desk count, on a change and when the tab returns. */
 function BadgeSync() {
   // The badge counts everything due in every jar, whichever jar is shown.
@@ -140,6 +149,7 @@ function App() {
           <p className="app-tagline">{TAGLINE}</p>
           <StatsLine />
           <BadgeSync />
+          <AudioUnlock />
           <JarSearch />
           <JarSwitcher onManage={() => setJarsOpen(true)} onOptions={setOptionsJar} />
           {mobile ? (

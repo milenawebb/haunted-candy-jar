@@ -3,6 +3,7 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 import { MOVE_SLOP_PX, usePressAndHold } from '../../hooks/usePressAndHold';
 import { useHauntClock } from '../../hooks/useHauntClock';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useSound } from '../../hooks/useSound';
 import { JAR_CANDY_RADIUS } from '../jar/jarGeometry';
 import { clampToDeskBand } from '../jar/jarPileLayout';
 import { useContactSheet } from '../people/ContactSheetHost';
@@ -143,6 +144,7 @@ export function CandyItem({
   const { state, dispatch } = useTaskStore();
   const logicalNow = useHauntClock();
   const reduced = useReducedMotion();
+  const play = useSound();
   const { openContactSheet } = useContactSheet();
   const stage = stageOf(task, logicalNow);
   const personCandy = 'kind' in task && task.kind === 'person' ? task : null;
@@ -201,6 +203,7 @@ export function CandyItem({
         return;
       }
       setPhase('completing');
+      play('crack');
       dispatch({ type: 'COMPLETE_TASK', taskId: task.id, now: Date.now() });
     },
     disabled: completing,

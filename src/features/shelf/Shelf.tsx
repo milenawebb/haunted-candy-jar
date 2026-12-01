@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { isInOtherDialog, useFocusTrap } from '../../hooks/useFocusTrap'
 import { useDeskSelection } from '../../hooks/useDeskSelection'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { useSound } from '../../hooks/useSound'
 import type { Candy } from '../candy/candyTypes'
 import { MonsterShape } from '../candy/MonsterShape'
 import { stageOf } from '../candy/stageOf'
@@ -62,6 +63,7 @@ function ShelfRow({
   onEdit?: (c: Task | PersonCandy) => void
 }) {
   const { dispatch } = useTaskStore()
+  const play = useSound()
   const { openContactSheet } = useContactSheet()
   const name = displayName(candy)
   const stage = stageOf(candy, now)
@@ -104,7 +106,10 @@ function ShelfRow({
             type="button"
             className="add-task-form__btn shelf-row__btn"
             aria-label={`Complete ${name}`}
-            onClick={() => dispatch({ type: 'COMPLETE_TASK', taskId: candy.id, now: Date.now() })}
+            onClick={() => {
+              play('crack')
+              dispatch({ type: 'COMPLETE_TASK', taskId: candy.id, now: Date.now() })
+            }}
           >
             Complete
           </button>

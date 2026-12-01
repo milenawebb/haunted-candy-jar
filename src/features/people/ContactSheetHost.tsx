@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { useSound } from '../../hooks/useSound'
 import { generateId } from '../../utils/idGen'
 import { useTaskStore } from '../tasks/taskStore'
 import { DraftSheet } from '../ai/DraftSheet'
@@ -49,6 +50,7 @@ export function ContactSheetHost({
   onContactLinkOpen?: (personId: string, type: LinkContactType) => void
 }) {
   const { state, dispatch } = useTaskStore()
+  const play = useSound()
   const [personId, setPersonId] = useState<string | null>(null)
   const openContactSheet = useCallback((id: string) => setPersonId(id), [])
   const close = useCallback(() => setPersonId(null), [])
@@ -72,8 +74,8 @@ export function ContactSheetHost({
       ...(note.trim().length > 0 ? { note } : {}),
       now: Date.now(),
     })
-    // Sound hook point (Req 4.11): when state.soundEnabled, play the soft
-    // contact chime here once the sound task adds it to audio/sounds.ts.
+    // The warm "Reached out" chime (Req 4.11), only with the Sounds setting on.
+    play('warmChime')
     close()
   }
 

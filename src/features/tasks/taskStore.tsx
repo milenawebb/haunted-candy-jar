@@ -117,3 +117,8 @@ export function useTaskStore(): TaskStore {
   if (!ctx) throw new Error('useTaskStore must be used inside TaskStoreProvider');
   return ctx;
 }
+
+/** The store, or null outside a TaskStoreProvider (for parts that also render on their own, like a sound). */
+export function useOptionalTaskStore(): TaskStore | null {
+  return useContext(TaskStoreContext);
+}

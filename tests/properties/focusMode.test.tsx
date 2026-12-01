@@ -1,10 +1,14 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../src/features/audio/sounds', () => ({ playFocusChime: vi.fn() }))
+vi.mock('../../src/features/audio/soundPlayer', () => ({ playSound: vi.fn(() => true) }))
 
 import App from '../../src/App'
-import { playFocusChime } from '../../src/features/audio/sounds'
+import { playSound } from '../../src/features/audio/soundPlayer'
+
+/** How many times the focus chime played (other sounds, like the crack, are ignored). */
+const chimes = () => vi.mocked(playSound).mock.calls.filter(([n]) => n === 'focusChime').length
+
 import type { Candy, TaskCandy } from '../../src/features/candy/candyTypes'
 import { FOCUS_SPOT, candleHeight, CANDLE_FULL_HEIGHT, CANDLE_STUB_HEIGHT } from '../../src/features/focus/focusSpot'
 import fc from 'fast-check'
@@ -62,7 +66,7 @@ describe('Focus mode', () => {
     window.localStorage.clear()
     vi.useFakeTimers()
     vi.setSystemTime(NOW)
-    vi.mocked(playFocusChime).mockClear()
+    vi.mocked(playSound).mockClear()
     media()
   })
   afterEach(() => {
@@ -200,9 +204,9 @@ describe('Focus mode', () => {
     render(<App />)
     startFocus()
     tick(25 * MIN - 1000)
-    expect(playFocusChime).not.toHaveBeenCalled()
+    expect(chimes()).toBe(0)
     tick(2000)
-    expect(playFocusChime).toHaveBeenCalledTimes(1)
+    expect(chimes()).toBe(1)
     const done = screen.getByRole('dialog', { name: 'Done?' })
     for (const name of ['Yes, crack it', '5 more minutes', 'Back in the jar']) {
       expect(within(done).getByRole('button', { name })).toBeInTheDocument()
@@ -210,7 +214,7 @@ describe('Focus mode', () => {
     expect(within(done).getByRole('button', { name: 'Yes, crack it' })).toHaveFocus()
     expect(screen.getByTestId('candle-timer').getAttribute('data-lit')).toBe('false')
     tick(10 * MIN)
-    expect(playFocusChime).toHaveBeenCalledTimes(1)
+    expect(chimes()).toBe(1)
   })
 
   it('no chime with sound off (the default)', () => {
@@ -219,7 +223,8 @@ describe('Focus mode', () => {
     startFocus()
     tick(26 * MIN)
     expect(screen.getByRole('dialog', { name: 'Done?' })).toBeInTheDocument()
-    expect(playFocusChime).not.toHaveBeenCalled()
+    // Sounds off: nothing at all reaches the player.
+    expect(playSound).not.toHaveBeenCalled()
   })
 
   it('"Yes, crack it" completes the task with the ghost cheer and the undo toast, and Undo puts it back in the jar', () => {
@@ -278,7 +283,7 @@ describe('Focus mode', () => {
     vi.setSystemTime(Date.now() + 30 * MIN)
     render(<App />)
     expect(screen.getByRole('dialog', { name: 'Done?' })).toBeInTheDocument()
-    expect(playFocusChime).not.toHaveBeenCalled()
+    expect(chimes()).toBe(0)
   })
 
   it('a saved focus for a task that is gone or done is dropped on load', () => {

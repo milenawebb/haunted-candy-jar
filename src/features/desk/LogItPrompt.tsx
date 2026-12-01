@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { useSound } from '../../hooks/useSound'
 import { generateId } from '../../utils/idGen'
 import { useTaskStore } from '../tasks/taskStore'
 import { isFreshRecord, logItQuestion, type LinkOpenRecord } from './logIt'
@@ -27,6 +28,7 @@ export interface LogItPromptProps {
  */
 export function LogItPrompt({ record, onClear }: LogItPromptProps) {
   const { state, dispatch } = useTaskStore()
+  const play = useSound()
   const reduced = useReducedMotion()
   const [shownFor, setShownFor] = useState<LinkOpenRecord | null>(null)
   const away = useRef(false)
@@ -69,6 +71,7 @@ export function LogItPrompt({ record, onClear }: LogItPromptProps) {
       contactType: shown.type,
       now: Date.now(),
     })
+    play('warmChime')
     done()
   }
 

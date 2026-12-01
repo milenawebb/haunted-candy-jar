@@ -11,6 +11,7 @@ import {
   enqueue,
   initialLidQueue,
   isLidOpen,
+  type LidEvent,
   type LidPhase,
   type LidQueueState,
   type ZoneSnapshot,
@@ -45,10 +46,10 @@ export interface UseLidSequenceOptions {
    * never opens the lid, whatever it changes (ids, due dates, Cursed state).
    */
   generation?: number;
-  /** Called when the lid starts to open (lid creak sound). */
-  onLidOpen?: () => void;
-  /** Called when the lid starts to close (glass clink sound). */
-  onLidClose?: () => void;
+  /** Called when the lid starts to open, with the candy and the reason (add, remove, escape). */
+  onLidOpen?: (event: LidEvent) => void;
+  /** Called when the lid starts to close, with the same event. */
+  onLidClose?: (event: LidEvent) => void;
 }
 
 export interface LidSequence {
@@ -121,10 +122,11 @@ export function useLidSequence({
     closeRef.current = onLidClose;
   });
 
-  // Callbacks fire once per phase change into opening or closing.
+  // Callbacks fire once per phase change into opening or closing, with the event the lid opens for.
   useEffect(() => {
-    if (queue.phase === 'opening') openRef.current?.();
-    else if (queue.phase === 'closing') closeRef.current?.();
+    if (!activeEvent) return;
+    if (queue.phase === 'opening') openRef.current?.(activeEvent);
+    else if (queue.phase === 'closing') closeRef.current?.(activeEvent);
   }, [queue.phase, activeEvent]);
 
   // One timer per phase. Cleared on unmount or when the phase changes.

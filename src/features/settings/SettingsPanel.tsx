@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { FormFrame } from '../forms/taskFormShared'
 import { PRIVACY_PERSONAL, PRIVACY_SHARED } from '../shared/sharedCopy'
 import { useSharedSync } from '../shared/SharedSyncProvider'
+import { unlockAudio } from '../audio/audioContext'
 import { DESK_CAP_MAX, DESK_CAP_MIN, isValidDeskCap } from '../desk/selectDesk'
 import { joinData } from '../tasks/stateData'
 import { useTaskStore } from '../tasks/taskStore'
@@ -105,6 +106,42 @@ function DeskCapControl() {
           {DESK_CAP_ERROR}
         </p>
       )}
+    </section>
+  )
+}
+
+export const SOUNDS_HINT = 'Soft spooky sounds for your own actions and for shared jar updates.'
+
+/**
+ * "Sounds": off by default, saved on this device (hcj_sound). A toggle button
+ * with aria-pressed, and the words On or Off so color is never the only cue.
+ * Turning it on is a tap, so it also unlocks audio for the browser.
+ */
+function SoundsControl() {
+  const { state, dispatch } = useTaskStore()
+  const headingId = useId()
+  const hintId = useId()
+  const on = state.soundEnabled
+  return (
+    <section className="settings-panel__section" aria-labelledby={headingId}>
+      <h3 id={headingId} className="settings-panel__subheading">
+        Sounds
+      </h3>
+      <button
+        type="button"
+        className={`add-task-form__btn${on ? '' : ' add-task-form__btn--ghost'} settings-panel__toggle`}
+        aria-pressed={on}
+        aria-describedby={hintId}
+        onClick={() => {
+          if (!on) unlockAudio()
+          dispatch({ type: 'SET_SOUND', enabled: !on })
+        }}
+      >
+        Sounds: {on ? 'On' : 'Off'}
+      </button>
+      <p id={hintId} className="settings-panel__note">
+        {SOUNDS_HINT}
+      </p>
     </section>
   )
 }
@@ -226,11 +263,11 @@ function Body({ onClose, headingId }: { onClose: () => void; headingId: string }
 
   return (
     <div className="help-panel settings-panel">
-      {/* Later tasks (sound, haunt speed) add their controls to this panel. */}
       <h2 id={headingId} className="help-panel__heading">
         Settings
       </h2>
       <DeskCapControl />
+      <SoundsControl />
       <section className="settings-panel__section" aria-labelledby={`${fileId}-backup`}>
         <h3 id={`${fileId}-backup`} className="settings-panel__subheading">
           Backup

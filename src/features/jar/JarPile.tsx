@@ -20,7 +20,9 @@ import { LidAnimation, useLidSequence } from './LidAnimation';
 import { SPILL_SIZE_FACTOR, layoutScene, type PileEntry } from './jarPileLayout';
 import { CelebrationCandy } from '../desk/CelebrationCandy';
 import { DeskMoreChip } from '../desk/DeskMoreChip';
-import { diffZoneEvents, type ZoneSnapshot } from './lidQueue';
+import { diffZoneEvents, type LidEvent, type ZoneSnapshot } from './lidQueue';
+import { useSound } from '../../hooks/useSound';
+import { isQuiet } from '../audio/quietCandies';
 import { isLiveCandy } from './pileCandy';
 import { CandleTimer } from '../focus/CandleTimer';
 import { BadgeLayer, createDragStore, hasBadge } from './badgeLayer';
@@ -58,10 +60,10 @@ function useCompactSpill(): boolean {
 }
 
 export interface JarPileProps extends Omit<JarSceneProps, 'children' | 'overflow'> {
-  /** Called when the lid starts to open (for the lid creak sound). */
-  onLidOpen?: () => void;
-  /** Called when the lid starts to close (for the glass clink sound). */
-  onLidClose?: () => void;
+  /** Called when the lid starts to open, with the lid event. (The lid sounds are played here already.) */
+  onLidOpen?: (event: LidEvent) => void;
+  /** Called when the lid starts to close, with the lid event. */
+  onLidClose?: (event: LidEvent) => void;
   /** Opens the Shelf on the "On the desk" filter from the "+N more on the Shelf" chip. Without it the chip is a label. */
   onOpenShelf?: () => void;
 }
@@ -209,7 +211,25 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
     silence.current = { importGeneration: state.importGeneration, jar: activeJar, n: silence.current.n + 1 };
   }
   const generation = silence.current.n;
-  const lid = useLidSequence({ tasks: visibleCandies, snapshot, generation, onLidOpen, onLidClose });
+  // Sounds for lid events (the lid already skips first renders, imports and jar switches):
+  // a candy the user just added creaks the lid open and clinks into the jar; a candy that escapes
+  // to the desk squeaks. Returns to the jar, focus hops and changes from other members (they get
+  // their own "pop" in SharedSyncProvider) stay quiet.
+  const play = useSound();
+  const newForSound = useRef<Set<string>>(new Set());
+  const focusMoves = useRef<Set<string>>(new Set());
+  const onOpen = (ev: LidEvent) => {
+    onLidOpen?.(ev);
+    if (isQuiet(ev.id) || focusMoves.current.has(ev.id)) return;
+    if (ev.kind === 'add' && newForSound.current.has(ev.id)) play('lidCreak');
+    else if (ev.kind === 'escape') play('squeak');
+  };
+  const onClose = (ev: LidEvent) => {
+    onLidClose?.(ev);
+    focusMoves.current.delete(ev.id);
+    if (ev.kind === 'add' && newForSound.current.delete(ev.id) && !isQuiet(ev.id)) play('glassClink');
+  };
+  const lid = useLidSequence({ tasks: visibleCandies, snapshot, generation, onLidOpen: onOpen, onLidClose: onClose });
 
   const selectedId = state.selectedTaskId;
   const [dragStore] = useState(createDragStore);
@@ -285,6 +305,7 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
     if (only && added.length === 1 && !imported) {
       toAnnounce.current = only.message;
       if (entryById.has(only.id)) toGlow.current.add(only.id);
+      newForSound.current.add(only.id);
     }
     for (const id of seen.current) {
       if (!currentIds.has(id)) {
@@ -321,6 +342,8 @@ export function JarPile({ onLidOpen, onLidClose, onOpenShelf, ...sceneProps }: J
   const prevSpot = useRef(spotId);
   if (prevSpot.current !== spotId) {
     if (!imported) for (const id of [prevSpot.current, spotId]) if (id) dropping.current.add(id);
+    // Hopping to or from the focus spot is not an escape or a new candy: no squeak, no creak.
+    for (const id of [prevSpot.current, spotId]) if (id) focusMoves.current.add(id);
     prevSpot.current = spotId;
   }
 
