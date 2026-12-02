@@ -1,4 +1,13 @@
 # Haunted Candy Jar
+
+**A CRM that haunts you.**
+
+- Live app: https://hauntedcandyjar.com
+
+- Demo video: https://youtu.be/rse3TMabGNo
+
+- Built with Kiro for Kiroween 2026: 3 specs in .kiro/specs, 5 steering files in .kiro/steering, and 2 hooks in .kiro/hooks.
+
 Contacts that never go stale. A spooky to-do and relationship jar where tasks and people live as glossy hard candies in a glass jar. Ignore one and it decays through five spooky stages. There is also a focus timer.
 
 ## Features
