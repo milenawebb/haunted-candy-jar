@@ -39,6 +39,7 @@ const tasksUpTo = (max: number) =>
     .chain((n) => fc.tuple(...Array.from({ length: n }, (_, i) => taskArb(i))));
 const tasksArb = tasksUpTo(120);
 const isCursed = (t: Task) => decayFunction(t, NOW) === 'Cursed';
+const isEscaping = (t: Task) => isCursed(t) || decayFunction(t, NOW) === 'Haunted';
 /** A deterministic, input-order-independent shuffle key. */
 const shuffleKey = (t: Task, seed: number) =>
   [...`${t.id}:${seed}`].reduce((h, c) => (h * 131 + c.charCodeAt(0)) % 1_000_003, 7);
@@ -60,11 +61,12 @@ describe('partitionJar with Cursed tasks', () => {
     fc.assert(
       fc.property(tasksArb, (tasks) => {
         const { inJar, spilled, escapedIds, overflowIds } = split(tasks);
-        const cursed = tasks.filter(isCursed);
+        const cursed = tasks.filter(isEscaping);
         const expected = cursed
           .slice()
           .sort(
             (a, b) =>
+              Number(isCursed(b)) - Number(isCursed(a)) ||
               taskOverdueKey(a) - taskOverdueKey(b) ||
               a.createdAt - b.createdAt ||
               (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),

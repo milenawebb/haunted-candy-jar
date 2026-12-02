@@ -18,7 +18,7 @@ export const ESCAPE_LINE = 'Cursed candies escape the jar and wait on your desk 
 /** Persons, the Desk, Reached out, Jars and the Shelf, in short. */
 export const PEOPLE_LINES = [
   'People are candies too. Each has a check-in rhythm, like every 2 weeks, and fades when you stay quiet.',
-  'The Desk: Haunted and Cursed people (and up to 3 Cursed tasks) escape onto the desk. Call, text or email from there, or tap Not today.',
+  'The Desk: Haunted and Cursed people and tasks escape onto the desk. Call, text or email from there, or tap Not today.',
   'The desk follows the jar you are looking at. All jars shows everything due, and one jar shows only its own. The app badge always counts them all.',
   'Reached out: hold a person, or use the menu, to log it. They turn Fresh again and never shatter.',
   'Jars: switch between jars at the top, and make your own in Manage jars.',

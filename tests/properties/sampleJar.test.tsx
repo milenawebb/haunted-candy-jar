@@ -113,11 +113,11 @@ describe('the richer sample jar', () => {
     expect(new Set(tasks.map((t) => stageOf(t, now)))).toEqual(new Set(DECAY_STAGE_ORDER))
   })
 
-  it('fills the desk: 4 due people, 2 cursed tasks and a birthday gift', () => {
+  it('fills the desk: 4 due people, 3 escaped tasks (2 cursed first, 1 haunted) and a birthday gift', () => {
     const jars = migrateV1([]).jars
     const sel = selectDesk(candies, jars, { deskCap: 5 }, now)
     expect(sel.personDesk).toHaveLength(4)
-    expect(sel.cursedTasks).toHaveLength(2)
+    expect(sel.cursedTasks.map((t) => stageOf(t, now))).toEqual(['Cursed', 'Cursed', 'Haunted'])
     expect(sel.celebrations).toHaveLength(1)
   })
 

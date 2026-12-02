@@ -21,7 +21,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export interface DeskSelection {
   /** Haunted or Cursed, not snoozed, top `deskCap` by ratio descending, then name ascending. */
   personDesk: PersonCandy[];
-  /** At most CURSED_TASK_CAP Cursed Tasks, most overdue first, then createdAt, then id. */
+  /**
+   * At most CURSED_TASK_CAP Haunted or Cursed Tasks (the name is historical). Cursed first, then
+   * Haunted, each most overdue first, then createdAt, then id.
+   */
   cursedTasks: TaskCandy[];
   /** Derived for the local day of `now`. They never count toward a cap. */
   celebrations: Celebration[];
@@ -135,14 +138,20 @@ export function selectDesk(
     .slice(0, clampDeskCap(settings.deskCap))
     .map((x) => x.p);
 
-  // Cursed Tasks: a separate cap, so they never crowd out a Person.
+  // Haunted and Cursed Tasks: a separate cap, so they never crowd out a Person.
+  // Cursed ones come first, then Haunted, each most overdue first.
   const cursedTasks = tasks
-    .filter((t) => stageOf(t, now) === 'Cursed')
+    .map((t) => ({ t, cursed: stageOf(t, now) === 'Cursed', haunted: stageOf(t, now) === 'Haunted' }))
+    .filter((x) => x.cursed || x.haunted)
     .sort(
       (a, b) =>
-        taskOverdueKey(a) - taskOverdueKey(b) || a.createdAt - b.createdAt || compareText(a.id, b.id),
+        Number(b.cursed) - Number(a.cursed) ||
+        taskOverdueKey(a.t) - taskOverdueKey(b.t) ||
+        a.t.createdAt - b.t.createdAt ||
+        compareText(a.t.id, b.t.id),
     )
-    .slice(0, CURSED_TASK_CAP);
+    .slice(0, CURSED_TASK_CAP)
+    .map((x) => x.t);
 
   // Overflow per jar, after the desk-bound candies leave.
   const deskIds = new Set<string>([...personDesk, ...cursedTasks].map((c) => c.id));

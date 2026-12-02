@@ -35,11 +35,12 @@ function makeTask(i: number, extra: Partial<Task> = {}): Task {
   };
 }
 
-/** A due-date candy that is Cursed once more than 24 h past due, so it crosses over `minutes` from now. */
+/** A due-date candy that is Haunted once 2 h or less remain, so it crosses over `minutes` from now and escapes. */
 function crossesIn(minutes: number, extra: Partial<Task> = {}): Task {
   return makeTask(99, {
     title: ESCAPEE,
-    dueDate: Date.now() - 24 * HOUR + minutes * 60_000,
+    // One second extra: Haunted starts at exactly 2 h remaining, so the tick at `minutes` must not land on it.
+    dueDate: Date.now() + 2 * HOUR + minutes * 60_000 + 1000,
     createdAt: Date.now() - 2 * DAY,
     ...extra,
   });

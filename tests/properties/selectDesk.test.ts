@@ -129,22 +129,37 @@ describe('Property 9: Desk selection invariants', () => {
     )
   })
 
-  it('Validates: Requirements 5.4, 5.16, 5.17 (Cursed Tasks cap of 3, separate from the Desk_Cap)', () => {
+  it('Validates: Requirements 5.4, 5.16, 5.17 (Haunted and Cursed Tasks cap of 3, Cursed first, separate from the Desk_Cap)', () => {
     fc.assert(
       fc.property(candiesArb(15, 25), capArb, (candies, deskCap) => {
         const sel = selectDesk(candies, jars, { deskCap }, NOW)
-        const cursed = candies.filter((c): c is TaskCandy => c.kind === 'task' && stageOf(c, NOW) === 'Cursed')
-        expect(sel.cursedTasks.length).toBe(Math.min(CURSED_TASK_CAP, cursed.length))
-        for (const t of sel.cursedTasks) expect(stageOf(t, NOW)).toBe('Cursed')
-        const chosen = new Set(sel.cursedTasks.map((t) => t.id))
-        const lastKey = Math.max(...sel.cursedTasks.map(taskOverdueKey), -Infinity)
-        for (const t of cursed) {
-          if (!chosen.has(t.id)) expect(taskOverdueKey(t)).toBeGreaterThanOrEqual(lastKey)
-        }
+        const eligible = candies.filter(
+          (c): c is TaskCandy =>
+            c.kind === 'task' && (stageOf(c, NOW) === 'Cursed' || stageOf(c, NOW) === 'Haunted'),
+        )
+        const cursedCount = eligible.filter((t) => stageOf(t, NOW) === 'Cursed').length
+        expect(sel.cursedTasks.length).toBe(Math.min(CURSED_TASK_CAP, eligible.length))
+        for (const t of sel.cursedTasks) expect(['Cursed', 'Haunted']).toContain(stageOf(t, NOW))
+        // Cursed tasks sort before Haunted ones, so a Haunted one only shows when the Cursed ones fit.
+        const isCursed = (t: TaskCandy) => stageOf(t, NOW) === 'Cursed'
         for (let i = 1; i < sel.cursedTasks.length; i++) {
-          expect(taskOverdueKey(sel.cursedTasks[i - 1]!)).toBeLessThanOrEqual(
-            taskOverdueKey(sel.cursedTasks[i]!),
-          )
+          const prev = sel.cursedTasks[i - 1]!
+          const cur = sel.cursedTasks[i]!
+          expect(Number(isCursed(prev))).toBeGreaterThanOrEqual(Number(isCursed(cur)))
+          if (isCursed(prev) === isCursed(cur)) {
+            expect(taskOverdueKey(prev)).toBeLessThanOrEqual(taskOverdueKey(cur))
+          }
+        }
+        expect(sel.cursedTasks.filter(isCursed).length).toBe(Math.min(CURSED_TASK_CAP, cursedCount))
+        // A left-out task is never ahead of the last chosen one in its own stage.
+        const chosen = new Set(sel.cursedTasks.map((t) => t.id))
+        const last = sel.cursedTasks[sel.cursedTasks.length - 1]
+        for (const t of eligible) {
+          if (chosen.has(t.id) || !last) continue
+          expect(Number(isCursed(last))).toBeGreaterThanOrEqual(Number(isCursed(t)))
+          if (isCursed(last) === isCursed(t)) {
+            expect(taskOverdueKey(t)).toBeGreaterThanOrEqual(taskOverdueKey(last))
+          }
         }
         // The Person count never depends on the Cursed Tasks.
         const personsOnly = selectDesk(
@@ -159,6 +174,35 @@ describe('Property 9: Desk selection invariants', () => {
     )
   })
 
+  describe('task stages on the desk', () => {
+    const task = (id: string, dueHours: number): TaskCandy => ({
+      kind: 'task',
+      id,
+      title: id,
+      dueDate: NOW + dueHours * 3_600_000,
+      monster: 'bat',
+      isSample: false,
+      createdAt: NOW - 30 * DAY,
+      completedAt: null,
+      jarId: JAR_IDS[0]!,
+    })
+    const deskIds = (candies: TaskCandy[]) =>
+      selectDesk(candies, jars, { deskCap: 5 }, NOW).cursedTasks.map((t) => t.id)
+    it('Validates: Requirement 5.4 (a Haunted task is on the desk)', () => {
+      const haunted = task('haunted', -1)
+      expect(stageOf(haunted, NOW)).toBe('Haunted')
+      expect(deskIds([haunted])).toEqual(['haunted'])
+    })
+    it('Validates: Requirement 5.4 (a Spooky task is not on the desk)', () => {
+      const spooky = task('spooky', 10)
+      expect(stageOf(spooky, NOW)).toBe('Spooky')
+      expect(deskIds([spooky])).toEqual([])
+    })
+    it('Validates: Requirement 5.4 (Cursed tasks sort before Haunted ones, and the cap of 3 still holds)', () => {
+      const candies = [task('h1', -2), task('c1', -30), task('h2', -10), task('c2', -50), task('h3', 0)]
+      expect(deskIds(candies)).toEqual(['c2', 'c1', 'h2'])
+    })
+  })
   it('Validates: Requirements 5.5, 6.9 (no candy twice, each jar keeps at most 40)', () => {
     const manyTasks = fc
       .integer({ min: 0, max: 120 })
