@@ -28,7 +28,7 @@ export const INTRO_CARDS: readonly { text: string; art: () => ReactNode }[] = [
     ),
   },
   {
-    text: 'Haunted people and Cursed tasks escape onto your desk. Tap a candy for options. Hold a task to crack it open, or hold a person to say you reached out.',
+    text: 'Haunted and Cursed people and tasks escape onto your desk. Tap a candy for options. Hold a task to crack it open, or hold a person to say you reached out.',
     art: () => <MonsterShape kind="pumpkin" decayStage="Cursed" size={72} />,
   },
   {

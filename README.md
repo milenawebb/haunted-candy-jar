@@ -15,7 +15,7 @@ Contacts that never go stale. A spooky to-do and relationship jar where tasks an
 - Candies decay through five stages: Fresh, Dull, Spooky, Haunted, Cursed.
 - Press and hold a task for 0.8 seconds. The glaze cracks, the candy shatters, and a tiny ghost cheers.
 - Persons have a check-in rhythm (every N days, weeks or months). Hold one, or use the menu, to log "Reached out" and turn it Fresh again. Persons never shatter.
-- The desk: Haunted and Cursed people (and up to 3 Cursed tasks) escape the jar. Call, text, email, tap "Not today", or mark Reached out.
+- The desk: Haunted and Cursed people and tasks escape the jar (up to 3 tasks, Cursed first). Call, text, email, tap "Not today", or mark Reached out.
 - "Log it?" nudges you after you open a call, text or email link.
 - Birthdays and anniversaries show up as little gift candies on the desk.
 - Several jars, switched from the jar switcher, with Manage jars to add, rename, reorder and delete.

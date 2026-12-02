@@ -499,7 +499,8 @@ describe('crackPlan (the glazed candy crack)', () => {
         let prevEnd = plan.snap.at + plan.snap.dur
         for (const c of plan.crackles) {
           // In time order, after the snap, never overlapping, tiny, all within the span.
-          expect(c.at).toBeGreaterThanOrEqual(prevEnd)
+          // A tiny tolerance: the previous end is a sum of floats and can round just above c.at.
+          expect(c.at).toBeGreaterThanOrEqual(prevEnd - 1e-9)
           expect(c.dur).toBeLessThanOrEqual(0.02)
           expect(c.peak).toBeLessThan(plan.snap.peak)
           prevEnd = c.at + c.dur
