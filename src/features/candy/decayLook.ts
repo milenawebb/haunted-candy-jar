@@ -8,8 +8,10 @@ import type { DecayStage } from '../tasks/taskTypes';
 export interface DecayLook {
   highlightOpacity: number;
   sparkleOpacity: number;
-  /** CSS filter applied to the monster body group. 'none' when untouched. */
+  /** CSS filter string for the monster body. 'none' when untouched. Reference only, see bodyFx. */
   bodyFilter: string;
+  /** The same look as numbers for the SVG <filter> on the body group. null when untouched (Fresh). */
+  bodyFx: BodyFx | null;
   /** 0 none, 1 faint purple halo, 2 strong halo. */
   glowLevel: 0 | 1 | 2;
   /** Number of ghostly wisp paths (0, or 3 for Haunted). */
@@ -24,8 +26,36 @@ export interface DecayLook {
   strongShadow: boolean;
 }
 
-const GLOW_FAINT = 'drop-shadow(0 0 3px rgba(176, 110, 255, 0.55))';
-const GLOW_STRONG = 'drop-shadow(0 0 6px rgba(190, 120, 255, 0.95))';
+/** One soft glow: a CSS drop-shadow(0 0 blur rgba(r, g, b, opacity)). */
+export interface BodyGlow {
+  /** CSS blur radius in px. The SVG feDropShadow stdDeviation is half of it. */
+  blur: number;
+  r: number;
+  g: number;
+  b: number;
+  opacity: number;
+}
+/** The body look as plain numbers, so it can drive both a CSS filter and an SVG <filter>. */
+export interface BodyFx {
+  saturate: number;
+  brightness: number;
+  glows: BodyGlow[];
+}
+/** The CSS filter string for a BodyFx (reference look, and what Chrome used before). */
+export function bodyFxToCss(fx: BodyFx): string {
+  const glows = fx.glows.map((g) => `drop-shadow(0 0 ${g.blur}px rgba(${g.r}, ${g.g}, ${g.b}, ${g.opacity}))`);
+  return [`saturate(${fx.saturate})`, `brightness(${fx.brightness})`, ...glows].join(' ');
+}
+/**
+ * Safari ignores CSS filter on SVG elements, so MonsterShape draws the body look with an SVG
+ * <filter> built from this. The CSS string stays in `bodyFilter` as the reference.
+ */
+function fx(saturate: number, brightness: number, glows: BodyGlow[] = []) {
+  const bodyFx: BodyFx = { saturate, brightness, glows };
+  return { bodyFx, bodyFilter: bodyFxToCss(bodyFx) };
+}
+const GLOW_FAINT: BodyGlow = { blur: 3, r: 176, g: 110, b: 255, opacity: 0.55 };
+const GLOW_STRONG: BodyGlow = { blur: 6, r: 190, g: 120, b: 255, opacity: 0.95 };
 /**
  * Cursed glow colors (static, no animation in any motion mode):
  * - green: #9be37a (token --color-cursed-glow). Back halo in DecayOverlay:
@@ -36,8 +66,10 @@ const GLOW_STRONG = 'drop-shadow(0 0 6px rgba(190, 120, 255, 0.95))';
  * - purple hint: 9px at rgba(176, 110, 255, 0.35), unchanged, so Cursed still
  *   belongs to the purple haunted family.
  */
-const GLOW_CURSED =
-  'drop-shadow(0 0 7px rgba(155, 227, 122, 0.65)) drop-shadow(0 0 9px rgba(176, 110, 255, 0.35))';
+const GLOW_CURSED: BodyGlow[] = [
+  { blur: 7, r: 155, g: 227, b: 122, opacity: 0.65 },
+  { blur: 9, r: 176, g: 110, b: 255, opacity: 0.35 },
+];
 const NOT_CURSED = { greenGlow: false, strongRim: false, strongShadow: false };
 
 const LOOKS: Record<DecayStage, DecayLook> = {
@@ -45,6 +77,7 @@ const LOOKS: Record<DecayStage, DecayLook> = {
     highlightOpacity: 0.75,
     sparkleOpacity: 0.9,
     bodyFilter: 'none',
+    bodyFx: null,
     glowLevel: 0,
     wisps: 0,
     cracks: false,
@@ -53,7 +86,7 @@ const LOOKS: Record<DecayStage, DecayLook> = {
   Dull: {
     highlightOpacity: 0.35,
     sparkleOpacity: 0.3,
-    bodyFilter: 'saturate(0.75) brightness(0.92)',
+    ...fx(0.75, 0.92),
     glowLevel: 0,
     wisps: 0,
     cracks: false,
@@ -62,7 +95,7 @@ const LOOKS: Record<DecayStage, DecayLook> = {
   Spooky: {
     highlightOpacity: 0.31,
     sparkleOpacity: 0.25,
-    bodyFilter: `saturate(0.7) brightness(0.88) ${GLOW_FAINT}`,
+    ...fx(0.7, 0.88, [GLOW_FAINT]),
     glowLevel: 1,
     wisps: 0,
     cracks: false,
@@ -71,7 +104,7 @@ const LOOKS: Record<DecayStage, DecayLook> = {
   Haunted: {
     highlightOpacity: 0.26,
     sparkleOpacity: 0.2,
-    bodyFilter: `saturate(0.65) brightness(0.85) ${GLOW_STRONG}`,
+    ...fx(0.65, 0.85, [GLOW_STRONG]),
     glowLevel: 2,
     wisps: 3,
     cracks: false,
@@ -80,7 +113,7 @@ const LOOKS: Record<DecayStage, DecayLook> = {
   Cursed: {
     highlightOpacity: 0.13,
     sparkleOpacity: 0.1,
-    bodyFilter: `saturate(0.15) brightness(0.72) ${GLOW_CURSED}`,
+    ...fx(0.15, 0.72, GLOW_CURSED),
     glowLevel: 2,
     wisps: 0,
     cracks: true,

@@ -13,7 +13,7 @@ export const STAGE_LINES: Record<DecayStage, string> = {
   Cursed: 'More than a day late, or 21 days old or more.',
 }
 
-export const ESCAPE_LINE = 'Cursed candies escape the jar and wait on your desk until you deal with them.'
+export const ESCAPE_LINE = 'Haunted and Cursed candies escape the jar and wait on your desk until you deal with them.'
 
 /** Persons, the Desk, Reached out, Jars and the Shelf, in short. */
 export const PEOPLE_LINES = [

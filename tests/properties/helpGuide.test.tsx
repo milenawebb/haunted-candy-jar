@@ -218,7 +218,7 @@ describe('How it works panel', () => {
       expect(rows[i]!.querySelector(`svg[data-decay-stage="${stage}"]`)).not.toBeNull()
     })
     expect(
-      within(dialog).getByText('Cursed candies escape the jar and wait on your desk until you deal with them.'),
+      within(dialog).getByText('Haunted and Cursed candies escape the jar and wait on your desk until you deal with them.'),
     ).toBeInTheDocument()
     expect(within(dialog).getByText(/Tap a candy for options/)).toBeInTheDocument()
     expect(within(dialog).getByText(/Press and hold a candy to complete it/)).toBeInTheDocument()

@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import type { DecayStage, MonsterKind } from '../tasks/taskTypes';
 import { useSafeId, type MonsterArtProps } from './monsters/CandyBase';
 import { DecayOverlay } from './DecayOverlay';
-import { decayLook } from './decayLook';
+import { decayLook, type BodyFx } from './decayLook';
 import { BatMonster } from './monsters/BatMonster';
 import { FrankensteinMonster } from './monsters/FrankensteinMonster';
 import { GravestoneMonster } from './monsters/GravestoneMonster';
@@ -85,6 +85,41 @@ function renderMonster(kind: MonsterKind, art: MonsterArtProps) {
   }
 }
 
+/**
+ * The body look as an SVG filter (Safari ignores CSS filter on SVG elements). Same steps as the
+ * old CSS filter: saturate, brightness, then the glows. sRGB so the maths matches CSS filters, and
+ * a user-space region so the glow is not clipped to the body box.
+ */
+function BodyFilter({ id, fx }: { id: string; fx: BodyFx }) {
+  return (
+    <filter
+      id={id}
+      filterUnits="userSpaceOnUse"
+      x={-30}
+      y={-30}
+      width={160}
+      height={168}
+      colorInterpolationFilters="sRGB"
+    >
+      <feColorMatrix type="saturate" values={String(fx.saturate)} />
+      <feComponentTransfer>
+        <feFuncR type="linear" slope={fx.brightness} />
+        <feFuncG type="linear" slope={fx.brightness} />
+        <feFuncB type="linear" slope={fx.brightness} />
+      </feComponentTransfer>
+      {fx.glows.map((g) => (
+        <feDropShadow
+          key={`${g.blur}-${g.r}-${g.g}-${g.b}`}
+          dx={0}
+          dy={0}
+          stdDeviation={g.blur / 2}
+          floodColor={`rgb(${g.r}, ${g.g}, ${g.b})`}
+          floodOpacity={g.opacity}
+        />
+      ))}
+    </filter>
+  );
+}
 export function MonsterShape({
   kind,
   decayStage,
@@ -95,6 +130,7 @@ export function MonsterShape({
 }: MonsterShapeProps) {
   const uid = useSafeId();
   const blurId = `${uid}-blur`;
+  const bodyId = `${uid}-body`;
   const look = decayLook(decayStage);
   const art: MonsterArtProps = {
     highlightOpacity: highlightOpacity ?? look.highlightOpacity,
@@ -108,6 +144,7 @@ export function MonsterShape({
         <filter id={blurId} x="-30%" y="-200%" width="160%" height="500%">
           <feGaussianBlur stdDeviation="3" />
         </filter>
+        {look.bodyFx && <BodyFilter id={bodyId} fx={look.bodyFx} />}
       </defs>
       <ellipse
         data-part="contact-shadow"
@@ -120,10 +157,7 @@ export function MonsterShape({
         filter={`url(#${blurId})`}
       />
       <DecayOverlay stage={decayStage} layer="back" uid={uid} />
-      <g
-        data-part="monster-body"
-        style={look.bodyFilter === 'none' ? undefined : { filter: look.bodyFilter }}
-      >
+      <g data-part="monster-body" filter={look.bodyFx ? `url(#${bodyId})` : undefined}>
         <g transform={fitTransform(kind)}>{renderMonster(kind, art)}</g>
       </g>
       <DecayOverlay stage={decayStage} layer="front" uid={uid} />

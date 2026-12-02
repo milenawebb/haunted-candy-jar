@@ -84,7 +84,14 @@ describe('DecayOverlay', () => {
   it('MonsterShape applies the look and honours overrides. Validates: Requirements 7.6, 7.9', () => {
     const { container } = render(<MonsterShape kind="pumpkin" decayStage="Cursed" sparkleOpacity={0.5} />);
     const body = container.querySelector('[data-part="monster-body"]') as HTMLElement;
-    expect(body.style.filter).toContain('brightness');
+    // An SVG filter attribute, not a CSS style (Safari ignores CSS filter on SVG).
+    expect(body.style.filter).toBe('');
+    const ref = /^url\(#(.+)\)$/.exec(body.getAttribute('filter') ?? '');
+    expect(ref).not.toBeNull();
+    const filter = container.querySelector(`filter[id="${ref![1]}"]`)!;
+    expect(filter.querySelector('feColorMatrix')?.getAttribute('values')).toBe('0.15');
+    expect(filter.querySelector('feFuncR')?.getAttribute('slope')).toBe('0.72');
+    expect(filter.querySelectorAll('feDropShadow')).toHaveLength(2);
     expect(container.querySelector('[data-part="highlight"]')?.getAttribute('opacity')).toBe('0.13');
     expect(container.querySelector('[data-part="sparkle"]')?.getAttribute('opacity')).toBe('0.5');
     expect(container.querySelectorAll('[data-part="decay-crack"]').length).toBeGreaterThan(0);
